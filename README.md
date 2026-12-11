@@ -56,7 +56,7 @@ docker run -p 7860:7860 -e GOOGLE_API_KEY=... -e ADZUNA_APP_ID=... -e ADZUNA_APP
 **Tests** use fake LLM and jobs clients, so they need no keys and no network:
 
 ```bash
-pytest           # 95 tests, about 3 seconds
+pytest           # 96 tests, about 3 seconds
 ruff check src tests
 ```
 
