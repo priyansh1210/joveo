@@ -248,12 +248,12 @@ def outlook(stats: MarketStats, broadened: bool) -> tuple[OutlookLabel, list[str
     factors, score = [], 0
     if per_30 >= 150:
         score += 2
-        factors.append(f"high demand: about {per_30} relevant postings per 30 days (+2)")
+        factors.append(f"high demand: about {per_30} postings per 30 days (+2)")
     elif per_30 >= 40:
         score += 1
-        factors.append(f"moderate demand: about {per_30} relevant postings per 30 days (+1)")
+        factors.append(f"moderate demand: about {per_30} postings per 30 days (+1)")
     else:
-        factors.append(f"low demand: about {per_30} relevant postings per 30 days (+0)")
+        factors.append(f"low demand: about {per_30} postings per 30 days (+0)")
     if stats.distinct_employers >= 10 and stats.distinct_employers >= 0.5 * n:
         score += 1
         factors.append(f"many employers competing: {stats.distinct_employers} distinct employers (+1)")

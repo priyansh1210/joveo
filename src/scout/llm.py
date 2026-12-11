@@ -99,7 +99,7 @@ def _chat_model(settings: Settings, model: str, api_key: str, cache: BaseCache |
     kwargs: dict[str, Any] = {
         "model_provider": settings.llm_provider,
         "timeout": 90,
-        "max_retries": 2,  # SDK-level retries for per-minute rate limits and transient errors
+        "max_retries": 1,  # one quick SDK retry for a blip; the model/key chain handles the rest
         # Client-side throttle: free-tier quotas are per minute, so we pace requests instead of hitting 429s.
         "rate_limiter": InMemoryRateLimiter(requests_per_second=rpm / 60, max_bucket_size=3),
         "cache": cache,
