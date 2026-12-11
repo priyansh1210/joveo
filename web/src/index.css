@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Survey-instrument palette: cool paper, navy ink, a highlighter that only ever means "your turn". */
+@theme {
+  --color-paper: #f3f5f7;
+  --color-sheet: #ffffff;
+  --color-ink: #13233a;
+  --color-ink-soft: #4a5a70;
+  --color-rule: #c9d1da;
+  --color-highlight: #f2c230;
+  --color-favourable: #1f7a6c;
+  --color-competitive: #c98a12;
+  --color-hard: #b23a48;
+  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-serif: "Newsreader", Georgia, serif;
+}
+
+html { background: var(--color-paper); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+/* Tabular figures only where numbers line up: in this face "tnum" also widens commas and full stops. */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--color-highlight); outline-offset: 2px; border-radius: 4px; }
+::selection { background: var(--color-highlight); color: var(--color-ink); }
+
+/* A highlighter stroke, used once per screen: the thing waiting for the user. */
+.marker { background: linear-gradient(transparent 55%, color-mix(in srgb, var(--color-highlight) 70%, transparent) 55%); }
+
+@media print {
+  .no-print { display: none !important; }
+  html, body { background: white; }
+  .sheet { box-shadow: none !important; border: 0 !important; margin: 0 !important; max-width: none !important; }
+  a { color: inherit; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
