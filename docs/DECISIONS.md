@@ -1,0 +1,73 @@
+# Design decisions
+
+Each entry gives the decision, the reason, and what was rejected. They're grouped by part of the system.
+
+## Graph and state
+
+**Every routing decision is a conditional edge in `routing.py`.** Nodes return state updates only; they never pick the next node. This keeps the flow readable from one file and testable without running nodes. *Rejected:* `Command(goto=...)` returned from nodes. It works, but it hides the flow inside the node bodies.
+
+**Questions are generated in `assess_clarity`; `clarify` only pauses.** On resume, LangGraph re-runs the interrupted node from the top. If `clarify` called the LLM, the questions could come out different on resume, and the answers would no longer match them. With no side effects before `interrupt()`, re-running the node is harmless.
+
+**After answers arrive, the graph goes back through `intake`.** The answers are merged into the request, and the clarity check runs again on the updated request. A vague answer ("idk") therefore gets one more round for free. After `MAX_CLARIFY_ROUNDS` (2), the agent proceeds on the assumptions it stated, and records them in the run notes. If there is still no role or no place, it stops: a brief for a guessed role would be worse than no brief.
+
+**Counters live in state** (`clarification_rounds`, `fetch_attempts`). The limits are then visible in the checkpoint and tested at their boundaries. "At most 2 retries" means `fetch_attempts` ≤ 3.
+
+**Run options go in the runtime context, not in state** (`ScoutContext.review_plan`, `user_id`, and the clients). They describe how a run is executed, not what it found. Keeping the clients out of state also keeps the checkpoints serialisable.
+
+**Reducers only where a field has several writers.** `qa_log`, `search_log`, `assumptions` and `errors` append; `postings` merges by id; `skills` merges the parallel `Send` results. Every other field has a single writer, so it can simply be overwritten.
+
+**Checkpoint deserialisation uses an explicit allowlist** (`graph.SERDE`). Every Pydantic model in `scout.schemas` is registered automatically. A test fails if a model is added without being allowed, because an unregistered model would come back from a checkpoint as a plain dict.
+
+## Data and numbers
+
+**The LLM never produces a number.** `aggregate` computes every statistic in Python and writes numbered facts. The writer cites fact ids, and `check_draft` rejects any number in the prose that isn't in a cited fact. A failed draft is retried with the problems fed back, then replaced part by part with text built from the facts. *Rejected:* asking the model to "be accurate". Models round numbers and invent precision.
+
+**Skills are counted across the full ad text, using the jobs API's own counts.** Adzuna returns only the first 500 characters of an ad, and most skill lists come after that. A live check found "SQL" in the full text of 32 of the 63 ads titled Data Analyst, while snippet-only runs gave weak, noisy skill rankings. So the LLM proposes candidate skills, and the API counts each one as an exact phrase among postings with the requested title. *Exact phrase, not AND mode:* the two modes disagree, and Adzuna doesn't document why ("data quality": 18 by phrase, 49 by AND). The phrase count is the defensible lower bound.
+
+**Market volume and recency come from the API's title counts, not the fetched sample.** Fetching stops near the target number of postings, so counting the fetched postings would understate a large market. The brief keeps the market figure and the sample figure separate.
+
+**Adzuna's predicted salaries are excluded.** `salary_is_predicted = 1` is Adzuna's own model, not pay an employer published. Counting it would inflate the disclosure share and mix model output with evidence. The number excluded is reported.
+
+**Pay periods are detected with currency-aware limits.** A range that tops out at 13.0 is hourly. In INR, 50,000 is monthly but 1,200,000 is annual, so the limits depend on the currency (`markets.PERIOD_LIMITS`). A range whose minimum and maximum fall in different periods is excluded, not averaged, because there is no safe way to read it.
+
+**Pay outside a quarter to four times the median is dropped.** One US posting listed "USD 2,000" a year. Unfiltered, it pulled the lower quartile down. The band is wide enough to keep genuine senior or junior pay.
+
+**A pay band needs 3 or more published salaries.** With fewer, a "middle 50%" is a single posting's number. Below 3, the brief says why there is no band.
+
+**Confidence: High needs 30+ postings, Medium 10–29, Low under 10; a mixed signal lowers the tag by one.** About 30 is where a median and its quartiles stop moving much when a few postings change. Below 10, one employer's batch of ads can dominate. Pay insights count only postings with published pay.
+
+**The outlook is a points rubric, and its confidence is never above Medium.** There are no candidate (supply) data, so a High-confidence "Hard to fill" would overclaim. The factors and their points are printed in the brief, so a reader can disagree with a specific step.
+
+**Duplicates are removed by id, then by normalised title + company + location, keeping the newest copy.** Reposts get new ids. Duplicates across agencies are a known gap (see the README limitations).
+
+**Broadening never narrows.** If the model proposes a broadened plan that drops a title or shortens the window, the code restores the wider value. Only a wider search counts as a retry.
+
+**Tracking parameters are stripped from posting links at parse time** (`clean_url`). Adzuna's `utm_source` carries our app ID, and links reach briefs, checkpoints and every visitor of the web UI. A key scan of the first samples caught it before any commit.
+
+**Tool arguments from the model are validated** (`_guard_args`). The country is fixed to the plan's country, the result count is clamped, and wrong types fall back to defaults. Anything the model writes is treated as untrusted input to a paid API.
+
+## LLM
+
+**Gemini only, on free keys, in a chain that runs every model on every key.** Free quotas are counted per project per model per day. So `GOOGLE_API_KEY` takes several keys, and the chain is `[3.6-flash, 3.5-flash, gemma]` × keys. A pair that reports a daily quota error is skipped for the rest of the process. The provider and models are set in configuration (`init_chat_model`), so a paid provider needs no code change.
+
+**Structured output uses JSON schema everywhere.** Every LLM output is a Pydantic model (`with_structured_output(method="json_schema")`). There is no free-text parsing.
+
+**`max_retries=1` in the SDK.** A daily quota error is not transient, so SDK retries only delayed the failover to the next model.
+
+## Parallelism
+
+**Batches of 50 through `Send`, at most 300 postings analysed, and `max_concurrency=3`.** 50 postings keep each prompt well within context and use few calls. The 300 cap and the concurrency limit keep a large market within free-tier rate limits. The analysed sample is reported, so the cap is visible.
+
+## Persistence
+
+**A SQLite checkpointer and a SQLite store on the server; in-memory versions in tests.** A paused run survives a server restart, and preferences persist across runs, which is the stretch goal. `InMemoryStore` would forget everything when the process ends, and the CLI is a new process each time. Preferences are namespaced by user: `("preferences", user_id)`.
+
+**Only the currency and pay period are remembered.** These are the defaults a CSM would otherwise repeat on every request. Role and place change every run, so remembering them would only cause surprises.
+
+## Web UI and deployment
+
+**FastAPI with hand-written SSE; React, TypeScript and Tailwind; no Streamlit.** Streamlit would make the pauses easy but the result generic. SSE needs only a few lines here, and a dependency would add nothing.
+
+**three.js in one place: the live agent graph.** It shows the real streamed node events: the pauses glow, the retry counter appears, and one satellite orbits per batch. It is lazy-loaded, about 250 kB gzipped, and loads only when used. There is a flat SVG fallback for small screens, reduced motion, or no WebGL. The brief itself stays a plain, printable page.
+
+**One Docker container.** Node builds the UI, and Python serves the API and the UI on `$PORT`. It runs as a non-root user with writable `.data` and `.cache` directories, and the keys come from the platform's secrets at runtime.
