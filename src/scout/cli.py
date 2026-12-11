@@ -30,9 +30,12 @@ MAX_PARALLEL_BATCHES = 3  # Send fan-out width: stays under free-tier per-minute
 
 def _prompt(question: str, default: str = "") -> str:
     try:
-        return Prompt.ask(question, default=default, show_default=False)
+        answer = Prompt.ask(question, default=default, show_default=False)
     except EOFError:  # piped input ran out: treat as unanswered, the agent proceeds on assumptions
-        return default
+        answer = default
+    if not sys.stdin.isatty():  # piped answers are not echoed by the terminal: show them so transcripts read right
+        console.print(answer or "[dim](no answer)[/]")
+    return answer
 
 
 def _ask_clarification(pause: dict) -> list[str]:
