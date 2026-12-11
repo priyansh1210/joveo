@@ -11,6 +11,7 @@ import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Protocol
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import httpx
 from tenacity import (
@@ -55,6 +56,16 @@ class JobSearch(Protocol):
 _TAGS = re.compile(r"<[^>]+>")
 
 
+def clean_url(url: str | None) -> str | None:
+    """Drop tracking parameters from a posting link. Adzuna puts our app id in `utm_source`, and links end up in
+    briefs, checkpoints and the web UI, so the id must never travel with them."""
+    if not url:
+        return None
+    parts = urlsplit(url)
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if not k.lower().startswith("utm_")]
+    return urlunsplit(parts._replace(query=urlencode(query)))
+
+
 def parse_posting(raw: dict[str, Any], query: str) -> Posting | None:
     """Normalise one raw Adzuna result; returns None for records too broken to use."""
     try:
@@ -75,7 +86,7 @@ def parse_posting(raw: dict[str, Any], query: str) -> Posting | None:
             contract_type=raw.get("contract_type"),
             category=(raw.get("category") or {}).get("label"),
             description=html.unescape(_TAGS.sub(" ", str(raw.get("description") or ""))).strip(),
-            url=raw.get("redirect_url"),
+            url=clean_url(raw.get("redirect_url")),
             query=query,
         )
     except (ValueError, TypeError, AttributeError) as exc:

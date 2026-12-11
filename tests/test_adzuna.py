@@ -7,7 +7,7 @@ import pytest
 import respx
 from tenacity import wait_none
 
-from scout.tools.adzuna import BASE_URL, PAGE_SIZE, AdzunaClient, parse_posting
+from scout.tools.adzuna import BASE_URL, PAGE_SIZE, AdzunaClient, clean_url, parse_posting
 
 
 @pytest.fixture(autouse=True)
@@ -100,3 +100,10 @@ def test_cache_serves_repeat_searches_without_network(settings, tmp_path):
     search(c)
     search(c)
     assert route.call_count == 1
+
+
+def test_posting_links_lose_tracking_params_that_carry_the_app_id():
+    url = "https://www.adzuna.in/details/123?utm_medium=api&utm_source=our-app-id&se=abc"
+    assert clean_url(url) == "https://www.adzuna.in/details/123?se=abc"
+    assert clean_url("https://x.test/a?utm_source=id") == "https://x.test/a"
+    assert clean_url(None) is None
