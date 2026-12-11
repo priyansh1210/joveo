@@ -1,0 +1,214 @@
+"""Steps 4-5 through the graph: parallel batches, the validated brief, plan review and long-term memory."""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.store.memory import InMemoryStore
+from langgraph.types import Command
+
+from conftest import FakeJobs, FakeLLM
+from scout.graph import SERDE, build_graph
+from scout.render import render_markdown
+from scout.schemas import (
+    BatchSkills,
+    BriefDraft,
+    ClarityAssessment,
+    DraftInsight,
+    HiringRequest,
+    PostingSkills,
+    SearchPlan,
+    SkillCandidates,
+)
+from test_graph import CLEAR, plan, run
+
+REQUEST = HiringRequest(role="Data Analyst", location="Bangalore", country_code="in")
+
+
+def echo_skills(messages) -> BatchSkills:
+    """Answer like the model: every posting id in the prompt gets SQL plus a spelling variant of Postgres."""
+    ids = re.findall(r"^\[([^\]]+)\]", messages[-1].content, re.M)
+    return BatchSkills(postings=[PostingSkills(posting_id=i, skills=["SQL", "Postgres", "PostgreSQL"]) for i in ids])
+
+
+def good_draft(messages) -> BriefDraft:
+    return BriefDraft(
+        summary="Demand for data analysts in Bangalore is steady. Hiring outlook is as stated.",
+        insights=[DraftInsight(fact_ids=["F1"], statement="There is broad demand across many employers.")],
+        recommended_title="Data Analyst",
+        title_reason="Most common title.",
+        outlook_reason="Many employers are hiring.",
+    )
+
+
+def responses(overrides: dict | None = None) -> dict:
+    """Scripted answers for a full run; `overrides` replaces the answers for given schemas."""
+    base = {
+        HiringRequest: [REQUEST],
+        ClarityAssessment: [CLEAR],
+        SearchPlan: [plan()],
+        BatchSkills: [echo_skills],
+        BriefDraft: [good_draft],
+    }
+    return base | (overrides or {})
+
+
+def test_clear_request_produces_a_complete_brief(make_context):
+    llm = FakeLLM(responses())
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)), make_context(llm, FakeJobs(per_call=40)), {"raw_request": "x"}, "b1"
+    )
+    brief = out["brief"]
+    assert brief.outlook.label in {"Favourable", "Competitive", "Hard to fill"}
+    assert brief.insights and all(i.confidence and i.postings for i in brief.insights)
+    assert brief.recommendations.top_skills == ["PostgreSQL", "SQL"]  # Postgres merged; ties sorted by name
+    assert brief.stats.skills[1].count == 40  # once per posting, not twice
+    assert brief.recommendations.salary_band is None  # FakeJobs postings disclose no pay: never invented
+    assert brief.run_notes.postings_relevant == 40
+    md = render_markdown(brief)
+    for section in ("## Summary", "## Insights", "## Recommendations", "## Hiring outlook", "## Run notes"):
+        assert section in md
+    assert brief.model_validate_json(brief.model_dump_json()) == brief  # JSON round-trips
+    assert SERDE.loads_typed(SERDE.dumps_typed(brief)) == brief  # nested models survive a checkpoint
+
+
+def test_skills_are_measured_across_full_ad_texts(make_context):
+    proposed = SkillCandidates(skills=["SQL", "Python", "R", "Power BI", "Postgres"])
+    jobs = FakeJobs(base=63, skill_counts={"SQL": 50, "Python": 35, "Power BI": 25})  # PostgreSQL count fails
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)),
+        make_context(FakeLLM(responses({SkillCandidates: [proposed]})), jobs),
+        {"raw_request": "x"},
+        "fulltext",
+    )
+    brief = out["brief"]
+    measured = [c["phrase"] for c in jobs.count_calls if c["phrase"]]
+    assert "R" not in measured  # too short to count by keyword
+    assert measured.count("PostgreSQL") == 1  # Postgres merged with the snippets' PostgreSQL: measured once
+    assert [(s.name, s.count) for s in brief.stats.skills] == [("SQL", 50), ("Python", 35), ("Power BI", 25)]
+    assert brief.recommendations.top_skills[:3] == ["SQL", "Python", "Power BI"]
+    assert "full ad text" in brief.stats.skills_basis
+    sql = next(f for f in brief.facts if f.text.startswith("SQL"))
+    assert "50 of 63" in sql.text and sql.postings == 63 and sql.confidence == "High"
+    assert any("PostgreSQL" in e for e in brief.run_notes.errors)  # a failed count is reported, not fatal
+
+
+def test_skills_fall_back_to_snippets_when_too_few_titles_match(make_context):
+    jobs = FakeJobs(base=4)
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)), make_context(FakeLLM(responses()), jobs), {"raw_request": "x"}, "fb"
+    )
+    assert "snippets" in out["brief"].stats.skills_basis
+    assert any("too few to count skills" in a for a in out["brief"].run_notes.assumptions)
+
+
+def test_more_than_200_postings_are_analysed_in_parallel_batches(make_context):
+    llm = FakeLLM(responses({SearchPlan: [plan(titles=["Data Analyst", "BI Analyst", "Analytics Analyst"])]}))
+    jobs = FakeJobs(per_call=80)  # 3 variants x 80 = 240 postings
+    out = run(build_graph(InMemorySaver(serde=SERDE)), make_context(llm, jobs), {"raw_request": "x"}, "b2")
+    assert len(out["relevant_ids"]) == 240
+    assert llm.calls.count("BatchSkills") == 5  # 240 / 50 per batch, rounded up
+    assert out["brief"].stats.analysed == 240  # every batch merged by the reducer
+
+
+def test_invented_numbers_are_rejected_then_replaced_from_facts(make_context):
+    bad = BriefDraft(
+        summary="Salaries will rise 17% next year.",
+        insights=[DraftInsight(fact_ids=["F1"], statement="Roughly 999 openings exist.")],
+        recommended_title="Data Analyst",
+        title_reason="x",
+        outlook_reason="x",
+    )
+    llm = FakeLLM(responses({BriefDraft: [bad]}))
+    out = run(build_graph(InMemorySaver(serde=SERDE)), make_context(llm, FakeJobs()), {"raw_request": "x"}, "b3")
+    brief = out["brief"]
+    assert llm.calls.count("BriefDraft") == 2  # one retry with the validator's complaints
+    assert "17" not in brief.summary and all("999" not in i.statement for i in brief.insights)
+    assert any("number check" in a for a in brief.run_notes.assumptions)
+
+
+def test_llm_outage_during_analysis_still_yields_a_brief(make_context):
+    llm = FakeLLM({HiringRequest: [REQUEST], ClarityAssessment: [CLEAR], SearchPlan: [plan()]})  # no batch/brief
+    out = run(build_graph(InMemorySaver(serde=SERDE)), make_context(llm, FakeJobs()), {"raw_request": "x"}, "b4")
+    brief = out["brief"]
+    assert brief.summary and brief.insights and brief.outlook.reason
+    assert any("skills batch" in e for e in brief.run_notes.errors)
+    assert brief.stats.analysed == 0 and brief.recommendations.top_skills == []
+
+
+def test_no_relevant_postings_gives_an_honest_empty_brief(make_context):
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)),
+        make_context(FakeLLM(responses()), FakeJobs(per_call=0)),
+        {"raw_request": "x"},
+        "b5",
+    )
+    brief = out["brief"]
+    assert out["fetch_attempts"] == 3  # broadened twice first
+    assert "No relevant postings" in brief.facts[0].text
+    assert brief.recommendations.salary_band is None and brief.outlook.confidence == "Low"
+
+
+# ---------------------------------------------------------------- plan review (pause #2)
+
+
+@pytest.mark.parametrize(
+    ("resume", "check"),
+    [
+        ("approve", lambda p: p.max_days_old == 30),
+        ({"action": "approve"}, lambda p: p.max_days_old == 30),
+        (
+            {"plan": {"max_days_old": 90, "location": "Mumbai"}},
+            lambda p: (p.max_days_old, p.location) == (90, "Mumbai"),
+        ),
+        ({"max_days_old": "not a number"}, lambda p: p.max_days_old == 30),  # invalid edit: original plan kept
+    ],
+)
+def test_plan_review_pauses_then_applies_the_answer(make_context, resume, check):
+    jobs = FakeJobs()
+    ctx, graph = make_context(FakeLLM(responses()), jobs, review_plan=True), build_graph(InMemorySaver(serde=SERDE))
+    out = run(graph, ctx, {"raw_request": "x"}, "r")
+    assert out["__interrupt__"][0].value["type"] == "plan_review" and jobs.calls == []  # nothing fetched yet
+    out = run(graph, ctx, Command(resume=resume), "r")
+    assert check(out["plan"]) and "brief" in out
+
+
+def test_plan_review_free_text_is_applied_by_the_llm(make_context):
+    edited = plan().model_copy(update={"title_variants": ["Data Analyst", "BI Analyst"]})
+    llm = FakeLLM(responses({SearchPlan: [plan(), edited]}))
+    ctx, graph = make_context(llm, FakeJobs(), review_plan=True), build_graph(InMemorySaver(serde=SERDE))
+    run(graph, ctx, {"raw_request": "x"}, "r2")
+    out = run(graph, ctx, Command(resume="also search BI Analyst"), "r2")
+    assert "BI Analyst" in out["plan"].title_variants
+    assert any("edited the search plan" in a for a in out["assumptions"])
+
+
+def test_plan_edited_to_an_unsupported_country_stops_before_fetching(make_context):
+    jobs = FakeJobs()
+    ctx, graph = make_context(FakeLLM(responses()), jobs, review_plan=True), build_graph(InMemorySaver(serde=SERDE))
+    run(graph, ctx, {"raw_request": "x"}, "r3")
+    out = run(graph, ctx, Command(resume={"country_code": "jp"}), "r3")
+    assert jobs.calls == [] and "brief" not in out
+
+
+# ---------------------------------------------------------------- long-term memory (Store)
+
+
+def test_preferences_carry_over_to_the_next_run(make_context):
+    store = InMemoryStore()
+    graph = build_graph(InMemorySaver(serde=SERDE), store=store)
+    monthly = REQUEST.model_copy(update={"pay_period": "monthly"})
+    run(
+        graph,
+        make_context(FakeLLM(responses({HiringRequest: [monthly]})), FakeJobs()),
+        {"raw_request": "x per month"},
+        "p1",
+    )
+    assert store.get(("preferences", "local"), "defaults").value == {"pay_period": "monthly"}
+
+    out = run(graph, make_context(FakeLLM(responses()), FakeJobs()), {"raw_request": "x"}, "p2")  # new thread
+    assert out["preferences"] == {"pay_period": "monthly"}
+    assert out["brief"].stats.salary.period == "monthly"
+    assert any("saved preference" in a for a in out["brief"].run_notes.assumptions)

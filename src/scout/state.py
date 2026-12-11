@@ -9,7 +9,18 @@ from __future__ import annotations
 import operator
 from typing import Annotated, TypedDict
 
-from scout.schemas import ClarityAssessment, HiringRequest, Posting, QAPair, SearchCall, SearchPlan
+from scout.schemas import (
+    ClarityAssessment,
+    Fact,
+    HiringRequest,
+    MarketBrief,
+    MarketStats,
+    Posting,
+    QAPair,
+    SearchCall,
+    SearchPlan,
+    SkillDemand,
+)
 
 
 def merge_postings(left: dict[str, Posting] | None, right: dict[str, Posting] | None) -> dict[str, Posting]:
@@ -17,9 +28,15 @@ def merge_postings(left: dict[str, Posting] | None, right: dict[str, Posting] | 
     return {**(left or {}), **(right or {})}
 
 
+def merge_skills(left: dict[str, list[str]] | None, right: dict[str, list[str]] | None) -> dict[str, list[str]]:
+    """Reducer for the parallel fan-in: each analyse_batch branch adds its own postings' skills."""
+    return {**(left or {}), **(right or {})}
+
+
 class ScoutState(TypedDict, total=False):
     # --- input ---
     raw_request: str  # the user's request exactly as typed, e.g. "Engineer, Texas"
+    preferences: dict[str, str]  # load_preferences: saved from earlier runs (Store), e.g. {"pay_period": "monthly"}
 
     # --- intake & clarification (Steps 1-2) ---
     request: HiringRequest  # intake: the request normalised into fields
@@ -34,6 +51,13 @@ class ScoutState(TypedDict, total=False):
     postings: Annotated[dict[str, Posting], merge_postings]  # fetch_postings: all postings, deduped by id
     relevant_ids: list[str]  # clean_postings: ids that survived near-duplicate removal + relevance filter
     duplicates_removed: int  # clean_postings: reposts dropped (same title + company + location)
+
+    # --- analysis & brief (Steps 4-5) ---
+    skills: Annotated[dict[str, list[str]], merge_skills]  # analyse_batch (parallel): posting id -> skills
+    skill_demand: SkillDemand  # measure_skills: skills counted by the jobs API across full ad texts
+    stats: MarketStats  # aggregate: every number in the brief, computed in Python
+    facts: list[Fact]  # aggregate: numbered findings the brief writer may cite, each with its posting count
+    brief: MarketBrief  # write_brief: the final, validated brief
 
     # --- run notes (feed the brief) ---
     assumptions: Annotated[list[str], operator.add]  # any node: assumptions made on the user's behalf

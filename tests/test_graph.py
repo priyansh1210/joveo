@@ -112,7 +112,7 @@ def test_too_few_postings_broadens_at_most_twice(make_context, settings):
     )
 
     assert out["fetch_attempts"] == 1 + settings.max_fetch_retries
-    broadened = [a for a in out["assumptions"] if a.startswith("Only")]
+    broadened = [a for a in out["assumptions"] if "broadened the search" in a]
     assert len(broadened) == settings.max_fetch_retries
     assert all("no change" not in a for a in broadened)
     assert out["plan"].location == ""  # ladder step 2 widened to the whole country

@@ -47,6 +47,10 @@ class JobSearch(Protocol):
         self, *, country: str, what: str, where: str, max_days_old: int, max_results: int
     ) -> SearchResult: ...
 
+    def count_postings(
+        self, *, country: str, title: str, where: str, max_days_old: int, phrase: str | None = None
+    ) -> tuple[int, list[str]]: ...
+
 
 _TAGS = re.compile(r"<[^>]+>")
 
@@ -126,7 +130,10 @@ class AdzunaClient:
             raise AdzunaError("Adzuna rejected the credentials (check ADZUNA_APP_ID / ADZUNA_APP_KEY).")
         if resp.status_code >= 400:
             raise AdzunaError(f"Adzuna returned HTTP {resp.status_code}: {resp.text[:200]}")
-        return resp.json()
+        try:
+            return resp.json()
+        except ValueError as exc:  # a 200 with an HTML error page instead of JSON
+            raise AdzunaError(f"Adzuna returned a non-JSON response: {resp.text[:100]!r}") from exc
 
     def search_page(self, country: str, page: int, params: dict[str, Any]) -> dict[str, Any]:
         path = self._cache_path(country, page, params)
@@ -170,3 +177,20 @@ class AdzunaClient:
             page += 1
         result.postings = result.postings[:max_results]
         return result
+
+    def count_postings(
+        self, *, country: str, title: str, where: str, max_days_old: int, phrase: str | None = None
+    ) -> tuple[int, list[str]]:
+        """How many postings have `title`'s words in their title (and `phrase` in their FULL ad text, which
+        Adzuna indexes even though it returns only 500-character snippets). Returns the API's count plus up
+        to 20 matching posting ids as evidence. Raises AdzunaError."""
+        params: dict[str, Any] = {"title_only": title, "results_per_page": 20, "max_days_old": max_days_old}
+        if where.strip():
+            params["where"] = where.strip()
+        if phrase:
+            # Exact phrase, not `what_and`: AND matches each word anywhere, so 'stakeholder management' counted
+            # 41 of 63 ads (any 'management') against 9 as a phrase. Even single words differ (SQL: 32 as a
+            # phrase, 50 with what_and; undocumented), so phrase counts are the strict lower bound we report.
+            params["what_phrase"] = phrase
+        data = self.search_page(country, 1, params)
+        return int(data.get("count") or 0), [str(r["id"]) for r in data.get("results") or [] if r.get("id")]

@@ -11,7 +11,7 @@ from datetime import date
 from langchain_core.messages import BaseMessage, HumanMessage, SystemMessage
 
 from scout.markets import supported_list
-from scout.schemas import HiringRequest, QAPair, SearchCall, SearchPlan
+from scout.schemas import Fact, HiringRequest, Posting, QAPair, SearchCall, SearchPlan
 
 ROLE = (
     "You are the Talent Market Scout, an analyst at a recruitment-advertising company. "
@@ -118,4 +118,91 @@ def broaden_messages(
             "Keep the same country_code. Never change the job family. Say what you broadened in the rationale."
         ),
         HumanMessage(f"Current plan:\n{plan.model_dump_json(indent=2)}\n\nSearches so far:\n{calls}"),
+    ]
+
+
+def plan_edit_messages(plan: SearchPlan, instruction: str) -> list[BaseMessage]:
+    return [
+        SystemMessage(
+            f"{ROLE}\n\nThe user reviewed this search plan and asked for changes. Apply exactly what they ask "
+            "and keep every other field as it is. Update the rationale to mention the change."
+        ),
+        HumanMessage(f"Plan:\n{plan.model_dump_json(indent=2)}\n\nUser's changes: {instruction!r}"),
+    ]
+
+
+DESCRIPTION_CHARS = 700  # Adzuna descriptions are already truncated snippets; this caps prompt size
+
+
+def skills_messages(postings: list[Posting], role: str) -> list[BaseMessage]:
+    listing = "\n\n".join(
+        f"[{p.id}] {p.title}\n{p.description[:DESCRIPTION_CHARS] or '(no description)'}" for p in postings
+    )
+    return [
+        SystemMessage(
+            f"{ROLE}\n\nFor each job posting below (role researched: {role!r}), list the skills, tools, "
+            "technologies and qualifications the text explicitly asks for.\n"
+            "Rules:\n"
+            "- Only what the posting states. Never add skills that are merely typical for the role.\n"
+            "- Standard names, 1-4 words each: 'PostgreSQL' not 'Postgres', 'JavaScript' not 'JS', "
+            "'Excel' not 'advanced MS Excel skills'.\n"
+            "- Include specific soft skills (e.g. 'stakeholder management'); skip generic traits "
+            "('team player', 'hard-working') and years of experience or degrees.\n"
+            "- Return one entry per posting, with its id copied exactly; an empty list if the snippet names "
+            "no skills (descriptions are short snippets, so this is common)."
+        ),
+        HumanMessage(f"{len(postings)} postings:\n\n{listing}"),
+    ]
+
+
+def brief_messages(
+    request: HiringRequest,
+    place: str,
+    facts: list[Fact],
+    outlook: str,
+    factors: list[str],
+    titles: list[str],
+    feedback: list[str],
+) -> list[BaseMessage]:
+    fact_lines = "\n".join(f"{f.id} [{f.confidence} confidence, {f.postings} postings]: {f.text}" for f in facts)
+    retry = ""
+    if feedback:
+        retry = "\n\nYour previous draft was rejected. Fix these problems:\n" + "\n".join(f"- {x}" for x in feedback)
+    return [
+        SystemMessage(
+            f"{ROLE}\n\nWrite a short market brief a customer success manager can hand to a hiring client, "
+            "using ONLY the numbered FACTS. Every fact was computed from real job postings.\n"
+            "Rules:\n"
+            "- Use only numbers that appear in FACTS, copied exactly as written there (same digits, same "
+            "formatting, same currency). No estimates, no rounding, no new arithmetic, no outside knowledge.\n"
+            "- summary: 2-3 sentences covering demand, pay (only if FACTS include it) and the hiring outlook.\n"
+            "- insights: 4-7 single sentences, each citing the 1-3 fact ids it rests on; the most useful for "
+            "writing the job ad and setting pay first. Word Low-confidence facts as directional "
+            "(e.g. 'early signs suggest').\n"
+            "- recommended_title: the title to advertise, chosen from TOP TITLES or the requested role.\n"
+            f"- outlook_reason: one line explaining why the hiring outlook is '{outlook}', using the factors.\n"
+            "- If FACTS show few or no postings, say plainly that the evidence is limited."
+        ),
+        HumanMessage(
+            f"Requested role: {request.role!r} in {place!r}"
+            + (f" (seniority: {request.seniority})" if request.seniority else "")
+            + f"\n\nFACTS:\n{fact_lines}\n\nHIRING OUTLOOK: {outlook}\nFactors:\n"
+            + "\n".join(f"- {x}" for x in factors)
+            + f"\n\nTOP TITLES: {titles}{retry}"
+        ),
+    ]
+
+
+def skill_candidate_messages(role: str, location: str, seen: list[str]) -> list[BaseMessage]:
+    return [
+        SystemMessage(
+            f"{ROLE}\n\nList the skills worth measuring for this role. Each one will be COUNTED across the full "
+            "text of real job ads, so your list only decides what gets measured, never the result.\n"
+            "Rules:\n"
+            "- Up to 12 skills, tools or qualifications employers most often ask for in this role; include the "
+            "ones already seen in ad snippets when they fit.\n"
+            "- Standard names exactly as a job ad would write them, 1-3 words each (e.g. 'SQL', 'Power BI', "
+            "'stakeholder management'). No generic traits ('communication', 'team player')."
+        ),
+        HumanMessage(f"Role: {role!r} in {location!r}\nSeen in ad snippets so far: {seen or 'none'}"),
     ]

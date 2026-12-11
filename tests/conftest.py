@@ -12,11 +12,12 @@ from scout.config import Settings
 from scout.context import ScoutContext
 from scout.llm import LLMError
 from scout.schemas import Posting, SearchResult
+from scout.tools.adzuna import AdzunaError
 
 
 class FakeLLM:
-    """`responses[Schema]` is a list of answers, returned in order (the last one repeats).
-    A schema with no entry, or `fail=True`, raises LLMError like a real outage."""
+    """`responses[Schema]` is a list of answers, returned in order (the last one repeats). An answer may be a
+    function of the messages (e.g. to echo posting ids). No entry, or `fail=True`, raises LLMError."""
 
     def __init__(self, responses=None, fail: bool = False):
         self.responses = {k: list(v) for k, v in (responses or {}).items()}
@@ -28,7 +29,8 @@ class FakeLLM:
         queue = self.responses.get(schema)
         if self.fail or not queue:
             raise LLMError(f"fake outage for {schema.__name__}")
-        return queue.pop(0) if len(queue) > 1 else queue[0]
+        answer = queue.pop(0) if len(queue) > 1 else queue[0]
+        return answer(messages) if callable(answer) else answer
 
     def with_tools(self, tools, messages):
         self.calls.append("with_tools")
@@ -38,12 +40,26 @@ class FakeLLM:
 
 
 class FakeJobs:
-    """Returns `per_call` postings titled like the query; `error` simulates an API failure."""
+    """Returns `per_call` postings titled like the query; `error` simulates an API failure.
+    `count_postings` answers `base` for the title and `skill_counts[skill]` for title + skill."""
 
-    def __init__(self, per_call: int = 40, error: str | None = None):
+    def __init__(self, per_call: int = 40, error: str | None = None, base: int = 0, skill_counts=None):
         self.per_call = per_call
         self.error = error
+        self.base = base
+        self.skill_counts = skill_counts or {}
         self.calls: list[dict] = []
+        self.count_calls: list[dict] = []
+
+    def count_postings(self, *, phrase=None, **kwargs):
+        self.count_calls.append({"phrase": phrase, **kwargs})
+        if self.error:
+            raise AdzunaError(self.error)
+        if phrase is None:
+            return self.base, []
+        if phrase not in self.skill_counts:
+            raise AdzunaError("HTTP 503")  # like Adzuna's intermittent overloads
+        return self.skill_counts[phrase], [f"evidence-{phrase}"]
 
     def search_postings(self, **kwargs) -> SearchResult:
         self.calls.append(kwargs)
@@ -71,7 +87,7 @@ def settings() -> Settings:
 
 @pytest.fixture
 def make_context(settings):
-    def _make(llm: FakeLLM, jobs: FakeJobs) -> ScoutContext:
-        return ScoutContext(settings=settings, llm=llm, jobs=jobs)
+    def _make(llm: FakeLLM, jobs: FakeJobs, review_plan: bool = False) -> ScoutContext:
+        return ScoutContext(settings=settings, llm=llm, jobs=jobs, review_plan=review_plan)
 
     return _make
