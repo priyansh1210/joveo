@@ -17,12 +17,12 @@ from scout.schemas import (
     Confidence,
     Count,
     Fact,
+    MarketCounts,
     MarketStats,
     OutlookLabel,
     PayPeriod,
     Posting,
     SalaryStats,
-    SkillDemand,
 )
 
 
@@ -259,7 +259,7 @@ def outlook(stats: MarketStats, broadened: bool) -> tuple[OutlookLabel, list[str
         factors.append(f"many employers competing: {stats.distinct_employers} distinct employers (+1)")
     else:
         factors.append(f"demand concentrated: {stats.distinct_employers} distinct employers (+0)")
-    fresh = stats.recency["last_7_days"] / n if n else 0
+    fresh = stats.share_last_7_days
     if fresh >= 0.4:
         score += 1
         factors.append(f"active hiring: {fresh:.0%} posted in the last 7 days (+1)")
@@ -288,7 +288,7 @@ def build_stats_and_facts(
     period: PayPeriod,
     place: str,
     total_available: int | None,
-    demand: SkillDemand | None = None,
+    counts: MarketCounts | None = None,
 ) -> tuple[MarketStats, list[Fact]]:
     """All statistics, and the numbered facts the brief writer is allowed to use."""
     ids = [p.id for p in relevant]
@@ -296,23 +296,31 @@ def build_stats_and_facts(
     employers, distinct, _ = count_by((p.company for p in relevant), keyfn=_company_key, k=10)
     titles, _, _ = count_by((p.title for p in relevant), k=5)
     snippet_skills, covered = skill_counts(skills_by_posting)
-    if demand and demand.skills:
-        skills = demand.skills
+    if counts and counts.skills:
+        skills = counts.skills
         basis = (
-            f"full ad text of the {demand.base} postings titled '{demand.title}' "
+            f"full ad text of the {counts.base} postings titled '{counts.title}' "
             "(jobs API exact-phrase counts, a lower bound)"
         )
     else:
         skills = snippet_skills
         basis = f"ad snippets of {len(skills_by_posting)} analysed postings (LLM extraction)"
-    market = max(n, demand.base) if demand else n
+    market = max(n, counts.base) if counts else n
+    sample_recency = recency(relevant, today)
+    use_api_recency = bool(counts and counts.base > n and counts.last_7_days is not None)
+    if use_api_recency:
+        fresh = counts.last_7_days / counts.base
+    else:
+        dated = n - sample_recency["undated"]
+        fresh = sample_recency["last_7_days"] / dated if dated else 0.0
     stats = MarketStats(
         market_postings=market,
         relevant=n,
         analysed=len(skills_by_posting),
         total_available=total_available,
         window_days=window_days,
-        recency=recency(relevant, today),
+        recency=sample_recency,
+        share_last_7_days=round(fresh, 3),
         distinct_employers=distinct,
         top_employers=employers,
         top_titles=titles,
@@ -334,12 +342,12 @@ def build_stats_and_facts(
         add(f"No relevant postings were found for this role in {place} in the last {window_days} days.", 0, "Low", [])
         return stats, facts
 
-    if demand and demand.base > n:  # we fetched a sample: the API's own count is the market volume
+    if counts and counts.base > n:  # we fetched a sample: the API's own count is the market volume
         add(
-            f"The jobs API lists {demand.base} postings titled '{demand.title}' in {place} in the last "
+            f"The jobs API lists {counts.base} postings titled '{counts.title}' in {place} in the last "
             f"{window_days} days; this brief analyses a sample of {n} relevant postings from {distinct} employers.",
-            demand.base,
-            confidence(demand.base),
+            counts.base,
+            confidence(counts.base),
             ids,
         )
     else:
@@ -351,7 +359,15 @@ def build_stats_and_facts(
         )
     r = stats.recency
     dated = n - r["undated"]
-    if dated:
+    if use_api_recency:
+        text = (
+            f"Of the {counts.base} postings titled '{counts.title}', {counts.last_7_days} "
+            f"({counts.last_7_days / counts.base:.0%}) were published in the last 7 days"
+        )
+        if counts.last_14_days is not None:
+            text += f" and {counts.last_14_days} ({counts.last_14_days / counts.base:.0%}) in the last 14 days"
+        add(text + ".", counts.base, confidence(counts.base), ids)
+    elif dated:
         recent = [p.id for p in relevant if p.created and (today - p.created.date()).days <= 7]
         add(
             f"{r['last_7_days']} of {dated} dated postings ({r['last_7_days'] / dated:.0%}) were published in the "
@@ -380,14 +396,14 @@ def build_stats_and_facts(
             disclosing,
         )
     analysed = stats.analysed
-    if demand and demand.skills:
+    if counts and counts.skills:
         for sk in skills[:6]:
             add(
-                f"{sk.name} appears in the full ad text of {sk.count} of {demand.base} postings titled "
-                f"'{demand.title}' ({sk.share:.0%}).",
-                demand.base,
-                confidence(demand.base),
-                demand.evidence.get(sk.name, []),
+                f"{sk.name} appears in the full ad text of {sk.count} of {counts.base} postings titled "
+                f"'{counts.title}' ({sk.share:.0%}).",
+                counts.base,
+                confidence(counts.base),
+                counts.evidence.get(sk.name, []),
             )
     elif skills and analysed:
         thin = covered < 0.5 * analysed  # most postings yielded no skills (e.g. very short descriptions)

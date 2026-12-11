@@ -14,12 +14,12 @@ from scout.schemas import (
     Fact,
     HiringRequest,
     MarketBrief,
+    MarketCounts,
     MarketStats,
     Posting,
     QAPair,
     SearchCall,
     SearchPlan,
-    SkillDemand,
 )
 
 
@@ -54,7 +54,7 @@ class ScoutState(TypedDict, total=False):
 
     # --- analysis & brief (Steps 4-5) ---
     skills: Annotated[dict[str, list[str]], merge_skills]  # analyse_batch (parallel): posting id -> skills
-    skill_demand: SkillDemand  # measure_skills: skills counted by the jobs API across full ad texts
+    market_counts: MarketCounts  # measure_market: skills counted by the jobs API across full ad texts
     stats: MarketStats  # aggregate: every number in the brief, computed in Python
     facts: list[Fact]  # aggregate: numbered findings the brief writer may cite, each with its posting count
     brief: MarketBrief  # write_brief: the final, validated brief

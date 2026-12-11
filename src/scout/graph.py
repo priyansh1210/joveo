@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from scout import routing, schemas
 from scout.context import ScoutContext
-from scout.nodes.analyse import aggregate, analyse_batch, measure_skills, write_brief
+from scout.nodes.analyse import aggregate, analyse_batch, measure_market, write_brief
 from scout.nodes.intake import assess_clarity, clarify, intake
 from scout.nodes.preferences import load_preferences, save_preferences
 from scout.nodes.search import broaden_search, clean_postings, fetch_postings, plan_search, review_plan
@@ -41,7 +41,7 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None, store: BaseStor
     g.add_node("clean_postings", clean_postings)
     g.add_node("broaden_search", broaden_search)
     g.add_node("analyse_batch", analyse_batch)  # runs once per batch, in parallel (Send)
-    g.add_node("measure_skills", measure_skills)  # skill demand across full ad texts (jobs API counts)
+    g.add_node("measure_market", measure_market)  # skill demand across full ad texts (jobs API counts)
     g.add_node("aggregate", aggregate)
     g.add_node("write_brief", write_brief)
     g.add_node("save_preferences", save_preferences)
@@ -62,8 +62,8 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None, store: BaseStor
     g.add_edge("fetch_postings", "clean_postings")
     g.add_conditional_edges("clean_postings", routing.after_clean, ["broaden_search", "analyse_batch", "aggregate"])
     g.add_edge("broaden_search", "fetch_postings")
-    g.add_edge("analyse_batch", "measure_skills")  # fan-in: runs once, after every batch has finished
-    g.add_edge("measure_skills", "aggregate")
+    g.add_edge("analyse_batch", "measure_market")  # fan-in: runs once, after every batch has finished
+    g.add_edge("measure_market", "aggregate")
     g.add_edge("aggregate", "write_brief")
     g.add_edge("write_brief", "save_preferences")
     g.add_edge("save_preferences", END)

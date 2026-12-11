@@ -183,11 +183,11 @@ def test_implausible_pay_is_excluded_as_an_outlier():
     assert s.outliers_excluded == 1 and s.n == 4 and s.median == 165_000
 
 
-def test_market_volume_uses_the_api_count_when_we_only_fetched_a_sample():
-    from scout.schemas import SkillDemand
+def test_market_volume_and_recency_use_api_counts_when_we_only_fetched_a_sample():
+    from scout.schemas import MarketCounts
 
-    postings = [post(i, company=f"Co {i}", days=20) for i in range(40)]
-    demand = SkillDemand(title="Software Engineer", base=394, skills=[])
+    postings = [post(i, company=f"Co {i}", days=1) for i in range(40)]  # the sample looks very fresh...
+    counts = MarketCounts(title="Software Engineer", base=394, last_7_days=59, last_14_days=150)
     stats, facts = build_stats_and_facts(
         postings,
         {},
@@ -197,8 +197,27 @@ def test_market_volume_uses_the_api_count_when_we_only_fetched_a_sample():
         period="annual",
         place="Austin",
         total_available=1056,
-        demand=demand,
+        counts=counts,
     )
     assert stats.market_postings == 394 and stats.relevant == 40
     assert "lists 394 postings" in facts[0].text and "sample of 40" in facts[0].text
-    assert "high demand" in outlook(stats, broadened=False)[1][0]  # volume scored on 394, not the sample
+    assert "59 (15%)" in facts[1].text  # ...but the market is not: recency comes from the API counts
+    label, factors, _ = outlook(stats, broadened=False)
+    assert "high demand" in factors[0]  # volume scored on 394, not the sample of 40
+    assert "steady hiring: 15%" in factors[2]
+    assert label == "Competitive"  # the fresh-looking sample alone would have scored "Hard to fill"
+
+
+def test_small_markets_keep_sample_recency():
+    postings = [post(i, company=f"Co {i}", days=i) for i in range(20)]
+    stats, facts = build_stats_and_facts(
+        postings,
+        {},
+        today=TODAY,
+        window_days=30,
+        currency="USD",
+        period="annual",
+        place="Pune",
+        total_available=20,
+    )
+    assert stats.share_last_7_days == 0.4 and "8 of 20 dated postings" in facts[1].text

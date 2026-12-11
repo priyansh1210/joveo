@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import pytest
 
+from scout.nodes.analyse import _measurable
 from scout.nodes.intake import _normalise_answers
 from scout.nodes.search import _ensure_broader, _guard_args
-from scout.schemas import SearchPlan
+from scout.schemas import HiringRequest, SearchPlan
 
 PLAN = SearchPlan(
     title_variants=["Data Analyst"],
@@ -47,3 +48,26 @@ def test_broadening_never_narrows_even_if_the_model_proposes_it():
     assert plan.max_days_old >= PLAN.max_days_old
     assert plan.country_code == "in"
     assert plan.max_days_old > PLAN.max_days_old or plan.location != PLAN.location  # it really is wider
+
+
+@pytest.mark.parametrize(
+    ("skill", "ok"),
+    [
+        ("SQL", True),
+        ("Power BI", True),
+        ("stakeholder management", True),
+        ("R", False),
+        ("Go", False),
+        ("C++", False),
+        ("Node.js", False),
+    ],
+)
+def test_only_distinctive_skill_names_are_keyword_counted(skill, ok):
+    assert _measurable(skill) is ok
+
+
+@pytest.mark.parametrize(
+    ("given", "kept"), [("usd", "USD"), (" INR ", "INR"), ("rupees", None), ("$", None), (None, None)]
+)
+def test_only_iso_currency_codes_are_kept(given, kept):
+    assert HiringRequest(currency=given).currency == kept

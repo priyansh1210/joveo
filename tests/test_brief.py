@@ -185,6 +185,15 @@ def test_plan_review_free_text_is_applied_by_the_llm(make_context):
     assert any("edited the search plan" in a for a in out["assumptions"])
 
 
+def test_plan_review_free_text_with_the_llm_down_keeps_the_plan(make_context):
+    llm = FakeLLM(responses({SearchPlan: [plan()]}))
+    ctx, graph = make_context(llm, FakeJobs(), review_plan=True), build_graph(InMemorySaver(serde=SERDE))
+    run(graph, ctx, {"raw_request": "x"}, "r4")
+    llm.fail = True  # the outage starts while the user is reading the plan
+    out = run(graph, ctx, Command(resume="add BI analyst"), "r4")
+    assert out["plan"] == plan() and any("could not apply the requested changes" in e for e in out["errors"])
+
+
 def test_plan_edited_to_an_unsupported_country_stops_before_fetching(make_context):
     jobs = FakeJobs()
     ctx, graph = make_context(FakeLLM(responses()), jobs, review_plan=True), build_graph(InMemorySaver(serde=SERDE))

@@ -44,6 +44,13 @@ class HiringRequest(BaseModel):
     def _lower(cls, v: str | None) -> str | None:
         return v.strip().lower() if v else v
 
+    @field_validator("currency")
+    @classmethod
+    def _iso_currency(cls, v: str | None) -> str | None:
+        """Keep only ISO codes like 'USD': a word like 'rupees' would be saved as a preference and reused."""
+        v = (v or "").strip().upper()
+        return v if len(v) == 3 and v.isalpha() else None
+
 
 class ClarityAssessment(BaseModel):
     """Whether the request is specific enough to research, and what to ask if not."""
@@ -216,12 +223,14 @@ class SalaryStats(BaseModel):
     outliers_excluded: int = 0  # below a quarter or above 4x the median (e.g. a 'USD 2,000' founding role)
 
 
-class SkillDemand(BaseModel):
-    """Skill demand counted by the jobs API across full ad texts (not the truncated snippets)."""
+class MarketCounts(BaseModel):
+    """Counts from the jobs API's full index, not from our fetched sample: volume, recency and skills."""
 
     title: str  # postings whose title contains these words form the base
     base: int  # postings matching the title (same location and date window)
-    skills: list[Count]  # count = postings whose full text mentions the skill; share = count / base
+    last_7_days: int | None = None  # of `base`, published in the last 7 days
+    last_14_days: int | None = None
+    skills: list[Count] = Field(default_factory=list)  # count = ads whose full text has the phrase; share = /base
     evidence: dict[str, list[str]] = Field(default_factory=dict)  # skill -> up to 20 matching posting ids
 
 
@@ -231,7 +240,8 @@ class MarketStats(BaseModel):
     analysed: int  # postings whose skills were extracted (most recent first; failed batches not counted)
     total_available: int | None  # the API's own count for the main query
     window_days: int
-    recency: dict[str, int]  # "last_7_days", "last_14_days", "last_30_days", "older", "undated"
+    recency: dict[str, int]  # in our sample: "last_7_days", "last_14_days", "last_30_days", "undated"
+    share_last_7_days: float  # share of the market published in the last 7 days (API counts when available)
     distinct_employers: int
     top_employers: list[Count]
     top_titles: list[Count]

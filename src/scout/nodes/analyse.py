@@ -32,11 +32,11 @@ from scout.schemas import (
     HiringOutlook,
     Insight,
     MarketBrief,
+    MarketCounts,
     Posting,
     Recommendations,
     RunNotes,
     SkillCandidates,
-    SkillDemand,
     Source,
 )
 from scout.state import ScoutState
@@ -73,7 +73,7 @@ def analyse_batch(batch: dict[str, Any], runtime: Runtime[ScoutContext]) -> dict
     notes = []
     if missing := len(ids) - len(skills):
         notes.append(
-            f"Skills batch {no}/{total}: the model skipped {missing} postings; they are left out of skill counts."
+            f"Skills batch {no}/{total}: the model skipped {plural(missing, 'posting')}; left out of skill counts."
         )
     return {"skills": skills, "assumptions": notes}
 
@@ -86,10 +86,13 @@ def _measurable(name: str) -> bool:
     return name.replace(" ", "").isalnum() and len(name_key(name)) >= 3
 
 
-def measure_skills(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, Any]:
-    """Count skill demand across FULL ad texts. The jobs API returns 500-character snippets (live check:
-    SQL visible in 2 of 10 snippets, but present in 50 of 63 'Data Analyst' ads), so snippet counts badly
-    under-report skills. The LLM proposes what to measure; the jobs API's counts decide the numbers."""
+def measure_market(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, Any]:
+    """Count the whole market with the jobs API's own index instead of our fetched sample:
+    - volume: postings with the role in their title (we fetch a sample: 50 of 1,056 in one live run);
+    - recency: the same count for the last 7 and 14 days (a sample's order is the API's ranking, not random);
+    - skills: postings whose FULL ad text has the phrase. The API returns 500-character snippets (live:
+      SQL visible in 2 of 10 snippets, but in 32 of 63 'Data Analyst' ads), so snippets under-report skills.
+    The LLM proposes which skills to measure; the jobs API's counts decide every number."""
     ctx = runtime.context
     request, plan = state["request"], state["plan"]
     title, where = request.role or plan.title_variants[0], plan.location
@@ -100,7 +103,7 @@ def measure_skills(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
             SkillCandidates, prompts.skill_candidate_messages(title, where or plan.country_code, seen)
         ).skills
     except LLMError as exc:
-        errors.append(f"measure_skills: LLM unavailable, measured only skills seen in snippets ({exc})")
+        errors.append(f"measure_market: LLM unavailable, measured only skills seen in snippets ({exc})")
         proposed = []
     candidates: dict[str, str] = {}  # merge key -> display name
     for raw in [*proposed, *seen]:
@@ -111,13 +114,21 @@ def measure_skills(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
     try:
         base, _ = ctx.jobs.count_postings(**query)
     except AdzunaError as exc:
-        return {"errors": [*errors, f"measure_skills: jobs API unavailable, skills come from snippets ({exc})"]}
+        return {"errors": [*errors, f"measure_market: jobs API unavailable, skills come from snippets ({exc})"]}
     if base < MIN_SKILL_BASE:  # keep the count (it still measures volume) but don't measure skills on it
         note = (
             f"Only {base} postings have '{title}' in their title, too few to count skills across full ad texts; "
             "skill demand comes from the analysed snippets instead."
         )
-        return {"skill_demand": SkillDemand(title=title, base=base, skills=[]), "errors": errors, "assumptions": [note]}
+        return {"market_counts": MarketCounts(title=title, base=base), "errors": errors, "assumptions": [note]}
+
+    recent: dict[str, int | None] = {"last_7_days": None, "last_14_days": None}
+    for key, days in (("last_7_days", 7), ("last_14_days", 14)):
+        if plan.max_days_old > days:
+            try:
+                recent[key] = min(ctx.jobs.count_postings(**{**query, "max_days_old": days})[0], base)
+            except AdzunaError as exc:
+                errors.append(f"recency count ({days} days) failed; recency comes from the sample ({exc})")
 
     counts, evidence = [], {}
     for name in list(candidates.values())[:MAX_MEASURED]:
@@ -131,7 +142,8 @@ def measure_skills(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
             counts.append(Count(name=name, count=n, share=round(n / base, 3)))
             evidence[name] = ids
     counts.sort(key=lambda c: (-c.count, c.name))
-    return {"skill_demand": SkillDemand(title=title, base=base, skills=counts, evidence=evidence), "errors": errors}
+    market = MarketCounts(title=title, base=base, skills=counts, evidence=evidence, **recent)
+    return {"market_counts": market, "errors": errors}
 
 
 # --------------------------------------------------------------------------- aggregate (deterministic)
@@ -173,7 +185,7 @@ def aggregate(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, An
         period=period,
         place=place,
         total_available=max(totals) if totals else None,
-        demand=state.get("skill_demand"),
+        counts=state.get("market_counts"),
     )
     s = stats.salary
     for kind, k in s.converted.items():

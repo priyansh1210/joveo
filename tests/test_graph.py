@@ -25,7 +25,7 @@ def plan(country: str = "in", **kw) -> SearchPlan:
         title_variants=kw.get("titles", ["Data Analyst"]),
         location=kw.get("location", "Bangalore"),
         country_code=country,
-        relevance_keywords=["analyst"],
+        relevance_keywords=kw.get("keywords", ["analyst"]),
         rationale="test",
     )
 
