@@ -1,0 +1,49 @@
+"""Node helpers that parse untrusted input: the user's answers and the model's tool arguments."""
+
+from __future__ import annotations
+
+import pytest
+
+from scout.nodes.intake import _normalise_answers
+from scout.nodes.search import _ensure_broader, _guard_args
+from scout.schemas import SearchPlan
+
+PLAN = SearchPlan(
+    title_variants=["Data Analyst"],
+    location="Bangalore",
+    country_code="in",
+    max_days_old=30,
+    relevance_keywords=["analyst"],
+    rationale="t",
+)
+
+
+@pytest.mark.parametrize(
+    ("resume", "expected"),
+    [
+        (["Software", "Austin"], ["Software", "Austin"]),
+        ({"answers": ["Software", "Austin"]}, ["Software", "Austin"]),  # web UI shape
+        ({"0": "Software", "1": "Austin"}, ["Software", "Austin"]),  # JSON turns int keys into strings
+        ({0: "Software"}, ["Software", "(no answer)"]),
+        ("software engineers in Austin", ["software engineers in Austin", "(no answer)"]),
+        (None, ["(no answer)", "(no answer)"]),
+        (["a", "b", "extra"], ["a", "b"]),
+    ],
+)
+def test_answers_are_normalised_to_one_per_question(resume, expected):
+    assert _normalise_answers(resume, 2) == expected
+
+
+def test_tool_args_from_the_model_are_validated():
+    args = _guard_args({"what": "BI Analyst", "country": "us", "max_results": "about 100"}, PLAN, per_query=50)
+    assert args["max_results"] == 50  # unparseable number falls back instead of crashing
+    assert args["country"] == "in" and args["max_days_old"] == 30  # the plan stays authoritative
+    assert args["where"] == "Bangalore"
+
+
+def test_broadening_never_narrows_even_if_the_model_proposes_it():
+    narrower = PLAN.model_copy(update={"title_variants": ["Data Analyst"], "max_days_old": 7, "country_code": "us"})
+    plan = _ensure_broader(PLAN, narrower, retry_no=1)
+    assert plan.max_days_old >= PLAN.max_days_old
+    assert plan.country_code == "in"
+    assert plan.max_days_old > PLAN.max_days_old or plan.location != PLAN.location  # it really is wider

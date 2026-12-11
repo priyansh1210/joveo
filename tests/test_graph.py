@@ -1,0 +1,190 @@
+"""End-to-end graph behaviour: both routing decisions, the pause/resume, and graceful failure."""
+
+from __future__ import annotations
+
+import uuid
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.types import Command
+
+from conftest import FakeJobs, FakeLLM
+from scout.graph import SERDE, build_graph
+from scout.schemas import ClarityAssessment, HiringRequest, SearchPlan
+
+CLEAR = ClarityAssessment(is_clear=True)
+UNCLEAR = ClarityAssessment(
+    is_clear=False,
+    ambiguities=["'Engineer' spans several fields", "'Texas' is a whole state"],
+    questions=["Which kind of engineer?", "Which city in Texas?"],
+    assumptions_if_unanswered=["Software engineer", "Whole state of Texas"],
+)
+
+
+def plan(country: str = "in", **kw) -> SearchPlan:
+    return SearchPlan(
+        title_variants=kw.get("titles", ["Data Analyst"]),
+        location=kw.get("location", "Bangalore"),
+        country_code=country,
+        relevance_keywords=["analyst"],
+        rationale="test",
+    )
+
+
+def run(graph, ctx, payload, thread):
+    return graph.invoke(payload, {"configurable": {"thread_id": thread}}, context=ctx)
+
+
+def test_clear_request_goes_straight_through(make_context):
+    llm = FakeLLM(
+        {
+            HiringRequest: [HiringRequest(role="Data Analyst", location="Bangalore", country_code="in")],
+            ClarityAssessment: [CLEAR],
+            SearchPlan: [plan()],
+        }
+    )
+    graph = build_graph(InMemorySaver(serde=SERDE))
+    out = run(graph, make_context(llm, FakeJobs(per_call=40)), {"raw_request": "Data Analyst, Bangalore"}, "t")
+
+    assert "__interrupt__" not in out
+    assert out.get("qa_log", []) == []
+    assert out["fetch_attempts"] == 1  # enough postings first time: no broadening
+    assert len(out["relevant_ids"]) == 40
+
+
+def test_ambiguous_request_pauses_then_resumes_on_same_thread(make_context):
+    llm = FakeLLM(
+        {
+            HiringRequest: [
+                HiringRequest(role="Engineer", location="Texas", country_code="us"),
+                HiringRequest(role="Software Engineer", location="Austin, Texas", country_code="us"),
+            ],
+            ClarityAssessment: [UNCLEAR, CLEAR],
+            SearchPlan: [plan("us", titles=["Software Engineer"], location="Austin")],
+        }
+    )
+    ctx, thread = make_context(llm, FakeJobs()), str(uuid.uuid4())
+    graph = build_graph(InMemorySaver(serde=SERDE))
+
+    out = run(graph, ctx, {"raw_request": "Engineer, Texas"}, thread)
+    pause = out["__interrupt__"][0].value
+    assert pause["questions"] == UNCLEAR.questions
+    assert graph.get_state({"configurable": {"thread_id": thread}}).next == ("clarify",)
+
+    out = run(graph, ctx, Command(resume=["Software", "Austin"]), thread)
+    assert "__interrupt__" not in out
+    assert [(qa.question, qa.answer) for qa in out["qa_log"]] == list(
+        zip(UNCLEAR.questions, ["Software", "Austin"], strict=True)
+    )
+    assert out["request"].role == "Software Engineer"  # answers were folded back into the request
+
+
+def test_vague_answers_stop_after_max_rounds_and_proceed_on_assumptions(make_context):
+    llm = FakeLLM(
+        {
+            HiringRequest: [HiringRequest(role="Engineer", location="Texas", country_code="us")],
+            ClarityAssessment: [UNCLEAR],  # never becomes clear
+            SearchPlan: [plan("us", titles=["Engineer"], location="Texas")],
+        }
+    )
+    ctx, thread = make_context(llm, FakeJobs()), "vague"
+    graph = build_graph(InMemorySaver(serde=SERDE))
+
+    out = run(graph, ctx, {"raw_request": "Engineer, Texas"}, thread)
+    for _ in range(ctx.settings.max_clarify_rounds):
+        assert "__interrupt__" in out
+        out = run(graph, ctx, Command(resume="not sure"), thread)
+
+    assert "__interrupt__" not in out
+    assert out["clarification_rounds"] == ctx.settings.max_clarify_rounds
+    assert "Software engineer" in out["assumptions"]
+
+
+def test_too_few_postings_broadens_at_most_twice(make_context, settings):
+    llm = FakeLLM(
+        {
+            HiringRequest: [HiringRequest(role="Data Analyst", location="Bangalore", country_code="in")],
+            ClarityAssessment: [CLEAR],
+            SearchPlan: [plan()],  # broaden returns the same plan: the fixed ladder must still widen it
+        }
+    )
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)), make_context(llm, FakeJobs(per_call=5)), {"raw_request": "x"}, "few"
+    )
+
+    assert out["fetch_attempts"] == 1 + settings.max_fetch_retries
+    broadened = [a for a in out["assumptions"] if a.startswith("Only")]
+    assert len(broadened) == settings.max_fetch_retries
+    assert all("no change" not in a for a in broadened)
+    assert out["plan"].location == ""  # ladder step 2 widened to the whole country
+
+
+def test_unsupported_country_stops_before_searching(make_context):
+    jobs = FakeJobs()
+    llm = FakeLLM(
+        {
+            HiringRequest: [HiringRequest(role="Data Analyst", location="Tokyo", country_code="jp")],
+            ClarityAssessment: [CLEAR],
+            SearchPlan: [plan("jp", location="Tokyo")],
+        }
+    )
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)), make_context(llm, jobs), {"raw_request": "Data Analyst, Tokyo"}, "jp"
+    )
+
+    assert jobs.calls == []
+    assert any("No jobs data" in e for e in out["errors"])
+
+
+def test_llm_outage_ends_gracefully(make_context):
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)),
+        make_context(FakeLLM(fail=True), FakeJobs()),
+        {"raw_request": "Data Analyst, Bangalore"},
+        "llm-down",
+    )
+    assert out["request"].role == "Data Analyst"  # deterministic fallback parse
+    assert out["errors"]  # every failure is reported, none raised
+
+
+def test_jobs_api_outage_ends_gracefully(make_context, settings):
+    llm = FakeLLM(
+        {
+            HiringRequest: [HiringRequest(role="Data Analyst", location="Bangalore", country_code="in")],
+            ClarityAssessment: [CLEAR],
+            SearchPlan: [plan()],
+        }
+    )
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)),
+        make_context(llm, FakeJobs(error="Adzuna unavailable after retries")),
+        {"raw_request": "Data Analyst, Bangalore"},
+        "api-down",
+    )
+    assert out["fetch_attempts"] == 1 + settings.max_fetch_retries
+    assert out.get("relevant_ids") == []
+    assert any("Adzuna unavailable" in e for e in out["errors"])
+
+
+def test_no_role_after_max_rounds_stops_instead_of_guessing(make_context):
+    jobs = FakeJobs()
+    llm = FakeLLM({HiringRequest: [HiringRequest(location="Bangalore", country_code="in")], ClarityAssessment: [CLEAR]})
+    ctx, graph = make_context(llm, jobs), build_graph(InMemorySaver(serde=SERDE))
+    out = run(graph, ctx, {"raw_request": "Bangalore"}, "no-role")
+    for _ in range(ctx.settings.max_clarify_rounds):
+        out = run(graph, ctx, Command(resume="not sure"), "no-role")
+
+    assert "__interrupt__" not in out and "plan" not in out
+    assert jobs.calls == []  # nothing was researched
+    assert any(e.startswith("Stopped: no role") for e in out["errors"])
+
+
+def test_model_making_no_tool_calls_is_noted_in_run_notes(make_context):
+    llm = FakeLLM(
+        {
+            HiringRequest: [HiringRequest(role="Data Analyst", location="Bangalore", country_code="in")],
+            ClarityAssessment: [CLEAR],
+            SearchPlan: [plan()],
+        }
+    )
+    out = run(build_graph(InMemorySaver(serde=SERDE)), make_context(llm, FakeJobs()), {"raw_request": "x"}, "nocalls")
+    assert any("made no tool calls" in a for a in out["assumptions"])
