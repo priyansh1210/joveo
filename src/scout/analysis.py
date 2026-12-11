@@ -1,0 +1,425 @@
+"""Step 4, the deterministic half. Every number in the brief is computed here, in Python, from postings.
+
+The LLM only extracts skills per posting (nodes/analyse.py) and writes prose around these numbers;
+it never computes a statistic, so every figure in the brief traces back to real postings.
+"""
+
+from __future__ import annotations
+
+import re
+import statistics
+from collections import Counter, defaultdict
+from collections.abc import Iterable
+from datetime import date
+
+from scout.markets import HOURS_PER_YEAR, period_limits
+from scout.schemas import (
+    Confidence,
+    Count,
+    Fact,
+    MarketStats,
+    OutlookLabel,
+    PayPeriod,
+    Posting,
+    SalaryStats,
+    SkillDemand,
+)
+
+
+def plural(n: int, word: str) -> str:
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+# --------------------------------------------------------------------------- confidence
+
+HIGH_N, MEDIUM_N = 30, 10  # supporting postings needed for High / Medium (README explains the choice)
+
+
+def confidence(n: int, mixed: bool = False) -> Confidence:
+    """High: n >= 30 and consistent. Medium: 10-29, or High evidence that is mixed. Low: n < 10."""
+    level = 0 if n >= HIGH_N else 1 if n >= MEDIUM_N else 2
+    if mixed:
+        level = min(level + 1, 2)
+    return ("High", "Medium", "Low")[level]
+
+
+# --------------------------------------------------------------------------- name merging
+
+
+def name_key(text: str) -> str:
+    """Spelling-insensitive key: 'Power BI', 'PowerBI' and 'power-bi' all become 'powerbi'."""
+    return re.sub(r"[^a-z0-9+#]", "", text.lower())
+
+
+# Known variants whose key differs from the canonical name's key. Everything else merges by `_key`.
+SKILL_ALIASES = {
+    "postgres": "PostgreSQL",
+    "psql": "PostgreSQL",
+    "js": "JavaScript",
+    "ts": "TypeScript",
+    "golang": "Go",
+    "k8s": "Kubernetes",
+    "amazonwebservices": "AWS",
+    "gcp": "Google Cloud",
+    "googlecloudplatform": "Google Cloud",
+    "microsoftazure": "Azure",
+    "msazure": "Azure",
+    "msexcel": "Excel",
+    "microsoftexcel": "Excel",
+    "advancedexcel": "Excel",
+    "microsoftpowerbi": "Power BI",
+    "mssql": "SQL Server",
+    "microsoftsqlserver": "SQL Server",
+    "reactjs": "React",
+    "vuejs": "Vue",
+    "node": "Node.js",
+    "ml": "Machine Learning",
+    "nlp": "Natural Language Processing",
+    "naturallanguageprocessing": "Natural Language Processing",
+    "restapi": "REST APIs",
+    "restapis": "REST APIs",
+    "restful": "REST APIs",
+    "restfulapis": "REST APIs",
+    "cicd": "CI/CD",
+    "python3": "Python",
+    "googlesheets": "Google Sheets",
+    "gsheets": "Google Sheets",
+    "dotnet": ".NET",
+}
+
+
+def _top(counter: Counter[str], names: dict[str, Counter[str]], total: int, k: int) -> list[Count]:
+    """The k most common keys, each shown under its most frequent spelling, with its share of `total`."""
+    return [
+        Count(name=names[key].most_common(1)[0][0], count=n, share=round(n / total, 3) if total else 0.0)
+        for key, n in sorted(counter.items(), key=lambda kv: (-kv[1], kv[0]))[:k]  # ties by name: reproducible
+    ]
+
+
+def parse_skill(raw: str) -> tuple[str, str] | None:
+    """(merge key, display name) for one extracted skill; None for an empty string or a whole sentence."""
+    raw = raw.strip()
+    if not raw or len(raw) > 60:
+        return None
+    name = SKILL_ALIASES.get(name_key(raw), raw)
+    return (name_key(name), name) if name_key(name) else None
+
+
+def skill_keys(skills: list[str]) -> set[str]:
+    return {s[0] for raw in skills if (s := parse_skill(raw))}
+
+
+def skill_counts(skills_by_posting: dict[str, list[str]], k: int = 15) -> tuple[list[Count], int]:
+    """Count each skill once per posting, merging spelling variants. Returns (top skills, postings with skills)."""
+    counter: Counter[str] = Counter()
+    names: dict[str, Counter[str]] = defaultdict(Counter)
+    for skills in skills_by_posting.values():
+        for raw in skills:
+            if s := parse_skill(raw):
+                names[s[0]][s[1]] += 1
+        counter.update(skill_keys(skills))  # a set: a skill listed twice in one posting still counts once
+    covered = sum(bool(skill_keys(v)) for v in skills_by_posting.values())
+    return _top(counter, names, len(skills_by_posting), k), covered
+
+
+_COMPANY_SUFFIX = re.compile(
+    r"\b(private limited|pvt\.? ltd\.?|pvt|limited|ltd\.?|inc\.?|llc|llp|plc|gmbh|corp\.?|corporation|co\.?)$", re.I
+)
+
+
+def _company_key(name: str) -> str:
+    return name_key(_COMPANY_SUFFIX.sub("", name.strip().rstrip(".,")).strip())
+
+
+def count_by(values: Iterable[str | None], keyfn=name_key, k: int = 10) -> tuple[list[Count], int, int]:
+    """Group values by a normalised key. Returns (top k, number of distinct keys, number counted)."""
+    counter: Counter[str] = Counter()
+    names: dict[str, Counter[str]] = defaultdict(Counter)
+    for v in values:
+        if v and v.strip() and (key := keyfn(v)):
+            counter[key] += 1
+            names[key][v.strip()] += 1
+    total = sum(counter.values())
+    return _top(counter, names, total, k), len(counter), total
+
+
+# --------------------------------------------------------------------------- salary
+
+FACTOR = {"hourly": HOURS_PER_YEAR, "monthly": 12, "annual": 1}  # to annual
+
+
+def _period(value: float, currency: str) -> PayPeriod:
+    hourly_max, monthly_max = period_limits(currency)
+    return "hourly" if value < hourly_max else "monthly" if value < monthly_max else "annual"
+
+
+def annual_pay(p: Posting, currency: str) -> tuple[float, PayPeriod] | None:
+    """Midpoint of the posting's range, annualised. None if no usable pay; raises ValueError if inconsistent."""
+    bounds = [b for b in (p.salary_min, p.salary_max) if b is not None and b > 0]
+    if not bounds:
+        return None
+    periods = {_period(b, currency) for b in bounds}
+    if len(periods) > 1:
+        raise ValueError(f"min and max read as different pay periods: {bounds}")
+    period = periods.pop()
+    return (min(bounds) + max(bounds)) / 2 * FACTOR[period], period
+
+
+def _round(value: float, period: PayPeriod) -> float:
+    step = {"annual": 1000, "monthly": 100, "hourly": 0.5}[period]
+    return round(value / step) * step
+
+
+def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "annual") -> SalaryStats:
+    """Median and middle 50% of employer-disclosed pay, in one currency and one period."""
+    values: list[float] = []
+    converted: Counter[str] = Counter()
+    disclosed = predicted = inconsistent = 0
+    for p in postings:
+        has_pay = p.salary_min is not None or p.salary_max is not None
+        if not has_pay:
+            continue
+        if p.salary_is_predicted:  # Adzuna's own estimate, not what the employer published
+            predicted += 1
+            continue
+        disclosed += 1
+        try:
+            pay = annual_pay(p, currency)
+        except ValueError:
+            inconsistent += 1
+            continue
+        if pay:
+            values.append(pay[0] / FACTOR[period])
+            if pay[1] != "annual":
+                converted[pay[1]] += 1
+    stats = SalaryStats(
+        currency=currency,
+        period=period,
+        disclosed=disclosed,
+        share_disclosed=round(disclosed / len(postings), 3) if postings else 0.0,
+        n=len(values),
+        predicted_excluded=predicted,
+        converted=dict(converted),
+        inconsistent_excluded=inconsistent,
+    )
+    if values:  # drop implausible values (junk or equity-only roles) relative to the median of the rest
+        mid = statistics.median(values)
+        kept = [v for v in values if mid / 4 <= v <= mid * 4]
+        stats.outliers_excluded, stats.n, values = len(values) - len(kept), len(kept), kept
+    if values:
+        q = statistics.quantiles(values, n=4, method="inclusive") if len(values) > 1 else [values[0]] * 3
+        stats.median, stats.p25, stats.p75 = (_round(v, period) for v in (statistics.median(values), q[0], q[2]))
+    return stats
+
+
+def salary_is_mixed(s: SalaryStats) -> bool:
+    """A middle 50% wider than 75% of the median means very different jobs (or seniorities) are mixed."""
+    return bool(s.median and s.p25 is not None and s.p75 is not None and (s.p75 - s.p25) / s.median > 0.75)
+
+
+# --------------------------------------------------------------------------- recency
+
+
+def recency(postings: list[Posting], today: date) -> dict[str, int]:
+    """Cumulative counts: postings published in the last 7 / 14 / 30 days, plus undated ones."""
+    ages = [(today - p.created.date()).days for p in postings if p.created]
+    return {
+        "last_7_days": sum(a <= 7 for a in ages),
+        "last_14_days": sum(a <= 14 for a in ages),
+        "last_30_days": sum(a <= 30 for a in ages),
+        "undated": len(postings) - len(ages),
+    }
+
+
+# --------------------------------------------------------------------------- outlook
+
+
+def outlook(stats: MarketStats, broadened: bool) -> tuple[OutlookLabel, list[str], Confidence]:
+    """A transparent, demand-side rubric. Adzuna has no candidate (supply) data, so this is a proxy:
+    confidence is capped at Medium and the brief says so."""
+    n, market = stats.relevant, stats.market_postings
+    if broadened and market < MEDIUM_N:
+        return (
+            "Hard to fill",
+            [f"niche role: only {market} postings found even after broadening the search"],
+            "Low",
+        )
+    per_30 = round(market * 30 / max(stats.window_days, 1))
+    factors, score = [], 0
+    if per_30 >= 150:
+        score += 2
+        factors.append(f"high demand: about {per_30} relevant postings per 30 days (+2)")
+    elif per_30 >= 40:
+        score += 1
+        factors.append(f"moderate demand: about {per_30} relevant postings per 30 days (+1)")
+    else:
+        factors.append(f"low demand: about {per_30} relevant postings per 30 days (+0)")
+    if stats.distinct_employers >= 10 and stats.distinct_employers >= 0.5 * n:
+        score += 1
+        factors.append(f"many employers competing: {stats.distinct_employers} distinct employers (+1)")
+    else:
+        factors.append(f"demand concentrated: {stats.distinct_employers} distinct employers (+0)")
+    fresh = stats.recency["last_7_days"] / n if n else 0
+    if fresh >= 0.4:
+        score += 1
+        factors.append(f"active hiring: {fresh:.0%} posted in the last 7 days (+1)")
+    else:
+        factors.append(f"steady hiring: {fresh:.0%} posted in the last 7 days (+0)")
+    label: OutlookLabel = "Favourable" if score <= 1 else "Competitive" if score <= 3 else "Hard to fill"
+    conf: Confidence = "Low" if market < MEDIUM_N else "Medium"  # never High: no supply-side data
+    return label, factors, conf
+
+
+# --------------------------------------------------------------------------- facts
+
+
+def money(value: float, s: SalaryStats) -> str:
+    per = {"annual": "per year", "monthly": "per month", "hourly": "per hour"}[s.period]
+    return f"{s.currency} {value:,.2f} {per}" if s.period == "hourly" else f"{s.currency} {value:,.0f} {per}"
+
+
+def build_stats_and_facts(
+    relevant: list[Posting],
+    skills_by_posting: dict[str, list[str]],
+    *,
+    today: date,
+    window_days: int,
+    currency: str,
+    period: PayPeriod,
+    place: str,
+    total_available: int | None,
+    demand: SkillDemand | None = None,
+) -> tuple[MarketStats, list[Fact]]:
+    """All statistics, and the numbered facts the brief writer is allowed to use."""
+    ids = [p.id for p in relevant]
+    n = len(relevant)
+    employers, distinct, _ = count_by((p.company for p in relevant), keyfn=_company_key, k=10)
+    titles, _, _ = count_by((p.title for p in relevant), k=5)
+    snippet_skills, covered = skill_counts(skills_by_posting)
+    if demand and demand.skills:
+        skills = demand.skills
+        basis = (
+            f"full ad text of the {demand.base} postings titled '{demand.title}' "
+            "(jobs API exact-phrase counts, a lower bound)"
+        )
+    else:
+        skills = snippet_skills
+        basis = f"ad snippets of {len(skills_by_posting)} analysed postings (LLM extraction)"
+    market = max(n, demand.base) if demand else n
+    stats = MarketStats(
+        market_postings=market,
+        relevant=n,
+        analysed=len(skills_by_posting),
+        total_available=total_available,
+        window_days=window_days,
+        recency=recency(relevant, today),
+        distinct_employers=distinct,
+        top_employers=employers,
+        top_titles=titles,
+        salary=salary_stats(relevant, currency, period),
+        skills=skills,
+        skills_basis=basis,
+        snippet_skills=snippet_skills,
+        skill_coverage=covered,
+    )
+
+    facts: list[Fact] = []
+
+    def add(text: str, postings: int, conf: Confidence, evidence: list[str]) -> None:
+        facts.append(
+            Fact(id=f"F{len(facts) + 1}", text=text, postings=postings, confidence=conf, evidence=evidence[:25])
+        )
+
+    if n == 0:
+        add(f"No relevant postings were found for this role in {place} in the last {window_days} days.", 0, "Low", [])
+        return stats, facts
+
+    if demand and demand.base > n:  # we fetched a sample: the API's own count is the market volume
+        add(
+            f"The jobs API lists {demand.base} postings titled '{demand.title}' in {place} in the last "
+            f"{window_days} days; this brief analyses a sample of {n} relevant postings from {distinct} employers.",
+            demand.base,
+            confidence(demand.base),
+            ids,
+        )
+    else:
+        add(
+            f"{n} relevant postings in {place} in the last {window_days} days, from {distinct} distinct employers.",
+            n,
+            confidence(n),
+            ids,
+        )
+    r = stats.recency
+    dated = n - r["undated"]
+    if dated:
+        recent = [p.id for p in relevant if p.created and (today - p.created.date()).days <= 7]
+        add(
+            f"{r['last_7_days']} of {dated} dated postings ({r['last_7_days'] / dated:.0%}) were published in the "
+            f"last 7 days and {r['last_14_days']} ({r['last_14_days'] / dated:.0%}) in the last 14 days.",
+            dated,
+            confidence(dated),
+            recent,
+        )
+    if employers:
+        top = ", ".join(f"{e.name} ({e.count})" for e in employers[:5])
+        add(f"Top hiring employers by number of postings: {top}.", n, confidence(n), ids)
+
+    s = stats.salary
+    disclosing = [p.id for p in relevant if not p.salary_is_predicted and (p.salary_min or p.salary_max)]
+    text = f"{s.disclosed} of {n} postings ({s.share_disclosed:.0%}) disclose pay."
+    if s.predicted_excluded:
+        text += f" {s.predicted_excluded} more show only an Adzuna salary estimate, which is excluded."
+    add(text, n, confidence(n), disclosing)
+    if s.n and s.median is not None:
+        mixed = salary_is_mixed(s)
+        add(
+            f"Median disclosed pay is {money(s.median, s)}; the middle 50% earn {money(s.p25, s)} to "
+            f"{money(s.p75, s)} (based on {s.n} postings{', a wide spread' if mixed else ''}).",
+            s.n,
+            confidence(s.n, mixed),
+            disclosing,
+        )
+    analysed = stats.analysed
+    if demand and demand.skills:
+        for sk in skills[:6]:
+            add(
+                f"{sk.name} appears in the full ad text of {sk.count} of {demand.base} postings titled "
+                f"'{demand.title}' ({sk.share:.0%}).",
+                demand.base,
+                confidence(demand.base),
+                demand.evidence.get(sk.name, []),
+            )
+    elif skills and analysed:
+        thin = covered < 0.5 * analysed  # most postings yielded no skills (e.g. very short descriptions)
+        for sk in skills[:6]:
+            key = name_key(sk.name)
+            with_skill = [pid for pid, sks in skills_by_posting.items() if key in skill_keys(sks)]
+            add(
+                f"{sk.name} is requested in {sk.count} of {analysed} analysed postings ({sk.share:.0%}).",
+                analysed,
+                confidence(analysed, thin),
+                with_skill,
+            )
+    if titles:
+        top_t = ", ".join(f"'{t.name}' ({t.count})" for t in titles[:3])
+        add(f"Most common job titles: {top_t}.", n, confidence(n), ids)
+    return stats, facts
+
+
+# --------------------------------------------------------------------------- number check
+
+_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def numbers_in(text: str) -> set[str]:
+    """Every number in a text, normalised: '1,20,000' and '120000' are the same; '45.0' is '45'."""
+    out = set()
+    for m in _NUMBER.findall(text):
+        v = m.replace(",", "").rstrip(".")
+        out.add(v[:-2] if v.endswith(".0") else v)
+    return out
+
+
+def unsupported_numbers(text: str, allowed: set[str]) -> list[str]:
+    """Numbers in `text` that are not in `allowed`. Small counting words (1-10) are always fine."""
+    return sorted(v for v in numbers_in(text) if v not in allowed and not (v.isdigit() and int(v) <= 10))

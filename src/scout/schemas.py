@@ -13,6 +13,7 @@ from pydantic import BaseModel, Field, field_validator
 
 Seniority = Literal["intern", "junior", "mid", "senior", "lead", "any"]
 WorkMode = Literal["onsite", "hybrid", "remote", "any"]
+PayPeriod = Literal["annual", "monthly", "hourly"]
 
 
 # --------------------------------------------------------------------------- intake / clarify
@@ -22,7 +23,7 @@ class HiringRequest(BaseModel):
     """The hiring request, normalised. Fields stay null when the user hasn't said."""
 
     role: str | None = Field(
-        None, description="Job title or role as specific as the user stated it, e.g. 'Data Analyst'."
+        None, description="Job title or role as specific as the user stated it, in Title Case, e.g. 'Data Analyst'."
     )
     location: str | None = Field(
         None, description="City, region or country as the user stated it, e.g. 'Bangalore' or 'Texas'."
@@ -33,6 +34,9 @@ class HiringRequest(BaseModel):
     seniority: Seniority | None = Field(None, description="Seniority level if stated or clearly implied.")
     work_mode: WorkMode | None = Field(None, description="On-site, hybrid or remote if stated.")
     currency: str | None = Field(None, description="ISO-4217 currency the user wants pay reported in, if stated.")
+    pay_period: PayPeriod | None = Field(
+        None, description="Pay period the user wants pay shown in, if stated (e.g. 'per month' -> monthly)."
+    )
     notes: str | None = Field(None, description="Any other constraint the user gave (industry, skills, etc.).")
 
     @field_validator("country_code")
@@ -155,3 +159,172 @@ class SearchResult(BaseModel):
     total_available: int | None = None
     pages: int = 0
     error: str | None = None
+
+
+# --------------------------------------------------------------------------- analysis (LLM output)
+
+
+class PostingSkills(BaseModel):
+    posting_id: str = Field(description="The id of the posting exactly as given.")
+    skills: list[str] = Field(
+        description="Skills, tools and qualifications the posting explicitly asks for, by their standard name "
+        "(e.g. 'PostgreSQL', not 'Postgres'). Only what the text states; empty if it states none."
+    )
+
+
+class BatchSkills(BaseModel):
+    """Skills extracted from one batch of postings."""
+
+    postings: list[PostingSkills]
+
+
+class SkillCandidates(BaseModel):
+    """Skills worth measuring across the full text of every matching posting."""
+
+    skills: list[str] = Field(
+        description="Up to 12 skills, tools or qualifications employers most often require for this role, "
+        "by standard name, 1-3 words each, as they would be written in a job ad (e.g. 'SQL', 'Power BI')."
+    )
+
+
+# --------------------------------------------------------------------------- analysis (computed in Python)
+
+Confidence = Literal["High", "Medium", "Low"]
+OutlookLabel = Literal["Favourable", "Competitive", "Hard to fill"]
+
+
+class Count(BaseModel):
+    name: str
+    count: int
+    share: float  # of the postings it was counted over
+
+
+class SalaryStats(BaseModel):
+    """Pay disclosed by employers, normalised to one currency and one period. Adzuna estimates are excluded."""
+
+    currency: str
+    period: PayPeriod = "annual"
+    disclosed: int  # postings whose employer published pay
+    share_disclosed: float  # disclosed / relevant postings
+    n: int  # disclosed postings usable for the statistics (disclosed minus inconsistent)
+    median: float | None = None
+    p25: float | None = None
+    p75: float | None = None
+    predicted_excluded: int = 0  # postings with only an Adzuna-estimated salary: not counted as disclosed
+    converted: dict[str, int] = Field(default_factory=dict)  # e.g. {"hourly": 12} postings read as hourly pay
+    inconsistent_excluded: int = 0  # min and max read as different periods (e.g. 37 and 25,949): unusable
+    outliers_excluded: int = 0  # below a quarter or above 4x the median (e.g. a 'USD 2,000' founding role)
+
+
+class SkillDemand(BaseModel):
+    """Skill demand counted by the jobs API across full ad texts (not the truncated snippets)."""
+
+    title: str  # postings whose title contains these words form the base
+    base: int  # postings matching the title (same location and date window)
+    skills: list[Count]  # count = postings whose full text mentions the skill; share = count / base
+    evidence: dict[str, list[str]] = Field(default_factory=dict)  # skill -> up to 20 matching posting ids
+
+
+class MarketStats(BaseModel):
+    market_postings: int  # demand volume: the larger of the jobs API's title count and our relevant sample
+    relevant: int  # relevant postings in our sample (the plan fetches a sample, not every posting)
+    analysed: int  # postings whose skills were extracted (most recent first; failed batches not counted)
+    total_available: int | None  # the API's own count for the main query
+    window_days: int
+    recency: dict[str, int]  # "last_7_days", "last_14_days", "last_30_days", "older", "undated"
+    distinct_employers: int
+    top_employers: list[Count]
+    top_titles: list[Count]
+    salary: SalaryStats
+    skills: list[Count]  # headline skill demand: full-text counts when available, else snippet counts
+    skills_basis: str  # how `skills` was counted, stated in the brief
+    snippet_skills: list[Count]  # skills extracted by the LLM from the snippets (counted once per posting)
+    skill_coverage: int  # analysed postings with at least one extracted skill
+
+
+class Fact(BaseModel):
+    """One verified, numbered finding. Insights may only use numbers that appear in their facts."""
+
+    id: str
+    text: str
+    postings: int  # how many postings this fact rests on
+    confidence: Confidence
+    evidence: list[str] = Field(default_factory=list)  # posting ids (first 25)
+
+
+# --------------------------------------------------------------------------- brief
+
+
+class DraftInsight(BaseModel):
+    fact_ids: list[str] = Field(description="1-3 ids from FACTS that this insight is based on.")
+    statement: str = Field(description="One sentence for a hiring client. Use only numbers from those facts.")
+
+
+class BriefDraft(BaseModel):
+    """What the model writes. Every number it uses must already be in FACTS."""
+
+    summary: str = Field(description="2-3 sentences on this role's market in this location, numbers from FACTS only.")
+    insights: list[DraftInsight] = Field(description="4-7 insights, most decision-relevant first.")
+    recommended_title: str = Field(description="The job title to advertise, chosen from TOP TITLES or the role.")
+    title_reason: str = Field(description="One short sentence on why this title.")
+    outlook_reason: str = Field(description="One line explaining the given hiring outlook using the FACTS.")
+
+
+class Insight(BaseModel):
+    statement: str
+    confidence: Confidence
+    postings: int
+    fact_ids: list[str]
+
+
+class Recommendations(BaseModel):
+    job_title: str
+    title_reason: str
+    salary_band: str | None  # middle 50% of disclosed pay, e.g. "INR 8,00,000 - 12,00,000 per year"
+    top_skills: list[str]
+
+
+class HiringOutlook(BaseModel):
+    label: OutlookLabel
+    reason: str
+    confidence: Confidence
+    factors: list[str]  # the scored signals behind the label
+
+
+class RunNotes(BaseModel):
+    questions_and_answers: list[QAPair]
+    fetch_attempts: int
+    searches: list[SearchCall]
+    postings_fetched: int
+    duplicates_removed: int
+    postings_relevant: int
+    postings_analysed: int
+    assumptions: list[str]
+    errors: list[str]
+    data_source: str = "Adzuna jobs API (live postings)"
+
+
+class Source(BaseModel):
+    """One relevant posting behind the brief: the evidence a client can open and check."""
+
+    id: str
+    title: str
+    company: str | None
+    location: str | None
+    posted: str | None  # YYYY-MM-DD
+    pay: str | None  # as published, e.g. "INR 700,000-1,500,000"; None if not disclosed
+    url: str | None
+
+
+class MarketBrief(BaseModel):
+    role: str
+    location: str
+    generated_on: str
+    summary: str
+    insights: list[Insight]
+    recommendations: Recommendations
+    outlook: HiringOutlook
+    facts: list[Fact]
+    stats: MarketStats
+    run_notes: RunNotes
+    sources: list[Source]  # every relevant posting (newest first): fact evidence ids point here

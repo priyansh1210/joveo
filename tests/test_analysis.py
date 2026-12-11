@@ -1,0 +1,204 @@
+"""The deterministic statistics behind every number in the brief."""
+
+from __future__ import annotations
+
+from datetime import UTC, date, datetime, timedelta
+
+import pytest
+
+from scout.analysis import (
+    _company_key,
+    build_stats_and_facts,
+    confidence,
+    count_by,
+    numbers_in,
+    outlook,
+    recency,
+    salary_stats,
+    skill_counts,
+    unsupported_numbers,
+)
+from scout.schemas import Posting
+
+TODAY = date(2026, 12, 12)
+
+
+def post(i, lo=None, hi=None, predicted=False, company="Acme", title="Data Analyst", days=1) -> Posting:
+    created = datetime(2026, 12, 12, tzinfo=UTC) - timedelta(days=days) if days is not None else None
+    return Posting(
+        id=str(i),
+        title=title,
+        company=company,
+        salary_min=lo,
+        salary_max=hi,
+        salary_is_predicted=predicted,
+        created=created,
+    )
+
+
+# ---------------------------------------------------------------- confidence thresholds
+
+
+@pytest.mark.parametrize(
+    ("n", "mixed", "level"),
+    [
+        (30, False, "High"),
+        (29, False, "Medium"),
+        (10, False, "Medium"),
+        (9, False, "Low"),
+        (30, True, "Medium"),
+        (10, True, "Low"),
+        (0, False, "Low"),
+    ],
+)
+def test_confidence_thresholds(n, mixed, level):
+    assert confidence(n, mixed) == level
+
+
+# ---------------------------------------------------------------- salary
+
+
+def test_salary_median_and_middle_50_in_one_period():
+    postings = [post(i, v, v) for i, v in enumerate([600_000, 800_000, 1_000_000, 1_200_000, 1_400_000])]
+    s = salary_stats(postings, "INR")
+    assert (s.median, s.p25, s.p75, s.n) == (1_000_000, 800_000, 1_200_000, 5)
+    monthly = salary_stats(postings, "INR", "monthly")
+    assert monthly.median == pytest.approx(83_300)  # 1,000,000 / 12, rounded to the nearest 100
+
+
+def test_adzuna_estimates_are_not_disclosed_pay():
+    s = salary_stats([post(1, 50_000, 60_000), post(2, 90_000, 90_000, predicted=True), post(3)], "USD")
+    assert s.disclosed == 1 and s.predicted_excluded == 1 and s.n == 1
+    assert s.share_disclosed == pytest.approx(0.333, abs=0.001)
+    assert s.median == 55_000
+
+
+def test_hourly_pay_is_annualised_and_recorded():
+    s = salary_stats([post(1, 13, 13), post(2, 30_000, 30_000)], "GBP")  # seen live: GB care roles at 13.0
+    assert s.converted == {"hourly": 1}
+    assert s.median == pytest.approx((13 * 2080 + 30_000) / 2, abs=500)
+
+
+def test_min_and_max_in_different_periods_are_excluded_not_averaged():
+    s = salary_stats([post(1, 37, 25_949), post(2, 28_000, 30_000)], "GBP")  # seen live: 37 .. 25,949
+    assert s.inconsistent_excluded == 1 and s.n == 1 and s.median == 29_000
+
+
+def test_inr_annual_salary_is_not_mistaken_for_monthly():
+    assert salary_stats([post(1, 600_000, 600_000)], "INR").converted == {}
+
+
+def test_swapped_min_max_and_no_salary_at_all():
+    assert salary_stats([post(1, 90_000, 70_000)], "USD").median == 80_000
+    none = salary_stats([post(1), post(2)], "USD")
+    assert none.n == 0 and none.median is None and none.share_disclosed == 0
+
+
+# ---------------------------------------------------------------- skills, employers, recency
+
+
+def test_skills_counted_once_per_posting_with_variants_merged():
+    skills, covered = skill_counts(
+        {
+            "a": ["Postgres", "PostgreSQL", "SQL"],  # same skill twice in one posting: counts once
+            "b": ["postgresql", "Power BI"],
+            "c": ["PowerBI", "power-bi"],
+            "d": [],
+        }
+    )
+    by_name = {s.name: s.count for s in skills}
+    assert by_name["PostgreSQL"] == 2
+    assert sum(v for k, v in by_name.items() if k.lower().replace(" ", "") == "powerbi") == 2
+    assert covered == 3
+    assert skills[0].share == 0.5  # 2 of 4 analysed postings
+
+
+def test_employer_names_merge_legal_suffixes():
+    top, distinct, _ = count_by(["Infosys Ltd", "Infosys Limited", "infosys", "TCS", None, ""], keyfn=_company_key)
+    assert distinct == 2 and top[0].count == 3
+
+
+def test_recency_is_cumulative_and_counts_undated():
+    r = recency([post(1, days=2), post(2, days=10), post(3, days=40), post(4, days=None)], TODAY)
+    assert r == {"last_7_days": 1, "last_14_days": 2, "last_30_days": 2, "undated": 1}
+
+
+# ---------------------------------------------------------------- outlook and facts
+
+
+def _stats(n, employers, fresh_days=1, window=30, broadened=False):
+    postings = [post(i, company=f"Co {i % employers}", days=fresh_days) for i in range(n)]
+    stats, facts = build_stats_and_facts(
+        postings,
+        {},
+        today=TODAY,
+        window_days=window,
+        currency="INR",
+        period="annual",
+        place="Pune",
+        total_available=n,
+    )
+    return outlook(stats, broadened), facts
+
+
+def test_outlook_labels_follow_the_rubric():
+    assert _stats(200, 150)[0][0] == "Hard to fill"  # high volume + many employers + fresh
+    assert _stats(60, 40, fresh_days=20)[0][0] == "Competitive"  # moderate volume + many employers
+    assert _stats(12, 3, fresh_days=20)[0][0] == "Favourable"  # low volume, concentrated, slow
+    label, factors, conf = _stats(4, 4, broadened=True)[0]
+    assert label == "Hard to fill" and conf == "Low" and "niche" in factors[0]
+
+
+def test_outlook_confidence_never_high_without_supply_data():
+    assert _stats(300, 200)[0][2] == "Medium"
+
+
+def test_facts_with_no_postings_say_so_and_never_invent_pay():
+    (label, _, conf), facts = _stats(0, 1)
+    assert len(facts) == 1 and "No relevant postings" in facts[0].text and conf == "Low"
+    assert label in {"Favourable", "Competitive", "Hard to fill"}  # always exactly one label
+
+
+def test_every_fact_carries_its_posting_count_and_evidence():
+    _, facts = _stats(40, 20)
+    assert facts[0].postings == 40 and facts[0].confidence == "High" and len(facts[0].evidence) == 25
+
+
+# ---------------------------------------------------------------- number check
+
+
+def test_numbers_are_normalised_across_formats():
+    assert numbers_in("INR 1,20,000 and 120000 and 45.0% and 3.5") == {"120000", "45", "3.5"}
+
+
+def test_invented_numbers_are_caught_but_small_counts_pass():
+    allowed = numbers_in("Median disclosed pay is INR 1,000,000 per year (based on 12 postings).")
+    assert unsupported_numbers("Pay centres on INR 10,00,000 across 12 postings; top 3 skills.", allowed) == []
+    assert unsupported_numbers("Expect about 15% more postings next quarter.", allowed) == ["15"]
+
+
+def test_implausible_pay_is_excluded_as_an_outlier():
+    postings = [post(i, v, v) for i, v in enumerate([150_000, 160_000, 170_000, 180_000])] + [post(9, 2_000, 2_000)]
+    s = salary_stats(postings, "USD")  # seen live: a 'USD 2,000' founding-engineer posting
+    assert s.outliers_excluded == 1 and s.n == 4 and s.median == 165_000
+
+
+def test_market_volume_uses_the_api_count_when_we_only_fetched_a_sample():
+    from scout.schemas import SkillDemand
+
+    postings = [post(i, company=f"Co {i}", days=20) for i in range(40)]
+    demand = SkillDemand(title="Software Engineer", base=394, skills=[])
+    stats, facts = build_stats_and_facts(
+        postings,
+        {},
+        today=TODAY,
+        window_days=30,
+        currency="USD",
+        period="annual",
+        place="Austin",
+        total_available=1056,
+        demand=demand,
+    )
+    assert stats.market_postings == 394 and stats.relevant == 40
+    assert "lists 394 postings" in facts[0].text and "sample of 40" in facts[0].text
+    assert "high demand" in outlook(stats, broadened=False)[1][0]  # volume scored on 394, not the sample
