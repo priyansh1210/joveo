@@ -7,6 +7,8 @@ import uuid
 from typing import Any
 
 from langgraph.runtime import Runtime
+from langgraph.types import interrupt
+from pydantic import ValidationError
 
 from scout import prompts
 from scout.cleaning import is_relevant, remove_near_duplicates
@@ -80,6 +82,58 @@ def plan_search(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
             f"{', '.join(name for name, _ in SUPPORTED_COUNTRIES.values())}."
         )
     return {"plan": plan, "assumptions": assumptions, "errors": errors}
+
+
+# --------------------------------------------------------------------------- review (second pause)
+
+_APPROVE = {"", "y", "yes", "ok", "approve", "approved", "go", "looks good"}
+_EDITABLE = (
+    "title_variants",
+    "location",
+    "country_code",
+    "max_days_old",
+    "target_postings",
+    "relevance_keywords",
+    "exclude_keywords",
+)
+
+
+def _plan_diff(old: SearchPlan, new: SearchPlan) -> str:
+    changes = [
+        f"{f}: {getattr(old, f)!r} -> {getattr(new, f)!r}" for f in _EDITABLE if getattr(old, f) != getattr(new, f)
+    ]
+    return "; ".join(changes) or "no change"
+
+
+def review_plan(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, Any]:
+    """HUMAN-IN-THE-LOOP #2: show the plan before any API call; the user approves it or edits it.
+
+    Resume with: 'approve' (or nothing), a dict of plan fields to change (from the web form), or free text
+    such as 'also search BI Analyst and use 90 days', which the LLM applies to the plan.
+    Like `clarify`, nothing before `interrupt()` has side effects, because the node re-runs on resume.
+    """
+    plan, request = state["plan"], state["request"]
+    resume = interrupt({"type": "plan_review", "plan": plan.model_dump(), "editable": list(_EDITABLE)})
+
+    if isinstance(resume, dict) and resume.get("action") == "approve":
+        resume = None
+    if isinstance(resume, dict):
+        edits = {k: v for k, v in resume.get("plan", resume).items() if k in _EDITABLE}
+        try:
+            new = SearchPlan.model_validate({**plan.model_dump(), **edits})
+        except ValidationError as exc:
+            return {
+                "errors": [f"review_plan: edits rejected, kept the original plan ({exc.error_count()} invalid fields)"]
+            }
+    elif resume is None or resume is True or str(resume).strip().lower() in _APPROVE:
+        return {"assumptions": ["The user approved the search plan as proposed."]}
+    else:
+        try:
+            new = runtime.context.llm.structured(SearchPlan, prompts.plan_edit_messages(plan, str(resume)))
+        except LLMError as exc:
+            return {"errors": [f"review_plan: could not apply the requested changes, kept the plan ({exc})"]}
+    new = _sanitise(new, request)
+    return {"plan": new, "assumptions": [f"The user edited the search plan: {_plan_diff(plan, new)}."]}
 
 
 # --------------------------------------------------------------------------- fetch

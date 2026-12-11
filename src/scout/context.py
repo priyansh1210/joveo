@@ -20,3 +20,5 @@ class ScoutContext:
     llm: LLMService
     jobs: JobSearch
     today: date = field(default_factory=date.today)
+    user_id: str = "local"  # namespace for long-term preferences in the Store
+    review_plan: bool = True  # pause for plan approval (the CLI's --yes and the tests turn it off)
