@@ -1,0 +1,74 @@
+✓ load_preferences   0.0s
+HiringRequest failed on gemini-3.6-flash (key 1): quota exhausted (20 requests per day), resets in 10h7m1s
+HiringRequest failed on gemini-3.6-flash (key 2): quota exhausted (20 requests per day), resets in 10h6m55s
+HiringRequest failed on gemini-3.6-flash (key 3): quota exhausted (20 requests per day), resets in 10h6m50s
+✓ intake  26.1s
+✓ assess_clarity  31.1s
+✓ plan_search  37.0s
+✓ fetch_postings  42.7s
+✓ clean_postings  42.7s
+✓ analyse_batch  67.4s
+✓ analyse_batch  67.4s
+SkillCandidates failed on gemini-3.6-flash (key 4): quota exhausted (5 requests per minute), resets in 1s
+SkillCandidates failed on gemini-3.5-flash (key 1): quota exhausted (20 requests per day), resets in 10h5m55s
+SkillCandidates failed on gemini-3.5-flash (key 2): quota exhausted (20 requests per day), resets in 10h5m50s
+SkillCandidates failed on gemini-3.5-flash (key 3): quota exhausted (20 requests per day), resets in 10h5m44s
+✓ measure_market  93.5s
+✓ aggregate  93.5s
+✓ write_brief 100.7s
+✓ save_preferences 100.7s
+                                Talent market brief: Data Analyst, Bangalore                                 
+
+Generated 2026-12-12 from 54 relevant live job postings (Adzuna jobs API).                                   
+
+Hiring outlook: Competitive (Medium confidence). The hiring outlook is Competitive due to moderate demand of 
+about 63 postings per 30 days, 47 distinct employers competing, and 43% of postings published in the last 7  
+days.                                                                                                        
+
+Summary                                                                                                      
+
+The job market for Data Analyst roles in Bangalore shows active hiring with 63 postings listed in the last 30
+days across 47 employers. Early signs suggest a median disclosed pay of INR 1,275,000 per year based on a    
+small sample of 6 postings. Overall, the hiring outlook is Competitive due to strong recent publishing       
+activity and multiple competing employers.                                                                   
+
+Insights                                                                                                     
+
+                                                                                                             
+ #  Insight                                                                    Confidence  Postings  Facts   
+ ─────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+ 1  Early signs suggest median disclosed pay is INR 1,275,000 per year, with   Low         6         F5      
+    the middle 50% earning INR 1,100,000 per year to INR 1,562,000 per year                                  
+    based on 6 postings.                                                                                     
+ 2  SQL is the most sought-after skill appearing in 32 of 63 postings (51%),   High        63        F6, F7  
+    followed by Python in 23 of 63 postings (36%).                                                           
+ 3  Power BI is featured in 21 of 63 postings (33%), while Excel appears in    High        63        F8, F11 
+    16 of 63 postings (25%).                                                                                 
+ 4  Data Analysis is specified in 19 of 63 postings (30%), and Data Quality    High        63        F9, F10 
+    is mentioned in 18 of 63 postings (29%).                                                                 
+ 5  Hiring momentum is strong, as 27 (43%) of postings were published in the   High        63        F2      
+    last 7 days and 41 (65%) in the last 14 days.                                                            
+ 6  Top hiring employers include Eurofins GSC IT DC (4), Euromonitor (2),      High        54        F3      
+    HyrHub (2), Labcorp (2), and Smiths Detection (2).                                                       
+                                                                                                             
+
+Recommendations                                                                                              
+
+ • Job title: Data Analyst. It is the requested role title and the most frequently used title among sampled  
+   postings.                                                                                                 
+ • Salary band: INR 1,100,000 per year to INR 1,562,000 per year (middle 50% of 6 disclosed salaries)        
+ • Lead the job description with: SQL, Python, Power BI, Data Analysis, Data Quality                         
+
+Hiring outlook                                                                                               
+
+Competitive (Medium confidence): The hiring outlook is Competitive due to moderate demand of about 63        
+postings per 30 days, 47 distinct employers competing, and 43% of postings published in the last 7 days.     
+
+Scored signals (demand side only; the jobs API has no candidate-supply data):                                
+
+ • moderate demand: about 63 postings per 30 days (+1)                                                       
+ • many employers competing: 47 distinct employers (+1)                                                      
+ • active hiring: 43% posted in the last 7 days (+1)                                                         
+
+Saved samples\clear-data-analyst-bangalore\data-analyst-bangalore.json and 
+samples\clear-data-analyst-bangalore\data-analyst-bangalore.md

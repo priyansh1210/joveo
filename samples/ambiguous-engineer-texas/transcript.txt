@@ -1,0 +1,86 @@
+✓ load_preferences   0.0s
+HiringRequest failed on gemini-3.6-flash (key 1): quota exhausted (20 requests per day), resets in 10h5m17s
+HiringRequest failed on gemini-3.6-flash (key 2): quota exhausted (20 requests per day), resets in 10h5m12s
+HiringRequest failed on gemini-3.6-flash (key 3): quota exhausted (20 requests per day), resets in 10h5m6s
+HiringRequest failed on gemini-3.6-flash (key 4): quota exhausted (20 requests per day), resets in 10h5m1s
+HiringRequest failed on gemini-3.5-flash (key 1): quota exhausted (20 requests per day), resets in 10h4m56s
+HiringRequest failed on gemini-3.5-flash (key 2): quota exhausted (20 requests per day), resets in 10h4m50s
+HiringRequest failed on gemini-3.5-flash (key 3): quota exhausted (20 requests per day), resets in 10h4m44s
+✓ intake  48.0s
+ClarityAssessment failed on gemini-3.5-flash (key 4): quota exhausted (20 requests per day), resets in 10h4m34s
+ClarityAssessment failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
+✓ assess_clarity 106.3s
+
+The agent needs more detail (round 1 of 2)
+  - "Engineer" is a broad term spanning various disciplines (e.g., software, civil, mechanical, electrical).
+  - "Texas" is a large state with multiple distinct labor markets (e.g., Austin, Houston, Dallas).
+Which engineering discipline are you targeting? (e.g., Software, Civil, Mechanical, Electrical): Software engineer
+Which city or region in Texas are you focusing on? (e.g., Austin, Houston, Dallas): Austin
+✓ clarify   0.0s
+✓ intake  29.0s
+ClarityAssessment failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
+✓ assess_clarity  74.0s
+SearchPlan failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
+SearchPlan failed on gemma-4-31b-it (key 2): model temporarily overloaded (503)
+SearchPlan failed on gemma-4-31b-it (key 3): model temporarily overloaded (503)
+✓ plan_search 179.2s
+✓ fetch_postings 245.0s
+✓ clean_postings 245.0s
+BatchSkills failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
+✓ analyse_batch 316.1s
+✓ analyse_batch 340.1s
+✓ measure_market 374.6s
+✓ aggregate 374.6s
+BriefDraft failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
+✓ write_brief 419.4s
+✓ save_preferences 419.4s
+                               Talent market brief: Software Engineer, Austin                                
+
+Generated 2026-12-12 from 96 relevant live job postings (Adzuna jobs API).                                   
+
+Hiring outlook: Hard to fill (Medium confidence). The role is hard to fill due to high demand with 394       
+postings per 30 days, 64 distinct employers competing, and 42% of postings appearing in the last 7 days.     
+
+Summary                                                                                                      
+
+The Austin market for Software Engineers is active with 394 postings in the last 30 days, with 42% published 
+in the last 7 days. Median disclosed pay is USD 168,000 per year, with the middle 50% earning between USD    
+135,000 per year and USD 200,000 per year.                                                                   
+
+Insights                                                                                                     
+
+                                                                                                             
+ #  Insight                                                                   Confidence  Postings  Facts    
+ ─────────────────────────────────────────────────────────────────────────────────────────────────────────── 
+ 1  Median disclosed pay for this role is USD 168,000 per year, with a        Medium      17        F5       
+    middle 50% range of USD 135,000 per year to USD 200,000 per year.                                        
+ 2  Python and Java are the most requested languages, appearing in 38% and    High        394       F6, F7   
+    35% of postings respectively.                                                                            
+ 3  Distributed systems and AWS are both requested in 31% of job ads.         High        394       F8, F9   
+ 4  TypeScript and React are mentioned in 16% and 15% of postings             High        394       F10, F11 
+    respectively.                                                                                            
+ 5  Common job titles in the market include 'Software Engineer', 'Full-Stack  High        96        F12      
+    Software Engineer', and 'Senior Full Stack Software Engineer'.                                           
+ 6  Key employers in the market include Elastic with 12 postings and Charles  High        96        F3       
+    Schwab with 5 postings.                                                                                  
+                                                                                                             
+
+Recommendations                                                                                              
+
+ • Job title: Software Engineer. It is the most common job title used by employers in Austin.                
+ • Salary band: USD 135,000 per year to USD 200,000 per year (middle 50% of 17 disclosed salaries)           
+ • Lead the job description with: Python, Java, Distributed systems, AWS, TypeScript                         
+
+Hiring outlook                                                                                               
+
+Hard to fill (Medium confidence): The role is hard to fill due to high demand with 394 postings per 30 days, 
+64 distinct employers competing, and 42% of postings appearing in the last 7 days.                           
+
+Scored signals (demand side only; the jobs API has no candidate-supply data):                                
+
+ • high demand: about 394 postings per 30 days (+2)                                                          
+ • many employers competing: 64 distinct employers (+1)                                                      
+ • active hiring: 42% posted in the last 7 days (+1)                                                         
+
+Saved samples\ambiguous-engineer-texas\software-engineer-austin.json and 
+samples\ambiguous-engineer-texas\software-engineer-austin.md
