@@ -1,0 +1,170 @@
+"""The LLM layer: one place that knows about providers, keys, retries, rate limits and fallbacks.
+
+Nodes only ever call `ScoutLLM.structured(...)` or `ScoutLLM.with_tools(...)`, so switching provider or model
+is a `.env` change, and tests can swap in a fake with the same two methods.
+
+Free-tier quotas are per model *and* per Google project (a key), so the chain tries every model on every key
+before giving up: model order first (best model wins), then keys.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import sqlite3
+import threading
+import warnings
+from pathlib import Path
+from typing import Any, Protocol, TypeVar
+
+from langchain.chat_models import init_chat_model
+from langchain_core._api import LangChainBetaWarning
+from langchain_core.caches import BaseCache
+from langchain_core.exceptions import OutputParserException
+from langchain_core.language_models import BaseChatModel
+from langchain_core.load import dumps, loads
+from langchain_core.messages import AIMessage, BaseMessage
+from langchain_core.outputs import ChatGeneration
+from langchain_core.rate_limiters import InMemoryRateLimiter
+from langchain_core.runnables import Runnable
+from langchain_core.tools import BaseTool
+from pydantic import BaseModel, ValidationError
+
+from scout.config import PROJECT_ROOT, Settings
+
+log = logging.getLogger(__name__)
+
+T = TypeVar("T", bound=BaseModel)
+
+
+class LLMError(RuntimeError):
+    """Raised when no model/key combination produced a usable answer."""
+
+
+class LLMService(Protocol):
+    def structured(self, schema: type[T], messages: list[BaseMessage]) -> T: ...
+
+    def with_tools(self, tools: list[BaseTool], messages: list[BaseMessage]) -> AIMessage: ...
+
+
+def short_error(exc: BaseException) -> str:
+    """One readable line instead of a provider's multi-kilobyte error dump."""
+    msg = str(exc)
+    if "RESOURCE_EXHAUSTED" in msg or "429" in msg:
+        per_day = "PerDay" in msg or "per day" in msg
+        limit = re.search(r"limit: (\d+)", msg)
+        wait = re.search(r"retry in ([\dhm]+)", msg)  # "retry in 11h24m48.36s" -> "11h24m48"
+        detail = f"{limit[1]} requests per {'day' if per_day else 'minute'}" if limit else "rate limit"
+        return f"quota exhausted ({detail})" + (f", resets in {wait[1]}s" if wait else "")
+    if "503" in msg or "UNAVAILABLE" in msg:
+        return "model temporarily overloaded (503)"
+    return f"{type(exc).__name__}: {msg[:200]}"
+
+
+class SQLiteLLMCache(BaseCache):
+    """Development-only response cache: identical prompts to the same model are answered from disk.
+
+    shortcut: caches every successful call forever, so a prompt change is the only invalidation; enable it only
+    while developing (LLM_CACHE=true), never for sample runs, the demo or the deployed app.
+    """
+
+    def __init__(self, path: Path):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.db = sqlite3.connect(path, check_same_thread=False)
+        self.lock = threading.Lock()  # one connection shared by parallel graph branches: serialise access
+        self.db.execute("CREATE TABLE IF NOT EXISTS llm (prompt TEXT, llm TEXT, value TEXT, PRIMARY KEY (prompt, llm))")
+
+    def lookup(self, prompt: str, llm_string: str) -> Any:
+        with self.lock:
+            row = self.db.execute("SELECT value FROM llm WHERE prompt = ? AND llm = ?", (prompt, llm_string)).fetchone()
+        if not row:
+            return None
+        with warnings.catch_warnings():  # `loads` is marked beta; the allowlist below is what keeps it safe
+            warnings.simplefilter("ignore", LangChainBetaWarning)
+            return loads(row[0], allowed_objects=[ChatGeneration, AIMessage])
+
+    def update(self, prompt: str, llm_string: str, return_val: Any) -> None:
+        with self.lock:
+            self.db.execute("INSERT OR REPLACE INTO llm VALUES (?, ?, ?)", (prompt, llm_string, dumps(return_val)))
+            self.db.commit()
+
+    def clear(self, **kwargs: Any) -> None:
+        with self.lock:
+            self.db.execute("DELETE FROM llm")
+            self.db.commit()
+
+
+def _chat_model(settings: Settings, model: str, api_key: str, cache: BaseCache | None) -> BaseChatModel:
+    rpm = max(settings.llm_requests_per_minute, 1.0)
+    kwargs: dict[str, Any] = {
+        "model_provider": settings.llm_provider,
+        "timeout": 90,
+        "max_retries": 2,  # SDK-level retries for per-minute rate limits and transient errors
+        # Client-side throttle: free-tier quotas are per minute, so we pace requests instead of hitting 429s.
+        "rate_limiter": InMemoryRateLimiter(requests_per_second=rpm / 60, max_bucket_size=3),
+        "cache": cache,
+    }
+    if settings.llm_provider == "google_genai":
+        kwargs["google_api_key"] = api_key  # other providers read their own key from the environment
+    return init_chat_model(model, **kwargs)
+
+
+# Errors that mean "the model answered, but not in the shape we asked for": worth one more try.
+_MALFORMED = (OutputParserException, ValidationError, ValueError, KeyError, TypeError)
+
+
+def _split(value: str) -> list[str]:
+    return [v.strip() for v in value.split(",") if v.strip()]
+
+
+class ScoutLLM:
+    """A chain of chat models (every model on every key), with retry on malformed output."""
+
+    def __init__(self, settings: Settings):
+        self.settings = settings
+        self.keys = _split(settings.google_api_key.get_secret_value()) or [""]
+        models = [settings.llm_model, *_split(settings.llm_fallback_model)]
+        self.slots = [(m, k) for m in models for k in range(len(self.keys))]  # model order first, then keys
+        self.labels = [f"{m} (key {k + 1})" for m, k in self.slots]
+        self.cache = SQLiteLLMCache(PROJECT_ROOT / ".cache" / "llm.sqlite") if settings.llm_cache else None
+        self._clients: dict[int, Runnable] = {}  # built on first use: most runs only ever need the first one
+        self.exhausted: set[int] = set()  # slots whose daily quota is gone: skipped for the rest of the process
+
+    def _client(self, i: int) -> Runnable:
+        if i not in self._clients:
+            model, key = self.slots[i]
+            self._clients[i] = _chat_model(self.settings, model, self.keys[key], self.cache)
+        return self._clients[i]
+
+    def _invoke(self, build: Any, messages: list[BaseMessage], what: str) -> Any:
+        """Try each model/key in order; return the first success, or raise one readable LLMError."""
+        failures: dict[str, list[str]] = {}  # reason -> labels, so 12 identical quota errors read as one line
+        for i, label in enumerate(self.labels):
+            if i in self.exhausted:
+                continue
+            try:
+                return build(self._client(i)).invoke(messages)
+            except Exception as exc:  # quota, overload, malformed output: move on to the next model/key
+                reason = short_error(exc)
+                if "per day" in reason:
+                    self.exhausted.add(i)
+                failures.setdefault(reason.split(", resets")[0], []).append(label)
+                log.warning("%s failed on %s: %s", what, label, reason)
+        detail = "; ".join(f"{reason}: {', '.join(labels)}" for reason, labels in failures.items())
+        raise LLMError(f"{what}: every model failed ({detail or 'all are out of daily quota'})")
+
+    def structured(self, schema: type[T], messages: list[BaseMessage]) -> T:
+        def build(model: BaseChatModel) -> Runnable:
+            # json_schema = the provider's native structured output (constrained decoding), not a forced tool call.
+            return model.with_structured_output(schema, method="json_schema").with_retry(
+                retry_if_exception_type=_MALFORMED, stop_after_attempt=2, wait_exponential_jitter=True
+            )
+
+        result = self._invoke(build, messages, schema.__name__)
+        if not isinstance(result, schema):
+            raise LLMError(f"{schema.__name__}: model returned {type(result).__name__}")
+        return result
+
+    def with_tools(self, tools: list[BaseTool], messages: list[BaseMessage]) -> AIMessage:
+        # tool_choice stays "auto": the model decides which calls to make.
+        return self._invoke(lambda model: model.bind_tools(tools), messages, "tool calling")
