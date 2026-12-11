@@ -197,8 +197,8 @@ def aggregate(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, An
         )
     if s.outliers_excluded:
         notes.append(
-            f"{plural(s.outliers_excluded, 'posting')} with pay below a quarter or above 4x the median were "
-            "excluded as implausible (e.g. junk or equity-only figures)."
+            f"Excluded as implausible: {plural(s.outliers_excluded, 'posting')} with pay below a quarter "
+            "or above 4x the median (e.g. junk or equity-only figures)."
         )
     return {"stats": stats, "facts": facts, "assumptions": notes}
 
