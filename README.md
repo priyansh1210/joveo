@@ -15,7 +15,7 @@
 <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-SSE-1e1e1e?style=for-the-badge&logo=fastapi&logoColor=fffaf3">
 <img alt="React" src="https://img.shields.io/badge/React-19-1e1e1e?style=for-the-badge&logo=react&logoColor=fffaf3">
 <img alt="three.js" src="https://img.shields.io/badge/three.js-live%20graph-1e1e1e?style=for-the-badge&logo=threedotjs&logoColor=fffaf3">
-<img alt="99 tests passing" src="https://img.shields.io/badge/tests-99%20passing-1e1e1e?style=for-the-badge&logo=pytest&logoColor=fffaf3">
+<img alt="100 tests passing" src="https://img.shields.io/badge/tests-100%20passing-1e1e1e?style=for-the-badge&logo=pytest&logoColor=fffaf3">
 <img alt="Ruff" src="https://img.shields.io/badge/lint-ruff-1e1e1e?style=for-the-badge&logo=ruff&logoColor=fffaf3">
 </p>
 
@@ -119,7 +119,7 @@ Both from 2026-12-12, live Gemini and Adzuna, saved in [`samples/`](samples/) as
 <tr><td colspan="3"><b>Must have</b></td></tr>
 <tr><td>✅ <code>StateGraph</code> with a typed state</td><td>19-field <code>TypedDict</code>, reducers on every field that fans in</td><td><a href="src/scout/state.py"><code>state.py</code></a>, <a href="src/scout/graph.py"><code>graph.py</code></a></td></tr>
 <tr><td>✅ Pause with <code>interrupt()</code>, resume with <code>Command(resume=...)</code></td><td>Clarifying questions, in their own side-effect-free node</td><td><a href="src/scout/nodes/intake.py"><code>nodes/intake.py</code></a></td></tr>
-<tr><td>✅ Checkpointer, same-thread resume</td><td><code>SqliteSaver</code> on the server (survives restarts), <code>InMemorySaver</code> in the CLI and tests</td><td><a href="src/scout/server.py"><code>server.py</code></a></td></tr>
+<tr><td>✅ Checkpointer, same-thread resume</td><td><code>SqliteSaver</code> on the server (survives restarts while its disk is kept), <code>InMemorySaver</code> in the CLI and tests</td><td><a href="src/scout/server.py"><code>server.py</code></a></td></tr>
 <tr><td>✅ Conditional edges for both decisions</td><td><code>after_clarity</code> ("Request clear?") and <code>after_clean</code> ("Enough postings?", at most 2 retries)</td><td><a href="src/scout/routing.py"><code>routing.py</code></a></td></tr>
 <tr><td>✅ Jobs API as a <code>@tool</code> bound to the model</td><td>The model chooses the queries; its arguments are validated before they reach the API</td><td><a href="src/scout/tools/search_jobs.py"><code>tools/search_jobs.py</code></a></td></tr>
 <tr><td>✅ Brief from Pydantic models, not parsed text</td><td><code>with_structured_output(method="json_schema")</code> everywhere the model answers</td><td><a href="src/scout/schemas.py"><code>schemas.py</code></a>, <a href="src/scout/llm.py"><code>llm.py</code></a></td></tr>
@@ -130,7 +130,7 @@ Both from 2026-12-12, live Gemini and Adzuna, saved in [`samples/`](samples/) as
 <tr><td>✅ Parallel batches with <code>Send</code></td><td>One branch per 50 postings, merged by a reducer</td><td><a href="src/scout/routing.py"><code>routing.py</code></a></td></tr>
 <tr><td>✅ Retries and a fallback model</td><td>Retry with the error fed back, then every model on every key, then a brief built from the facts</td><td><a href="src/scout/llm.py"><code>llm.py</code></a></td></tr>
 <tr><td colspan="3"><b>Stretch</b></td></tr>
-<tr><td>✅ Long-term memory with a <code>Store</code></td><td>SQLite-backed <code>SqliteStore</code> remembers currency and pay period per user, across runs and restarts</td><td><a href="src/scout/nodes/preferences.py"><code>nodes/preferences.py</code></a></td></tr>
+<tr><td>✅ Long-term memory with a <code>Store</code></td><td>SQLite-backed <code>SqliteStore</code> remembers currency and pay period per user, across runs and restarts (on the free live app, until the next deploy)</td><td><a href="src/scout/nodes/preferences.py"><code>nodes/preferences.py</code></a></td></tr>
 </table>
 
 ---
@@ -194,7 +194,7 @@ docker run -p 7860:7860 -e GOOGLE_API_KEY=... \
 **🧪 Tests** use fake LLM and jobs clients: no keys, no network.
 
 ```bash
-pytest                 # 99 tests, about 4 seconds
+pytest                 # 100 tests, about 4 seconds
 ruff check src tests
 ```
 
@@ -321,7 +321,7 @@ sequenceDiagram
 - **The pause node has no side effects.** On resume, LangGraph re-runs the interrupted node from the top. So the questions are generated in `assess_clarity`, and `clarify` only pauses and records the answers.
 - **A vague answer gets one more round.** After `clarify`, the graph goes back through `intake` and `assess_clarity`. If the answer was vague ("whatever", or a blank), the agent asks again. After `MAX_CLARIFY_ROUNDS` it proceeds on its stated assumptions and says so in the run notes. If there is still no role or no place, it stops rather than inventing one.
 - **The plan pause accepts three kinds of answer:** approve (Enter, "ok", "yes"), structured edits (a JSON object of fields, validated by Pydantic), or free text applied by the model. A bad edit keeps the old plan and records why.
-- **A run doesn't depend on the browser.** Each run is driven by a server worker that writes its events to a log; the page only follows that log over SSE. Reload the page, close the tab or lose the connection, and the run carries on: the page reattaches and replays the steps it missed. Paused threads live in SQLite, so even a server restart doesn't lose them.
+- **A run doesn't depend on the browser.** Each run is driven by a server worker that writes its events to a log; the page only follows that log over SSE. Reload the page, close the tab or lose the connection, and the run carries on: the page reattaches and replays the steps it missed. Paused threads live in SQLite, so a server restart doesn't lose them, as long as the disk survives it: on the free Render app the disk is wiped on each deploy, which forgets saved runs and preferences.
 
 ---
 

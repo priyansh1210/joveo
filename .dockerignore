@@ -4,6 +4,8 @@
 .git
 .venv
 .data
+.cache
+*.pdf
 out
 **/__pycache__
 .pytest_cache
