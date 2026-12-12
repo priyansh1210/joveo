@@ -1,22 +1,139 @@
-# RoleRadar: a talent market scout agent
+<div align="center">
 
-An agent that turns a hiring request like *"Data Analyst, Bangalore"* into a short market brief a customer success manager can hand to a client:
-how many jobs are open, what they pay, which skills employers ask for, and how hard the role will be to fill.
-Every number in the brief comes from real job postings and links back to them.
+<img src="docs/assets/banner.png" alt="RoleRadar: type a role and a place, get the hiring market back, every number traced to real postings" width="100%">
 
-Built with **LangGraph** and **LangChain** on Python 3.11. It uses **Google Gemini** for language work and the **Adzuna jobs API** for postings.
+### A hiring request goes in. A market brief a CSM can hand to a client comes out.
 
-- It **asks before guessing.** "Engineer, Texas" pauses with targeted questions ("Which engineering field?", "Which metro?"). It then resumes on the same thread with your answers.
-- It **shows you its plan.** A second pause lets you approve the search plan or change it in plain words ("also search BI Analyst, last 90 days") before anything is fetched.
-- **The model drives the search.** The jobs API is a LangChain `@tool` bound to the model, and the model decides which queries to run.
-- **The numbers are computed, not written.** Python computes every statistic. The model writes prose around a numbered list of facts, and a validator rejects any number that is not in those facts.
-- **There is a web UI and a CLI.** The UI shows the live agent graph (3D, with a flat fallback) and both pauses. The brief opens on its own page, with Overview, Market data and Evidence tabs, JSON and Markdown downloads, and print. Run notes sit on a separate page for the CSM.
+<p>
+<img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-eba52b?style=for-the-badge&logo=python&logoColor=1e1e1e&labelColor=fffaf3">
+<img alt="LangGraph" src="https://img.shields.io/badge/LangGraph-1.3-a99bff?style=for-the-badge&logo=langchain&logoColor=1e1e1e&labelColor=fffaf3">
+<img alt="LangChain" src="https://img.shields.io/badge/LangChain-1.6-a99bff?style=for-the-badge&logo=langchain&logoColor=1e1e1e&labelColor=fffaf3">
+<img alt="Gemini" src="https://img.shields.io/badge/LLM-Gemini-ee6a55?style=for-the-badge&logo=googlegemini&logoColor=1e1e1e&labelColor=fffaf3">
+<img alt="Adzuna jobs API" src="https://img.shields.io/badge/Jobs-Adzuna%20API-ee6a55?style=for-the-badge&labelColor=fffaf3">
+</p>
+<p>
+<img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-SSE-1e1e1e?style=for-the-badge&logo=fastapi&logoColor=fffaf3">
+<img alt="React" src="https://img.shields.io/badge/React-19-1e1e1e?style=for-the-badge&logo=react&logoColor=fffaf3">
+<img alt="three.js" src="https://img.shields.io/badge/three.js-live%20graph-1e1e1e?style=for-the-badge&logo=threedotjs&logoColor=fffaf3">
+<img alt="98 tests passing" src="https://img.shields.io/badge/tests-98%20passing-1e1e1e?style=for-the-badge&logo=pytest&logoColor=fffaf3">
+<img alt="Ruff" src="https://img.shields.io/badge/lint-ruff-1e1e1e?style=for-the-badge&logo=ruff&logoColor=fffaf3">
+</p>
 
-Sample briefs: [`samples/`](samples/) holds one clear request and one ambiguous one, each as JSON and Markdown, with the questions asked.
+**[See it](#-see-it)** &nbsp;|&nbsp; **[Quick start](#-quick-start)** &nbsp;|&nbsp; **[The graph](#-the-graph)** &nbsp;|&nbsp; **[Human in the loop](#-human-in-the-loop)** &nbsp;|&nbsp; **[Where the numbers come from](#-where-the-numbers-come-from)** &nbsp;|&nbsp; **[Robustness](#-robustness)** &nbsp;|&nbsp; **[Limitations](#-known-limitations)**
+
+</div>
 
 ---
 
-## Quick start
+## 🎯 What it does
+
+A customer success manager gets three questions with every new hiring campaign: *how competitive is this role here, what should we pay, and which skills should the ad lead with?* Answering them by hand takes hours and rarely comes with evidence.
+
+RoleRadar answers them in a couple of minutes. You type a role and a place; it asks about anything unclear, shows you its search plan, pulls real postings from the Adzuna jobs API, and writes a short brief: **how many jobs are open, what they pay, which skills employers want, and how hard the role will be to fill.** Every number in the brief comes from the postings and links back to them.
+
+<table>
+<tr>
+<td width="33%" valign="top">
+
+### 🟧 Asks before guessing
+*"Engineer, Texas"* pauses with targeted questions (*which field? which city?*) and resumes on the same thread with your answers. A clear request skips the pause.
+
+</td>
+<td width="33%" valign="top">
+
+### 🟪 Shows its plan
+A second pause lets you approve the search plan, or change it in plain words (*"also search BI Analyst, last 90 days"*), before anything is fetched.
+
+</td>
+<td width="33%" valign="top">
+
+### 🟥 Never invents a number
+Python computes every statistic as a numbered fact. The model writes prose around the facts, and a validator rejects any number that isn't in them.
+
+</td>
+</tr>
+</table>
+
+### Two real runs, side by side
+
+Both from 2026-12-12, live Gemini and Adzuna, saved in [`samples/`](samples/) as JSON and Markdown with the full transcript.
+
+| | 🟢 Clear request | 🟠 Ambiguous request |
+|---|---|---|
+| **Typed** | `Data Analyst, Bangalore` | `Engineer, Texas` |
+| **Questions asked** | None, straight through | 2: *which discipline?* → **Software**; *which city?* → **Austin** |
+| **Hiring outlook** | **Competitive** (Medium) | **Hard to fill** (Medium) |
+| **Demand** | About 63 postings in 30 days, 47 employers | 394 postings in 30 days, 64 employers in the sample |
+| **Pay band** (middle 50%) | INR 1,100,000 to 1,562,000 a year, from 6 published salaries (**Low** confidence: few Indian ads publish pay) | USD 135,000 to 200,000 a year, from 17 published salaries |
+| **Lead the ad with** | SQL (51%), Python (36%), Power BI (33%) | Python (38%), Java (35%), Distributed systems (31%) |
+| **Brief** | [Markdown](samples/clear-data-analyst-bangalore/data-analyst-bangalore.md) / [JSON](samples/clear-data-analyst-bangalore/data-analyst-bangalore.json) | [Markdown](samples/ambiguous-engineer-texas/software-engineer-austin.md) / [JSON](samples/ambiguous-engineer-texas/software-engineer-austin.json) |
+
+---
+
+## 📸 See it
+
+**The agent at work.** Each step lights up as it runs. Here it has stopped at the first pause: the request named a whole field and a whole state, so it asks before it searches.
+
+<img src="docs/assets/agent-pause.jpg" alt="The research page mid-run: the agent graph with the first three steps done, the Ask you step waiting, and a card asking which kind of engineer and which city in Texas" width="100%">
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**The same graph in 3D.** React Three Fiber, lit by the real streamed node events: the pauses glow, the retry loop shows its counter, and one satellite orbits per parallel batch. Lazy-loaded, with the flat view as a fallback.
+
+<img src="docs/assets/graph-3d.jpg" alt="The agent graph drawn in 3D, with done steps in lavender and the waiting pause in marigold">
+
+</td>
+<td width="50%" valign="top">
+
+**The research page.** One input, one option (review the plan first), and the live graph below.
+
+<img src="docs/assets/research.jpg" alt="The research page: a large headline, the search box and a radar illustration">
+
+</td>
+</tr>
+</table>
+
+**The brief.** It opens on its own page, with Overview, Market data and Evidence tabs. Downloads come as Markdown or JSON, and Print gives all three tabs on paper. Run notes (questions, searches, assumptions) sit on a separate page for the CSM.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/brief-overview.jpg" alt="Brief overview: Software Engineer in Austin, Hard to fill outlook, summary, three recommendation cards and the insights list"></td>
+<td width="50%"><img src="docs/assets/brief-market.jpg" alt="Brief market data: skill bars, pay quartiles with the median highlighted, and the top hiring employers"></td>
+</tr>
+</table>
+
+**Any screen size, no sideways scrolling.** On a phone the graph turns on its side, and the evidence tables become stacked rows.
+
+<img src="docs/assets/phones.jpg" alt="Three phone screens: the agent graph drawn top to bottom, the brief title and outlook, and the evidence facts list" width="100%">
+
+---
+
+## ✅ Requirements coverage
+
+<table>
+<tr><th>Requirement</th><th>How</th><th>Where</th></tr>
+<tr><td colspan="3"><b>Must have</b></td></tr>
+<tr><td>✅ <code>StateGraph</code> with a typed state</td><td>19-field <code>TypedDict</code>, reducers on every field that fans in</td><td><a href="src/scout/state.py"><code>state.py</code></a>, <a href="src/scout/graph.py"><code>graph.py</code></a></td></tr>
+<tr><td>✅ Pause with <code>interrupt()</code>, resume with <code>Command(resume=...)</code></td><td>Clarifying questions, in their own side-effect-free node</td><td><a href="src/scout/nodes/intake.py"><code>nodes/intake.py</code></a></td></tr>
+<tr><td>✅ Checkpointer, same-thread resume</td><td><code>SqliteSaver</code> on the server (survives restarts), <code>InMemorySaver</code> in the CLI and tests</td><td><a href="src/scout/server.py"><code>server.py</code></a></td></tr>
+<tr><td>✅ Conditional edges for both decisions</td><td><code>after_clarity</code> ("Request clear?") and <code>after_clean</code> ("Enough postings?", at most 2 retries)</td><td><a href="src/scout/routing.py"><code>routing.py</code></a></td></tr>
+<tr><td>✅ Jobs API as a <code>@tool</code> bound to the model</td><td>The model chooses the queries; its arguments are validated before they reach the API</td><td><a href="src/scout/tools/search_jobs.py"><code>tools/search_jobs.py</code></a></td></tr>
+<tr><td>✅ Brief from Pydantic models, not parsed text</td><td><code>with_structured_output(method="json_schema")</code> everywhere the model answers</td><td><a href="src/scout/schemas.py"><code>schemas.py</code></a>, <a href="src/scout/llm.py"><code>llm.py</code></a></td></tr>
+<tr><td colspan="3"><b>Good to have</b></td></tr>
+<tr><td>✅ Web UI that handles the pause</td><td>React + TypeScript + Tailwind, both pauses, survives reloads and server restarts</td><td><a href="web/src"><code>web/</code></a></td></tr>
+<tr><td>✅ Deployable app</td><td>One Docker image: FastAPI serves the API and the built UI</td><td><a href="Dockerfile"><code>Dockerfile</code></a></td></tr>
+<tr><td>✅ Second pause: approve or edit the plan</td><td>Approve, edit fields, or describe a change in words</td><td><a href="src/scout/nodes/search.py"><code>nodes/search.py</code></a></td></tr>
+<tr><td>✅ Parallel batches with <code>Send</code></td><td>One branch per 50 postings, merged by a reducer</td><td><a href="src/scout/routing.py"><code>routing.py</code></a></td></tr>
+<tr><td>✅ Retries and a fallback model</td><td>Retry with the error fed back, then every model on every key, then a brief built from the facts</td><td><a href="src/scout/llm.py"><code>llm.py</code></a></td></tr>
+<tr><td colspan="3"><b>Stretch</b></td></tr>
+<tr><td>✅ Long-term memory with a <code>Store</code></td><td>SQLite-backed <code>SqliteStore</code> remembers currency and pay period per user, across runs and restarts</td><td><a href="src/scout/nodes/preferences.py"><code>nodes/preferences.py</code></a></td></tr>
+</table>
+
+---
+
+## 🚀 Quick start
 
 You need Python 3.11+, a free [Gemini API key](https://aistudio.google.com) and a free [Adzuna key](https://developer.adzuna.com).
 
@@ -27,95 +144,127 @@ pip install -e ".[dev]"
 cp .env.example .env               # then fill in GOOGLE_API_KEY, ADZUNA_APP_ID, ADZUNA_APP_KEY
 ```
 
-**CLI**
+<table>
+<tr>
+<td width="50%" valign="top">
+
+**🖥️ Web UI**
 
 ```bash
-scout "Data Analyst, Bangalore"            # pauses for plan approval (press Enter to approve)
-scout "Data Analyst, Bangalore" --yes      # approve the plan automatically
-scout "Engineer, Texas"                    # asks clarifying questions first
+cd web && npm ci && npm run build && cd ..
+uvicorn scout.server:app --port 8000
+# open http://localhost:8000
+```
+
+For UI work, run `npm run dev` in `web/`; Vite proxies `/api` to port 8000.
+
+</td>
+<td width="50%" valign="top">
+
+**⌨️ CLI**
+
+```bash
+scout "Data Analyst, Bangalore"        # pauses for plan approval (Enter approves)
+scout "Data Analyst, Bangalore" --yes  # approves the plan for you
+scout "Engineer, Texas"                # asks clarifying questions first
 ```
 
 The brief prints to the terminal and is saved as `out/<role>-<place>.json` and `.md`.
 
-**Web UI**
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+**🐳 Docker** (what the deployment runs)
 
 ```bash
-cd web && npm ci && npm run build && cd ..   # one-off: builds web/dist
-uvicorn scout.server:app --port 8000         # then open http://localhost:8000
+docker build -t roleradar .
+docker run -p 7860:7860 -e GOOGLE_API_KEY=... \
+  -e ADZUNA_APP_ID=... -e ADZUNA_APP_KEY=... roleradar
 ```
 
-For UI development, run `npm run dev` in `web/` (Vite proxies `/api` to port 8000).
+</td>
+<td width="50%" valign="top">
 
-**Docker** (what the deployment runs)
-
-```bash
-docker build -t scout .
-docker run -p 7860:7860 -e GOOGLE_API_KEY=... -e ADZUNA_APP_ID=... -e ADZUNA_APP_KEY=... scout
-```
-
-**Tests** use fake LLM and jobs clients, so they need no keys and no network:
+**🧪 Tests** use fake LLM and jobs clients: no keys, no network.
 
 ```bash
-pytest           # 98 tests, about 4 seconds
+pytest                 # 98 tests, about 4 seconds
 ruff check src tests
 ```
 
+</td>
+</tr>
+</table>
+
 ---
 
-## How it works
+## 🧭 The graph
 
-### The graph
-
-Generated from the compiled graph with `graph.get_graph().draw_mermaid()`. Dashed edges are routing decisions.
+Every decision about where to go next is a named conditional edge in [`routing.py`](src/scout/routing.py), never an `if` hidden inside a node. The edges below match `graph.get_graph().draw_mermaid()`; dashed edges are routing decisions.
 
 ```mermaid
-graph TD;
-	__start__([start]) --> load_preferences;
-	load_preferences --> intake;
-	intake --> assess_clarity;
-	assess_clarity -. unclear .-> clarify;
-	assess_clarity -. clear .-> plan_search;
-	assess_clarity -. "nothing to research" .-> __end__([end]);
-	clarify --> intake;
-	plan_search -. review on .-> review_plan;
-	plan_search -. review off .-> fetch_postings;
-	plan_search -. "unsupported country" .-> __end__;
-	review_plan -.-> fetch_postings;
-	review_plan -. "unsupported country" .-> __end__;
-	fetch_postings --> clean_postings;
-	clean_postings -. "too few, retries left" .-> broaden_search;
-	clean_postings -. "Send, one per batch" .-> analyse_batch;
-	clean_postings -. "no postings" .-> aggregate;
-	broaden_search --> fetch_postings;
-	analyse_batch --> measure_market;
-	measure_market --> aggregate;
-	aggregate --> write_brief;
-	write_brief --> save_preferences;
-	save_preferences --> __end__;
+graph TD
+    S([start]) --> LP[Load preferences<br>load_preferences]
+    LP --> IN[Read request<br>intake]
+    IN --> AC{{Request clear?<br>assess_clarity}}
+    AC -. unclear .-> CL[/Ask you<br>clarify/]
+    AC -. clear .-> PS[Plan search<br>plan_search]
+    AC -. nothing to research .-> E([end])
+    CL --> IN
+    PS -. review on .-> RP[/You check plan<br>review_plan/]
+    PS -. review off .-> FP[Fetch postings<br>fetch_postings]
+    PS -. unsupported country .-> E
+    RP -.-> FP
+    RP -. unsupported country .-> E
+    FP --> CP{{Enough postings?<br>clean_postings}}
+    CP -. too few, retries left .-> BS[Broaden search<br>broaden_search]
+    CP -. Send, one per batch .-> AB[Read skills, in batches<br>analyse_batch]
+    CP -. no postings .-> AG[Compute figures<br>aggregate]
+    BS --> FP
+    AB --> MM[Measure market<br>measure_market]
+    MM --> AG
+    AG --> WB[Write brief<br>write_brief]
+    WB --> SP[Save preferences<br>save_preferences]
+    SP --> E
+
+    classDef pause fill:#eba52b,stroke:#1e1e1e,stroke-width:2px,color:#1e1e1e
+    classDef llm fill:#a99bff,stroke:#1e1e1e,stroke-width:2px,color:#1e1e1e
+    classDef api fill:#ee6a55,stroke:#1e1e1e,stroke-width:2px,color:#1e1e1e
+    classDef py fill:#fffaf3,stroke:#1e1e1e,stroke-width:2px,color:#1e1e1e
+    classDef ends fill:#1e1e1e,stroke:#1e1e1e,color:#fffaf3
+    class CL,RP pause
+    class IN,AC,PS,BS,AB,WB llm
+    class FP,MM api
+    class LP,CP,AG,SP py
+    class S,E ends
 ```
 
-| Node | Job |
-|---|---|
-| `load_preferences` | Reads saved preferences (currency, pay period) for this user from the long-term `Store`. |
-| `intake` | LLM structured output: turns free text plus any answers so far into a typed `HiringRequest`. |
-| `assess_clarity` | LLM structured output: is the request clear? If not, writes 1–3 targeted questions and what it would assume. |
-| `clarify` | **Pause 1.** `interrupt()` with the questions; resumes with `Command(resume=answers)`. |
-| `plan_search` | LLM structured output: title variants, location, country, date range, target count, relevance keywords. |
-| `review_plan` | **Pause 2.** Approve, edit fields, or describe a change in words (applied by the LLM). |
-| `fetch_postings` | The model is bound to the `search_jobs` tool and chooses its calls. The arguments are validated, then run, and every call is logged. |
-| `clean_postings` | Removes duplicates (by id, then by title + company + location) and filters for relevance. |
-| `broaden_search` | Wider titles, a wider area, then a longer window, never narrower. At most 2 retries. |
-| `analyse_batch` | Runs in parallel through `Send`, one per 50 postings: the LLM extracts skills per posting. |
-| `measure_market` | Uses the jobs API's own counts: market volume, recency, and each skill across full ad texts. |
-| `aggregate` | Pure Python: every statistic and a numbered list of facts, each with its posting count. |
-| `write_brief` | LLM structured output, checked against the facts. It retries with the problems fed back, then falls back to text built from the facts. |
-| `save_preferences` | Remembers preferences for the next run. |
+<p align="center">🟧 <b>pauses for you</b> &nbsp;&nbsp; 🟪 <b>asks the model</b> (structured output) &nbsp;&nbsp; 🟥 <b>calls the jobs API</b> &nbsp;&nbsp; ⬜ <b>plain Python</b></p>
 
-**Why this shape.** Each node does one job. Every decision about where to go next is a named conditional edge in `routing.py`, never an `if` hidden inside a node. The two decisions the brief asks for are `after_clarity` ("Request clear?") and `after_clean` ("Enough postings?"). The counters they use (`clarification_rounds`, `fetch_attempts`) live in state, so the limits are visible and tested.
+| | Node | Job |
+|---|---|---|
+| ⬜ | `load_preferences` | Reads saved preferences (currency, pay period) for this user from the long-term `Store`. |
+| 🟪 | `intake` | Turns free text plus any answers so far into a typed `HiringRequest`. |
+| 🟪 | `assess_clarity` | Is the request clear? If not, writes 1–3 targeted questions and what it would assume. |
+| 🟧 | `clarify` | **Pause 1.** `interrupt()` with the questions; resumes with `Command(resume=answers)`. |
+| 🟪 | `plan_search` | Title variants, location, country, date range, target count, relevance keywords. |
+| 🟧 | `review_plan` | **Pause 2.** Approve, edit fields, or describe a change in words (applied by the model). |
+| 🟥 | `fetch_postings` | The model is bound to the `search_jobs` tool and chooses its calls. Arguments are validated, then run, and every call is logged. |
+| ⬜ | `clean_postings` | Removes duplicates (by id, then by title + company + location) and filters for relevance. |
+| 🟪 | `broaden_search` | Wider titles, a wider area, then a longer window, never narrower. At most 2 retries. |
+| 🟪 | `analyse_batch` | Runs in parallel through `Send`, one per 50 postings: extracts skills per posting. |
+| 🟥 | `measure_market` | Uses the jobs API's own counts: market volume, recency, and each skill across full ad texts. |
+| ⬜ | `aggregate` | Every statistic, plus a numbered list of facts with their posting counts. |
+| 🟪 | `write_brief` | Structured output checked against the facts. Retries with the problems fed back, then falls back to text built from the facts. |
+| ⬜ | `save_preferences` | Remembers preferences for the next run. |
+
+**Why this shape.** Each node does one job. The two decisions the brief asks for are `after_clarity` ("Request clear?") and `after_clean` ("Enough postings?"). The counters they use (`clarification_rounds`, `fetch_attempts`) live in state, so the limits are visible and tested.
 
 ### The state, field by field
 
-`ScoutState` (`src/scout/state.py`) is a `TypedDict`. Fields marked *add* or *merge* have reducers, so parallel batches and repeated nodes append to them instead of overwriting.
+`ScoutState` ([`state.py`](src/scout/state.py)) is a `TypedDict`. Fields marked *add* or *merge* have reducers, so parallel batches and repeated nodes append to them instead of overwriting.
 
 | Field | Written by | Meaning |
 |---|---|---|
@@ -138,48 +287,78 @@ graph TD;
 | `brief` | `write_brief` | The final `MarketBrief`. |
 | `assumptions`, `errors` *(add)* | any node | Run notes. Failures are recorded here and never raised. |
 
-### Human in the loop
+---
 
-Both pauses use `interrupt()` inside their own node. The checkpointer (SQLite on the server, `InMemorySaver` in tests) stores the thread, and `Command(resume=...)` continues it from the same point.
+## 🙋 Human in the loop
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor You
+    participant UI as Web UI
+    participant API as FastAPI (worker thread)
+    participant G as LangGraph + SqliteSaver
+    You->>UI: "Engineer, Texas"
+    UI->>API: POST /api/runs
+    API->>G: invoke(thread_id)
+    G-->>API: interrupt(questions)  ⏸ checkpoint saved
+    API-->>UI: SSE "paused" with the questions
+    You->>UI: "Software", "Austin"
+    UI->>API: POST /api/runs/{id}/resume
+    API->>G: Command(resume=answers), same thread_id
+    G-->>API: plan_search → interrupt(plan)  ⏸
+    API-->>UI: SSE "paused" with the plan
+    You->>UI: Approve
+    UI->>API: resume("approve")
+    G-->>API: fetch → analyse → brief
+    API-->>UI: SSE "done" with the brief
+```
 
 - **The pause node has no side effects.** On resume, LangGraph re-runs the interrupted node from the top. So the questions are generated in `assess_clarity`, and `clarify` only pauses and records the answers.
 - **A vague answer gets one more round.** After `clarify`, the graph goes back through `intake` and `assess_clarity`. If the answer was vague ("whatever", or a blank), the agent asks again. After `MAX_CLARIFY_ROUNDS` it proceeds on its stated assumptions and says so in the run notes. If there is still no role or no place, it stops rather than inventing one.
-- **The plan pause accepts three kinds of answer:** approve (Enter, "ok", "yes"), structured edits (a JSON object of fields, validated by Pydantic), or free text applied by the LLM. A bad edit keeps the old plan and records why.
-- **The web server streams node events over SSE.** It resumes a run with `POST /api/runs/{id}/resume` and keeps each paused thread in SQLite, so a restart doesn't lose it.
+- **The plan pause accepts three kinds of answer:** approve (Enter, "ok", "yes"), structured edits (a JSON object of fields, validated by Pydantic), or free text applied by the model. A bad edit keeps the old plan and records why.
+- **A run doesn't depend on the browser.** Each run is driven by a server worker that writes its events to a log; the page only follows that log over SSE. Reload the page, close the tab or lose the connection, and the run carries on: the page reattaches and replays the steps it missed. Paused threads live in SQLite, so even a server restart doesn't lose them.
 
-### Where the numbers come from
+---
 
-The rule: **the model never produces a number.** `aggregate` computes every statistic in Python and writes it as a numbered fact. `write_brief` must cite fact ids, and `check_draft` rejects any number in the prose that isn't in a cited fact (counts of 10 or less are allowed). A rejected draft is retried once with the problems listed. If it fails again, each part falls back to text built directly from the facts.
+## 🔢 Where the numbers come from
 
-- **Demand.** `measure_market` asks the jobs API how many postings carry the requested title, in total and for the last 7 and 14 days. The fetched postings are a sample (up to 300 are analysed). The brief says which figure is the market and which is the sample.
-- **Pay.** Adzuna's own estimates (`salary_is_predicted`) are **excluded**: only pay the employer published counts. The pay figure is the midpoint of each posting's range. The pay period is detected with currency-aware limits; hourly pay is multiplied by 2,080 and monthly by 12, and each conversion is recorded. A range whose minimum and maximum fall in different periods is excluded, not averaged. Values outside a quarter to four times the median are dropped as implausible. The brief reports the median and the middle 50% (P25–P75), in one currency and one period, with the n behind them. **A pay band needs at least 3 published salaries**; below that, the brief gives no band and says why.
-- **Skills.** Adzuna returns only the first 500 characters of each ad, which badly undercounts skills. So the LLM proposes candidate skills from those snippets, and the jobs API counts each one as an exact phrase across the **full** ad text of every posting with the requested title. This gives a lower bound (Adzuna's AND mode counts more; exact phrase is the conservative choice). Each skill is counted once per posting, and spelling variants are merged (Postgres = PostgreSQL). If fewer than 10 postings carry the exact title, the count falls back to the snippets and the brief says so.
-- **Employers and titles.** These are counted on normalised names ("Acme Ltd" = "ACME").
+> **The rule: the model never produces a number.**
+> `aggregate` computes every statistic in Python and writes it as a numbered fact. `write_brief` must cite fact ids, and `check_draft` rejects any number in the prose that isn't in a cited fact (counts of 10 or less are allowed). A rejected draft is retried once with the problems listed; if it fails again, each part falls back to text built directly from the facts.
+
+- 📈 **Demand.** `measure_market` asks the jobs API how many postings carry the requested title, in total and for the last 7 and 14 days. The fetched postings are a sample (up to 300 are analysed). The brief says which figure is the market and which is the sample.
+- 💰 **Pay.** Adzuna's own estimates (`salary_is_predicted`) are **excluded**: only pay the employer published counts. The pay figure is the midpoint of each posting's range. The period is detected with currency-aware limits; hourly pay is multiplied by 2,080 and monthly by 12, and each conversion is recorded. A range whose minimum and maximum fall in different periods is excluded, not averaged. Values outside a quarter to four times the median are dropped as implausible. The brief reports the median and the middle 50% (P25–P75), in one currency and one period, with the n behind them. **A pay band needs at least 3 published salaries**; below that, the brief gives no band and says why.
+- 🛠️ **Skills.** Adzuna returns only the first 500 characters of each ad, which badly undercounts skills. So the model proposes candidate skills from those snippets, and the jobs API counts each one as an exact phrase across the **full** ad text of every posting with the requested title. That gives a lower bound (Adzuna's AND mode counts more; exact phrase is the conservative choice). Each skill is counted once per posting, and spelling variants are merged (Postgres = PostgreSQL). If fewer than 10 postings carry the exact title, the count falls back to the snippets and the brief says so.
+- 🏢 **Employers and titles** are counted on normalised names ("Acme Ltd" = "ACME").
 
 ### Confidence tags
 
 | Tag | Rule | Why |
 |---|---|---|
-| **High** | 30 or more supporting postings, consistent signal | About 30 is where a median and its quartiles stop jumping when a few postings change. |
-| **Medium** | 10–29 postings, or a mixed signal | There's a pattern, but a handful of postings could move it. Share it with a caveat. |
-| **Low** | fewer than 10 | Directional only. |
+| ▮▮▮ **High** | 30 or more supporting postings, consistent signal | About 30 is where a median and its quartiles stop jumping when a few postings change. |
+| ▮▮▯ **Medium** | 10–29 postings, or a mixed signal | There's a pattern, but a handful of postings could move it. Share it with a caveat. |
+| ▮▯▯ **Low** | fewer than 10 | Directional only. |
 
 "Mixed" lowers the tag by one level. For pay, mixed means a middle 50% wider than 75% of the median. Pay insights count only postings with published pay, never all postings. An insight that cites several facts takes the weakest tag and the smallest posting count among them.
 
 ### Hiring outlook
 
-The outlook is a transparent points rubric in `analysis.outlook`, and the factors are printed in the brief:
+A transparent points rubric in `analysis.outlook`, with the scored factors printed in the brief:
 
-- About 150 or more postings per 30 days: +2. About 40 or more: +1.
-- 10 or more distinct employers, and at least half as many employers as postings: +1.
-- 40% or more posted in the last 7 days: +1.
-- Score 0–1 = **Favourable**, 2–3 = **Competitive**, 4 = **Hard to fill**. A role with fewer than 10 postings even after broadening = **Hard to fill** (niche).
+| Signal | Points |
+|---|---|
+| About 150 or more postings per 30 days | +2 |
+| About 40 or more postings per 30 days | +1 |
+| 10 or more distinct employers, and at least half as many employers as postings | +1 |
+| 40% or more posted in the last 7 days | +1 |
 
-**Adzuna has no candidate data**, so this is a demand-side proxy. Its confidence is never above Medium, and the brief says so.
+**0–1 = 🟪 Favourable &nbsp; 2–3 = 🟧 Competitive &nbsp; 4 = 🟥 Hard to fill.** A role with fewer than 10 postings even after broadening is **Hard to fill** (niche).
+
+Adzuna has **no candidate data**, so this is a demand-side proxy. Its confidence is never above Medium, and the brief says so.
 
 ---
 
-## Robustness
+## 🛡️ Robustness
 
 | Situation | What happens | Test |
 |---|---|---|
@@ -189,19 +368,19 @@ The outlook is a transparent points rubric in `analysis.outlook`, and the factor
 | Vague answer | Asks once more, then proceeds on stated assumptions | `test_vague_answers_stop_after_max_rounds_and_proceed_on_assumptions` |
 | Hourly, monthly or mixed pay; no pay at all | Normalised and recorded; no band when there is too little data | `test_hourly_pay_is_annualised_and_recorded`, `test_min_and_max_in_different_periods_are_excluded_not_averaged`, `test_facts_with_no_postings_say_so_and_never_invent_pay` |
 | Jobs API 429, 5xx or timeouts | Exponential backoff; partial results kept; errors in the run notes | `test_retries_rate_limit_then_succeeds`, `test_keeps_partial_results_when_a_later_page_keeps_failing`, `test_jobs_api_outage_ends_gracefully` |
-| Malformed or invented LLM output | Retries with the error, then the next model (every model on every key), then a fallback built from the facts | `test_invented_numbers_are_rejected_then_replaced_from_facts`, `test_chain_tries_every_model_on_every_key_in_order`, `test_llm_outage_during_analysis_still_yields_a_brief` |
+| Malformed or invented model output | Retries with the error, then the next model (every model on every key), then a fallback built from the facts | `test_invented_numbers_are_rejected_then_replaced_from_facts`, `test_chain_tries_every_model_on_every_key_in_order`, `test_llm_outage_during_analysis_still_yields_a_brief` |
 | Unsupported country | Stops before searching, with a clear message | `test_unsupported_country_stops_before_searching` |
 | The model makes no tool calls | Runs the plan's searches directly and notes it | `test_model_making_no_tool_calls_is_noted_in_run_notes` |
 | Tool arguments the model made up | Validated and clamped before they reach the API | `test_tool_args_from_the_model_are_validated` |
-| Page reloaded or closed mid-run | The run carries on in a server worker; the page re-attaches and replays the steps it missed. The run's slot is always freed | `test_a_run_outlives_its_viewer_and_a_reload_can_reattach` |
+| Page reloaded or closed mid-run | The run carries on in a server worker; the page reattaches and replays the steps it missed. The run's slot is always freed | `test_a_run_outlives_its_viewer_and_a_reload_can_reattach` |
 | Server restarted mid-run | The page keeps reconnecting for about a minute, then continues the run from its last checkpoint | `test_reattaching_to_a_run_this_process_never_saw` |
 | Double-click, or two answers to one pause | Only one start goes out; a second driver of the same run is refused | `test_guards` |
 
-**Gemini's free tier** allows only a few requests per model per day. The LLM layer (`llm.py`) throttles requests and tries every model on every key in order (`GOOGLE_API_KEY` may hold several comma-separated keys from different projects). It also skips a model and key pair once its daily quota is gone.
+**Gemini's free tier** allows only a few requests per model per day. The model layer ([`llm.py`](src/scout/llm.py)) throttles requests and tries every model on every key in order (`GOOGLE_API_KEY` may hold several comma-separated keys from different projects). It also skips a model and key pair once its daily quota is gone.
 
 ---
 
-## Configuration
+## ⚙️ Configuration
 
 All settings are read from `.env`; see [`.env.example`](.env.example).
 
@@ -216,10 +395,10 @@ All settings are read from `.env`; see [`.env.example`](.env.example).
 
 ---
 
-## Known limitations
+## ⚠️ Known limitations
 
 - **No supply-side data.** The jobs API lists jobs, not candidates, so "Hard to fill" means high demand, not proven scarcity.
-- **Skill counts are a lower bound.** Exact-phrase matching misses wording variants ("Postgres" in an ad counted under "PostgreSQL" only if the ad says PostgreSQL). Skills the model never proposes are never counted.
+- **Skill counts are a lower bound.** Exact-phrase matching misses wording variants ("Postgres" in an ad is counted under "PostgreSQL" only if the ad says PostgreSQL). Skills the model never proposes are never counted.
 - **Pay disclosure is low in some markets.** In India only about 1 in 10 postings publishes pay, so Bangalore bands rest on a handful of postings and carry Low or Medium tags.
 - **The relevance filter is keyword-based.** It can keep an odd title or drop a relevant one with unusual wording. The brief lists the most common titles so you can judge.
 - **No currency conversion.** Pay is reported in the currency of the country searched. If you ask for another currency, the brief says it would need an exchange rate the data does not include.
@@ -228,23 +407,36 @@ All settings are read from `.env`; see [`.env.example`](.env.example).
 
 ---
 
-## Project layout
+## 🗂️ Project layout
 
 ```
 src/scout/
-  graph.py        the StateGraph: nodes, edges, checkpointer, store
-  state.py        ScoutState and its reducers
-  routing.py      every conditional edge
-  nodes/          intake & clarify, search & review, analysis & brief, preferences
-  tools/adzuna.py the jobs API client and the @tool the model calls
-  analysis.py     deterministic statistics, confidence, outlook, number checks
-  prompts.py      every prompt, in one place
-  schemas.py      Pydantic models for state, LLM output and the brief
-  llm.py          model chain, retries, throttling, dev cache
-  render.py       brief -> Markdown
-  cli.py          terminal interface
-  server.py       FastAPI: SSE runs, resume, graph shape, serves the UI
-web/              React + TypeScript + Tailwind UI (three.js graph view)
-tests/            pytest suite with fake LLM and jobs clients
-samples/          two real runs: clear and ambiguous
+  graph.py            the StateGraph: nodes, edges, checkpointer, store
+  state.py            ScoutState and its reducers
+  routing.py          every conditional edge, including the Send fan-out
+  nodes/              intake & clarify, search & review, analysis & brief, preferences
+  tools/adzuna.py     the jobs API client: retries, timeouts, paging, on-disk cache
+  tools/search_jobs.py  the @tool the model calls
+  cleaning.py         duplicate removal and the relevance filter
+  analysis.py         deterministic statistics, confidence, outlook, number checks
+  markets.py          countries the jobs API covers, and their currencies
+  prompts.py          every prompt, in one place
+  schemas.py          Pydantic models for state, model output and the brief
+  llm.py              model chain, retries, throttling, dev cache
+  render.py           brief -> Markdown
+  cli.py              terminal interface
+  server.py           FastAPI: run workers, SSE, resume, reattach, serves the UI
+web/                  React + TypeScript + Tailwind UI, three.js graph view
+tests/                pytest suite with fake model and jobs clients
+samples/              two real runs: clear and ambiguous
+docs/                 write-up, decision log, README images
 ```
+
+**Read more:** the one-page [write-up](docs/WRITEUP.md) (architecture, human in the loop, failure modes, what's next) and the [decision log](docs/DECISIONS.md), which records every design choice with its reason and what was rejected.
+
+<div align="center">
+<br>
+<img src="web/public/favicon.svg" width="44" alt="">
+<br>
+<sub><b>RoleRadar</b>: every number traced to a real posting.</sub>
+</div>
