@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { Rays } from './Doodles'
 
-const EXAMPLES = ['Data Analyst, Bangalore', 'Engineer, Texas', 'Product Manager, London']
-
 export default function RequestForm({ busy, onStart }: { busy: boolean; onStart: (request: string, reviewPlan: boolean) => void }) {
   const [request, setRequest] = useState('')
   const [reviewPlan, setReviewPlan] = useState(true)
@@ -18,7 +16,7 @@ export default function RequestForm({ busy, onStart }: { busy: boolean; onStart:
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <input
           id="request" value={request} onChange={(e) => setRequest(e.target.value)} disabled={busy} maxLength={300}
-          placeholder="a role and a place, like Data Analyst, Bangalore" autoComplete="off"
+          placeholder="Data Analyst, Bangalore" autoComplete="off"
           className="min-w-0 flex-1 rounded-full border-[2.5px] border-ink bg-sheet px-7 py-4 text-xl font-semibold text-ink outline-none placeholder:font-medium placeholder:text-ink-soft/55 disabled:opacity-60"
         />
         <button type="submit" disabled={busy || request.trim().length < 3}
@@ -26,19 +24,10 @@ export default function RequestForm({ busy, onStart }: { busy: boolean; onStart:
           {busy ? 'Researching…' : 'Research market'}
         </button>
       </div>
-      <div className="mt-5 flex flex-wrap items-center gap-2.5">
-        <span className="mr-1 text-ink-soft">Try</span>
-        {EXAMPLES.map((ex) => (
-          <button key={ex} type="button" disabled={busy} onClick={() => { setRequest(ex); submit(ex) }}
-            className="rounded-full bg-chip px-4 py-2 font-semibold hover:bg-[#eadbc8] disabled:opacity-50">
-            {ex}
-          </button>
-        ))}
-        <label className="flex items-center gap-2.5 font-semibold sm:ml-auto">
-          <input type="checkbox" checked={reviewPlan} onChange={(e) => setReviewPlan(e.target.checked)} disabled={busy} className="size-5 accent-ink" />
-          Let me check the search plan first
-        </label>
-      </div>
+      <label className="mt-5 flex w-fit items-center gap-2.5 font-semibold">
+        <input type="checkbox" checked={reviewPlan} onChange={(e) => setReviewPlan(e.target.checked)} disabled={busy} className="size-5 accent-ink" />
+        Review the search plan first
+      </label>
     </form>
   )
 }

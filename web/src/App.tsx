@@ -47,10 +47,6 @@ export default function App() {
           <section className="mx-auto max-w-xl py-24 text-center">
             <Star className="mx-auto mb-6 w-20" />
             <h1 className="display inked text-5xl">{busy ? 'Your brief is on its way' : 'No brief yet'}</h1>
-            <p className="mt-4 text-lg text-ink-soft">
-              {busy ? 'The agent is still working, or waiting for your answer. The brief opens here when it finishes.'
-                : 'Research a role and a place first. The brief opens here when the agent finishes.'}
-            </p>
             <a href="#/" className={`mt-8 ${primary}`}>
               {busy ? 'Follow the run' : 'Start researching'}
             </a>
@@ -70,15 +66,12 @@ function Research({ run, finished, start, answer, reset }: {
   start: (request: string, reviewPlan: boolean) => void; answer: (a: unknown) => void; reset: () => void
 }) {
   const busy = run.phase === 'running' || run.phase === 'paused'
+  const idle = run.phase === 'idle' && !run.steps.length // nothing to show beside the graph yet, so it takes the full width
   return (
     <>
       <section className="no-print grid items-center gap-10 pt-8 pb-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div>
           <RequestForm busy={busy} onStart={start} />
-          <p className="mt-8 max-w-2xl text-lg leading-relaxed text-ink-soft">
-            RoleRadar reads live job postings and tells you how many jobs are open, what they pay, which skills employers want,
-            and how hard the role will be to fill. Every number links back to the postings behind it.
-          </p>
         </div>
         <div className="relative mx-auto hidden w-full max-w-[26rem] lg:block">
           <RadarDoodle className="w-full rotate-3" />
@@ -87,18 +80,12 @@ function Research({ run, finished, start, answer, reset }: {
       </section>
 
       <section className="rounded-[2.5rem] bg-ink p-5 text-sheet sm:p-8 lg:p-10" aria-labelledby="agent-heading">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-          <h2 id="agent-heading" className="display inked text-4xl sm:text-5xl">Watch the agent work</h2>
-          <p className="max-w-lg text-[#d9cdbd]">
-            Each step lights up as it runs. The agent stops to ask you when the request is unclear and to show you its
-            search plan, and it widens the search (at most twice) when there are too few postings.
-          </p>
-        </div>
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]">
+        <h2 id="agent-heading" className="display inked mb-7 text-4xl sm:text-5xl">Watch the agent work</h2>
+        <div className={`grid gap-6 ${idle ? '' : 'lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]'}`}>
           <div className="h-[30rem] min-w-0">
             <GraphView status={nodeStatuses(run)} batches={batches(run)} retries={retries(run)} maxRetries={MAX_RETRIES} />
           </div>
-          <aside className="space-y-5">
+          {!idle && <aside className="space-y-5">
             {run.phase === 'running' && run.message && (
               <p role="status" className="flex items-center gap-3 rounded-full bg-sheet px-5 py-3 font-semibold text-ink">
                 <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-marigold" />
@@ -114,14 +101,10 @@ function Research({ run, finished, start, answer, reset }: {
                 <button type="button" onClick={reset} className={`mt-5 ${primary}`}>Try another request</button>
               </div>
             )}
-            {run.steps.length ? (
+            {run.steps.length > 0 && (
               <StepLog steps={run.steps} waiting={run.pause ? (run.pause.type === 'clarification' ? 'clarify' : 'review_plan') : undefined} />
-            ) : (
-              <p className="rounded-[2rem] border-2 border-dashed border-white/20 p-6 text-[#d9cdbd]">
-                Nothing running yet. Type a role and a place above, or pick one of the examples, and the steps appear here.
-              </p>
             )}
-          </aside>
+          </aside>}
         </div>
       </section>
     </>
