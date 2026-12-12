@@ -83,7 +83,7 @@ def summarise(node: str, update: dict[str, Any] | None) -> str:
     if node == "intake" and (r := u.get("request")):
         return f"{r.role or '?'} in {r.location or '?'}"
     if node == "assess_clarity" and (c := u.get("clarity")):
-        return "Request is clear" if c.is_clear else f"Needs clarification ({len(c.questions)} questions)"
+        return "Request is clear, so no questions needed" if c.is_clear else f"Needs clarification ({len(c.questions)} questions)"
     if node == "plan_search" and (p := u.get("plan")):
         return f"{len(p.title_variants)} titles in {p.location or 'whole country'}, last {p.max_days_old} days"
     if node == "fetch_postings":
