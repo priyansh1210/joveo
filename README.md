@@ -184,7 +184,7 @@ docker run -p 7860:7860 -e GOOGLE_API_KEY=... \
   -e ADZUNA_APP_ID=... -e ADZUNA_APP_KEY=... roleradar
 ```
 
-**🤗 Hugging Face Space:** create a Docker Space, add the keys under *Settings → Variables and secrets*, then run `bash deploy/hf_space.sh <user>/<space>`.
+**☁️ Render:** a free Docker web service built from this repo, health check `/api/health`, keys set as environment variables. Each push to `main` redeploys.
 
 </td>
 <td width="50%" valign="top">
