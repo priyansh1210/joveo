@@ -5,7 +5,7 @@ import { primary, secondary } from '../ui'
 /** The human-in-the-loop moments. The marigold frame means "your turn". */
 export default function PauseCard({ pause, onAnswer }: { pause: Pause; onAnswer: (answer: unknown) => void }) {
   return (
-    <section className="rounded-[2rem] border-[5px] border-marigold bg-sheet p-6 text-ink sm:p-7" aria-live="assertive">
+    <section className="border-[5px] border-marigold bg-sheet p-6 text-ink sm:p-7" aria-live="assertive">
       {pause.type === 'clarification' ? <Clarify pause={pause} onAnswer={onAnswer} /> : <ReviewPlan plan={pause.plan} onAnswer={onAnswer} />}
     </section>
   )
@@ -46,7 +46,7 @@ function ReviewPlan({ plan, onAnswer }: { plan: Plan; onAnswer: (a: unknown) => 
   return (
     <div>
       <h2 className="display inked text-3xl">Check the search plan</h2>
-      <p className="mt-2 text-sm text-ink-soft">Nothing has been fetched yet. {plan.rationale}</p>
+      <p className="mt-2 text-sm text-ink-soft">{plan.rationale}</p>
       <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">

@@ -11,7 +11,7 @@ const pct = (share: number) => `${Math.round(share * 100)}%`
 const safeUrl = (url: string | null) => (url && /^https?:\/\//i.test(url) ? url : undefined)
 const tabHref = (tab: BriefTab) => `#/brief${tab ? `/${tab}` : ''}`
 
-const sheet = 'sheet relative rounded-[2.5rem] bg-sheet px-6 py-10 shadow-[0_2px_0_var(--color-rule),0_30px_60px_-40px_rgba(30,30,30,0.45)] sm:px-14 sm:py-14'
+const sheet = 'sheet relative bg-sheet px-6 py-10 shadow-[0_2px_0_var(--color-rule),0_30px_60px_-40px_rgba(30,30,30,0.45)] sm:px-14 sm:py-14'
 // Recommendation cards: thick marker borders, each tilted a little differently, like cards dropped on a desk.
 const CARDS = ['border-marigold -rotate-1', 'border-lavender rotate-1', 'border-coral -rotate-[0.6deg]']
 
@@ -66,21 +66,21 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
         </nav>
 
         <Panel show={tab === ''}>
-          <section className={`relative mt-10 -rotate-[0.5deg] rounded-[2rem] border-[5px] bg-paper p-6 sm:p-8 ${out.border}`} aria-label="Hiring outlook">
+          <section className={`relative mt-10 -rotate-[0.5deg] border-[5px] bg-paper p-6 sm:p-8 ${out.border}`} aria-label="Hiring outlook">
             <Rays className="absolute -top-10 -right-5 w-14 rotate-12" />
             <p className="text-sm font-semibold text-ink-soft">Hiring outlook</p>
             <p className="display inked mt-2 text-5xl sm:text-6xl">{b.outlook.label}</p>
             <p className="mt-3 max-w-[60ch] text-lg">{b.outlook.reason}</p>
             <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
               <Gauge level={b.outlook.confidence} />
-              <span>{out.meaning} Based on demand signals only: the jobs data has no candidate counts.</span>
+              <span>Demand signals only: the jobs data has no candidate counts.</span>
             </p>
           </section>
 
           <p className="mt-12 max-w-[64ch] text-xl leading-relaxed">{b.summary}</p>
 
           <H2>What to do</H2>
-          <section className="grid gap-5 sm:grid-cols-3" aria-label="Recommendations">
+          <section className="grid gap-5 md:grid-cols-3" aria-label="Recommendations">
             <Rec card={CARDS[0]} label="Advertise as" value={rec.job_title} note={rec.title_reason} />
             <Rec card={CARDS[1]} label="Pay band" value={rec.salary_band ? rec.salary_band.replace(/ \(middle.*$/, '') : 'Not enough data'}
               note={rec.salary_band ? `Middle 50% of ${s.n} published salaries.` : `Only ${s.n} postings publish usable pay, so no band is suggested.`} />
@@ -116,7 +116,7 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
                 {st.skills.slice(0, 12).map((k) => (
                   <li key={k.name} className="grid grid-cols-[9.5rem_1fr_3rem] items-center gap-3 text-sm">
                     <span className="truncate font-semibold" title={k.name}>{k.name}</span>
-                    <span className="h-3 rounded-full bg-chip"><span className="block h-full rounded-full bg-ink" style={{ width: pct(k.share) }} /></span>
+                    <span className="h-3 bg-chip"><span className="block h-full bg-ink" style={{ width: pct(k.share) }} /></span>
                     <span className="text-right text-ink-soft tabular-nums">{pct(k.share)}</span>
                   </li>
                 ))}
@@ -156,36 +156,37 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
 
         <Panel show={tab === 'evidence'}>
           <H2>Facts behind the brief</H2>
-          <p className="-mt-2 mb-4 text-sm text-ink-soft">Computed directly from the postings. The written text in the overview may only use numbers that appear here.</p>
-          <table className="w-full text-left text-sm">
-            <tbody>
-              {b.facts.map((f) => (
-                <tr id={f.id} key={f.id} className={`border-b border-rule/60 align-top ${f.id === focus ? 'bg-marigold/30' : ''}`}>
-                  <td className="py-2 pl-1 pr-3 font-bold">{f.id}</td>
-                  <td className="py-2 pr-4">{f.text}</td>
-                  <td className="py-2 pr-3"><Gauge level={f.confidence} /></td>
-                  <td className="whitespace-nowrap py-2 pr-1 text-right text-ink-soft tabular-nums">{f.postings} postings</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {/* Rows rather than a table, so a narrow screen stacks them instead of scrolling sideways. */}
+          <ul className="text-sm">
+            {b.facts.map((f) => (
+              <li id={f.id} key={f.id} className={`grid grid-cols-[2.5rem_1fr] gap-x-3 gap-y-1 border-b border-rule/60 py-2 md:grid-cols-[2.5rem_1fr_auto] ${f.id === focus ? 'bg-marigold/30' : ''}`}>
+                <span className="pl-1 font-bold">{f.id}</span>
+                <span>{f.text}</span>
+                <span className="col-start-2 flex items-start gap-4 whitespace-nowrap text-ink-soft md:col-start-auto md:justify-end">
+                  <Gauge level={f.confidence} /><span className="tabular-nums">{f.postings} postings</span>
+                </span>
+              </li>
+            ))}
+          </ul>
 
           <H2>The postings</H2>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[40rem] text-left text-sm">
-              <thead className="text-ink-soft"><tr><th className="py-1.5 font-medium">Posted</th><th className="font-medium">Title</th><th className="font-medium">Employer</th><th className="font-medium">Pay</th></tr></thead>
-              <tbody>
-                {shown.map((p) => (
-                  <tr key={p.id} className="border-t border-rule/60 align-top">
-                    <td className="whitespace-nowrap py-2 pr-3 text-ink-soft">{p.posted ?? 'undated'}</td>
-                    <td className="py-2 pr-3">{safeUrl(p.url) ? <a href={safeUrl(p.url)} target="_blank" rel="noreferrer noopener" className="underline decoration-rule underline-offset-2 hover:decoration-ink">{p.title}</a> : p.title}</td>
-                    <td className="py-2 pr-3">{p.company ?? 'Not given'}</td>
-                    <td className="whitespace-nowrap py-2">{p.pay ?? ''}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          {/* Four columns on wide screens; on narrow ones each posting is its title with the details underneath. */}
+          <div className="hidden grid-cols-[6rem_1fr_11rem_9rem] gap-x-3 pb-1.5 text-sm text-ink-soft lg:grid" aria-hidden>
+            <span>Posted</span><span>Title</span><span>Employer</span><span>Pay</span>
           </div>
+          <ul className="text-sm">
+            {shown.map((p) => (
+              <li key={p.id} className="grid gap-x-3 gap-y-0.5 border-t border-rule/60 py-2 lg:grid-cols-[6rem_1fr_11rem_9rem]">
+                <span className="hidden text-ink-soft lg:block">{p.posted ?? 'undated'}</span>
+                <span>{safeUrl(p.url) ? <a href={safeUrl(p.url)} target="_blank" rel="noreferrer noopener" className="underline decoration-rule underline-offset-2 hover:decoration-ink">{p.title}</a> : p.title}</span>
+                <span className="flex flex-wrap gap-x-4 text-ink-soft lg:contents">
+                  <span className="lg:text-ink">{p.company ?? 'Employer not given'}</span>
+                  <span className="lg:hidden">Posted {p.posted ?? 'undated'}</span>
+                  {p.pay && <span className="lg:text-ink">{p.pay}</span>}
+                </span>
+              </li>
+            ))}
+          </ul>
           {b.sources.length > 25 && (
             <button type="button" onClick={() => setAllSources((v) => !v)} className="no-print mt-4 text-sm font-medium underline underline-offset-4">
               {allSources ? 'Show the newest 25' : `Show all ${b.sources.length} postings`}
@@ -206,9 +207,8 @@ export function RunNotes({ brief: b }: { brief: BriefT }) {
         <a href="#/brief" className={chip}>Back to the brief</a>
       </div>
       <article className={sheet}>
-        <p className="inline-block -rotate-2 rounded-full bg-lavender px-4 py-1.5 text-sm font-bold">For you, not the client</p>
-        <h1 className="display inked mt-4 text-5xl sm:text-6xl">Run notes</h1>
-        <p className="mt-4 max-w-[64ch] text-lg text-ink-soft">How the agent reached the brief for {b.role} in {b.location}: what it asked, what it searched for, and what it assumed.</p>
+        <p className="text-sm font-semibold text-ink-soft">{b.role} in {b.location}</p>
+        <h1 className="display inked mt-3 text-5xl sm:text-6xl">Run notes</h1>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-2">
           <section>
@@ -257,7 +257,7 @@ function Gauge({ level }: { level: Confidence }) {
   return (
     <span className="inline-flex items-center gap-1.5 whitespace-nowrap font-sans text-sm text-ink-soft" title={`${level} confidence`}>
       <span className="flex gap-[3px]" aria-hidden>
-        {[1, 2, 3].map((i) => <span key={i} className={`h-3 w-1.5 rounded-sm ${i <= filled ? 'bg-ink' : 'bg-rule'}`} />)}
+        {[1, 2, 3].map((i) => <span key={i} className={`h-3 w-1.5 ${i <= filled ? 'bg-ink' : 'bg-rule'}`} />)}
       </span>
       {level}
     </span>
@@ -271,7 +271,7 @@ function H3({ children }: { children: React.ReactNode }) {
 }
 function Rec({ card, label, value, note }: { card: string; label: string; value: string; note: string }) {
   return (
-    <div className={`rounded-[1.75rem] border-[5px] bg-sheet p-5 ${card}`}>
+    <div className={`border-[5px] bg-sheet p-5 ${card}`}>
       <p className="text-sm font-semibold text-ink-soft">{label}</p>
       <p className="mt-2 text-xl font-bold leading-snug">{value}</p>
       <p className="mt-2 text-sm leading-snug text-ink-soft">{note}</p>
@@ -280,7 +280,7 @@ function Rec({ card, label, value, note }: { card: string; label: string; value:
 }
 function Figure({ label, value, strong }: { label: string; value: number | null; strong?: boolean }) {
   return (
-    <div className={strong ? 'rotate-1 rounded-[1.5rem] bg-marigold p-4' : 'p-4'}>
+    <div className={strong ? 'rotate-1 bg-marigold p-4' : 'p-4'}>
       <dt className={`text-sm font-semibold ${strong ? 'text-ink' : 'text-ink-soft'}`}>{label}</dt>
       <dd className={strong ? 'display mt-1 text-3xl' : 'mt-1 text-xl font-bold'}>{value != null ? value.toLocaleString() : 'n/a'}</dd>
     </div>

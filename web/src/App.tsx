@@ -28,13 +28,13 @@ export default function App() {
   }, [path, focus])
 
   return (
-    <div className="mx-auto max-w-[88rem] px-5 pb-24 sm:px-10">
-      <header className="no-print flex items-center justify-between gap-6 py-5">
+    <div className="mx-auto max-w-[88rem] px-4 pb-24 sm:px-10">
+      <header className="no-print flex items-center justify-between gap-3 py-5">
         <a href="#/" className="flex items-center gap-3" aria-label="RoleRadar, talent market scout: research page">
-          <Mark className="size-12 -rotate-6" />
+          <Mark className="size-10 -rotate-6 sm:size-12" />
           <span className="display inked text-2xl leading-[0.82]">Role<br />Radar</span>
         </a>
-        <nav aria-label="Pages" className="flex gap-2">
+        <nav aria-label="Pages" className="flex gap-1.5 sm:gap-2">
           <NavLink href="#/" current={page === 'research'}>Research</NavLink>
           {finished && <NavLink href="#/brief" current={page !== 'research'}>Brief</NavLink>}
         </nav>
@@ -79,15 +79,15 @@ function Research({ run, finished, start, answer, reset }: {
         </div>
       </section>
 
-      <section className="rounded-[2.5rem] bg-ink p-5 text-sheet sm:p-8 lg:p-10" aria-labelledby="agent-heading">
+      <section className="bg-ink p-5 text-sheet sm:p-8 lg:p-10" aria-labelledby="agent-heading">
         <h2 id="agent-heading" className="display inked mb-7 text-4xl sm:text-5xl">Watch the agent work</h2>
-        <div className={`grid gap-6 ${idle ? '' : 'lg:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]'}`}>
-          <div className="h-[30rem] min-w-0">
+        <div className={`grid gap-6 ${idle ? '' : 'xl:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]'}`}>
+          <div className="h-[38rem] min-w-0 sm:h-[30rem]">
             <GraphView status={nodeStatuses(run)} batches={batches(run)} retries={retries(run)} maxRetries={MAX_RETRIES} />
           </div>
           {!idle && <aside className="space-y-5">
             {run.phase === 'running' && run.message && (
-              <p role="status" className="flex items-center gap-3 rounded-full bg-sheet px-5 py-3 font-semibold text-ink">
+              <p role="status" className="flex items-center gap-3 bg-sheet px-5 py-3 font-semibold text-ink">
                 <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-marigold" />
                 {run.message}
               </p>
@@ -95,7 +95,7 @@ function Research({ run, finished, start, answer, reset }: {
             {run.phase === 'done' && finished && <BriefReady finished={finished} />}
             {run.pause && <PauseCard pause={run.pause} onAnswer={answer} />}
             {(run.phase === 'error' || run.phase === 'stopped') && (
-              <div role="alert" className="rounded-[2rem] border-[5px] border-coral bg-sheet p-6 text-ink">
+              <div role="alert" className="border-[5px] border-coral bg-sheet p-6 text-ink">
                 <p className="display inked text-3xl">{run.phase === 'error' ? 'The run could not finish' : 'No brief for this request'}</p>
                 <p className="mt-2">{run.message}</p>
                 <button type="button" onClick={reset} className={`mt-5 ${primary}`}>Try another request</button>
@@ -115,10 +115,10 @@ function Research({ run, finished, start, answer, reset }: {
 function BriefReady({ finished: { brief } }: { finished: Finished }) {
   const out = OUTLOOK[brief.outlook.label]
   return (
-    <section className="-rotate-1 rounded-[2rem] bg-sheet p-6 text-ink" aria-live="polite">
+    <section className="-rotate-1 bg-sheet p-6 text-ink" aria-live="polite">
       <p className="text-sm font-semibold text-ink-soft">Your brief is ready</p>
       <h2 className="display inked mt-2 text-3xl">{brief.role} in {brief.location}</h2>
-      <p className={`mt-4 inline-block rotate-2 rounded-full px-4 py-1.5 font-bold ${out.fill}`}>{brief.outlook.label}</p>
+      <p className={`mt-4 inline-block rotate-2 px-4 py-1.5 font-bold ${out.fill}`}>{brief.outlook.label}</p>
       <p className="mt-3 text-sm text-ink-soft">{brief.outlook.reason}</p>
       <a href="#/brief" className={`mt-5 ${primary}`}>Open the brief</a>
     </section>
@@ -128,7 +128,7 @@ function BriefReady({ finished: { brief } }: { finished: Finished }) {
 function NavLink({ href, current, children }: { href: string; current: boolean; children: React.ReactNode }) {
   return (
     <a href={href} aria-current={current ? 'page' : undefined}
-      className="rounded-full bg-chip px-4 py-2 font-semibold text-ink hover:bg-[#eadbc8] aria-[current=page]:bg-ink aria-[current=page]:text-sheet">
+      className="rounded-full bg-chip px-3 py-2 font-semibold text-ink hover:bg-[#eadbc8] sm:px-4 aria-[current=page]:bg-ink aria-[current=page]:text-sheet">
       {children}
     </a>
   )

@@ -18,7 +18,7 @@ export default function StepLog({ steps, waiting }: { steps: Step[]; waiting?: s
             </span>
             <span>
               <span className="font-bold">{LABELS[s.node] ?? s.node}{s.batch ? ` ${s.batch}` : ''}</span>
-              {state === 'waiting' && <span className="ml-2 rounded-full bg-marigold px-2.5 py-0.5 text-sm font-bold text-ink">waiting for you</span>}
+              {state === 'waiting' && <span className="ml-2 bg-marigold px-2.5 py-0.5 text-sm font-bold text-ink">waiting for you</span>}
               {s.summary && <span className="block text-sm leading-snug text-[#b8ada0]">{s.summary}</span>}
             </span>
             <span className="text-sm text-[#b8ada0] tabular-nums">{took}</span>

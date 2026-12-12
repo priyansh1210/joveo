@@ -1,6 +1,6 @@
 import { Html, Line, OrbitControls } from '@react-three/drei'
-import { Canvas, useFrame } from '@react-three/fiber'
-import { useRef } from 'react'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
+import { useEffect, useRef } from 'react'
 import type { Group, Mesh } from 'three'
 import { drawable, HUMAN_NODES, LABELS, POSITIONS } from '../graphLayout'
 import type { NodeStatus } from '../useRun'
@@ -63,11 +63,25 @@ function Batches({ batches }: Pick<GraphProps, 'batches'>) {
   )
 }
 
+// The camera starts this far from the centre, which fits the graph in a frame at least 1.65 times as wide as it is tall.
+const DISTANCE = Math.hypot(11.5, 7.2)
+const FIT = 25 // the distance a 1:1 frame needs: the half-width it must show (about 7.4 units: the graph plus the labels on its nearer row) over tan(half the field of view)
+
+/** Moves the camera back in narrow frames (a half-width window, a phone held sideways) so no step is cut off. */
+function FitWidth() {
+  const { camera, size } = useThree()
+  useEffect(() => {
+    camera.position.setLength(Math.max(DISTANCE, FIT / (size.width / size.height)))
+  }, [camera, size.width, size.height])
+  return null
+}
+
 /** The live agent graph in 3D: the one place this interface spends its boldness. */
 export default function Graph3D({ shape, status, batches, retries, maxRetries }: GraphProps) {
   const lit = (n: string) => ['done', 'active', 'waiting'].includes(status[n] ?? 'idle')
   return (
     <Canvas camera={{ position: [0, 11.5, 7.2], fov: 33 }} dpr={[1, 2]} aria-label="Agent graph in 3D: steps light up as the agent works">
+      <FitWidth />
       <ambientLight intensity={0.55} />
       <directionalLight position={[4, 8, 5]} intensity={1.1} />
       {drawable(shape.edges).map((e) => {
@@ -82,7 +96,7 @@ export default function Graph3D({ shape, status, batches, retries, maxRetries }:
       <Batches batches={batches} />
       {retries > 0 && (
         <Html position={[at('broaden_search')[0], 0.6, at('broaden_search')[2] - 0.5]} center>
-          <span className="whitespace-nowrap rounded-full bg-marigold px-2.5 py-0.5 text-xs font-bold text-ink">retry {retries} of {maxRetries}</span>
+          <span className="whitespace-nowrap bg-marigold px-2.5 py-0.5 text-xs font-bold text-ink">retry {retries} of {maxRetries}</span>
         </Html>
       )}
       <OrbitControls enableZoom={false} enablePan={false} minPolarAngle={0.35} maxPolarAngle={1.15} minAzimuthAngle={-0.6} maxAzimuthAngle={0.6} />
