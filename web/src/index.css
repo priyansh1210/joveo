@@ -15,6 +15,14 @@
   --font-serif: "Newsreader", Georgia, serif;
 }
 
+/* One type scale, Tailwind's defaults, each size with one job. Nothing else is allowed:
+     text-sm   14  secondary lines: notes under a figure, table cells, metadata
+     text-base 16  body text, buttons, form fields
+     text-lg   18  card and sub-section headings, the brief's insight sentences
+     text-xl   20  the brief's summary, key figures
+     text-2xl  24  section headings, the outlook label
+     text-3xl to 5xl  page titles (30 / 36 / 48), larger on wider screens
+   text-xs (12) is used only for labels inside the agent graph. */
 html { background: var(--color-paper); color: var(--color-ink); }
 body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 /* Tabular figures only where numbers line up: in this face "tnum" also widens commas and full stops. */

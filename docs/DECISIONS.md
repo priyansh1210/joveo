@@ -70,4 +70,8 @@ Each entry gives the decision, the reason, and what was rejected. They're groupe
 
 **three.js in one place: the live agent graph.** It shows the real streamed node events: the pauses glow, the retry counter appears, and one satellite orbits per batch. It is lazy-loaded, about 250 kB gzipped, and loads only when used. There is a flat SVG fallback for small screens, reduced motion, or no WebGL. The brief itself stays a plain, printable page.
 
+**Three pages, routed by the URL hash, with no router library.** Research (request, live graph, pauses), the brief, and run notes. The brief has three tabs: Overview for the client conversation, Market data, and Evidence (facts and postings). An insight's fact link opens the Evidence tab on that fact. Run notes get their own page, because they are for the CSM, not the client. Printing gives all three tabs, but not the run notes. The last brief is kept in session storage, so a reload does not lose it.
+
+**One type scale.** Tailwind's default sizes, each with one job, listed in `web/src/index.css`. No hand-picked pixel sizes.
+
 **One Docker container.** Node builds the UI, and Python serves the API and the UI on `$PORT`. It runs as a non-root user with writable `.data` and `.cache` directories, and the keys come from the platform's secrets at runtime.

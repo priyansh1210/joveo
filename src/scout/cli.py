@@ -61,7 +61,7 @@ def _slug(text: str) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="scout", description="Talent Market Scout: a hiring-market brief")
+    parser = argparse.ArgumentParser(prog="scout", description="RoleRadar: a hiring-market brief from job postings")
     parser.add_argument("request", nargs="?", help="e.g. 'Data Analyst, Bangalore'")
     parser.add_argument("--yes", action="store_true", help="approve the search plan without pausing")
     parser.add_argument("--out", type=Path, default=Path("out"), help="folder for the brief (JSON + Markdown)")

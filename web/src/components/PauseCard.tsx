@@ -14,8 +14,8 @@ function Clarify({ pause, onAnswer }: { pause: Extract<Pause, { type: 'clarifica
   const [answers, setAnswers] = useState(() => pause.questions.map(() => ''))
   return (
     <form onSubmit={(e) => { e.preventDefault(); onAnswer(answers) }}>
-      <h2 className="text-xl font-bold"><span className="marker">A quick question before I search</span></h2>
-      <p className="mt-1 text-[14px] text-ink-soft">
+      <h2 className="text-lg font-bold"><span className="marker">A quick question before I search</span></h2>
+      <p className="mt-1 text-sm text-ink-soft">
         {pause.round > 1 ? `Still unclear, so one more round (${pause.round} of ${pause.max_rounds}). ` : ''}
         {pause.ambiguities.join(' ')}
       </p>
@@ -44,9 +44,9 @@ function ReviewPlan({ plan, onAnswer }: { plan: Plan; onAnswer: (a: unknown) => 
   ]
   return (
     <div>
-      <h2 className="text-xl font-bold"><span className="marker">Check the search plan</span></h2>
-      <p className="mt-1 text-[14px] text-ink-soft">Nothing has been fetched yet. {plan.rationale}</p>
-      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-[15px]">
+      <h2 className="text-lg font-bold"><span className="marker">Check the search plan</span></h2>
+      <p className="mt-1 text-sm text-ink-soft">Nothing has been fetched yet. {plan.rationale}</p>
+      <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-base">
         {rows.map(([k, v]) => (
           <div key={k} className="contents">
             <dt className="text-ink-soft">{k}</dt>
@@ -58,7 +58,7 @@ function ReviewPlan({ plan, onAnswer }: { plan: Plan; onAnswer: (a: unknown) => 
         Approve and search
       </button>
       <form className="mt-4" onSubmit={(e) => { e.preventDefault(); if (change.trim()) onAnswer(change.trim()) }}>
-        <label htmlFor="change" className="block text-[14px] text-ink-soft">Or describe a change</label>
+        <label htmlFor="change" className="block text-sm text-ink-soft">Or describe a change</label>
         <div className="mt-1.5 flex gap-2">
           <input id="change" value={change} onChange={(e) => setChange(e.target.value)} maxLength={500} placeholder="e.g. also search BI Analyst, last 90 days"
             className="min-w-0 flex-1 rounded-md border border-rule bg-paper px-3 py-2 outline-none focus:border-ink" />

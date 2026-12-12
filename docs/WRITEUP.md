@@ -1,4 +1,4 @@
-# Talent Market Scout: write-up
+# RoleRadar (talent market scout agent): write-up
 
 ## Architecture
 

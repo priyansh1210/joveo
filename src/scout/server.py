@@ -40,7 +40,7 @@ WEB_DIST = PROJECT_ROOT / "web" / "dist"
 MAX_PARALLEL_BATCHES = 3  # Send fan-out width: stays under free-tier per-minute LLM limits
 MAX_ACTIVE_RUNS = 2  # a public demo must not let a crowd burn the free LLM quota at once
 
-app = FastAPI(title="Talent Market Scout")
+app = FastAPI(title="RoleRadar")
 _active = threading.BoundedSemaphore(MAX_ACTIVE_RUNS)
 _thread_locks: dict[str, threading.Lock] = {}  # one driver per run: a double-click can't resume twice
 

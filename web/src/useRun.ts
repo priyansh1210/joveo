@@ -11,18 +11,37 @@ export interface RunState {
   threadId?: string
   steps: Step[] // one per task, in the order they started
   pause?: Pause
-  brief?: Brief
-  markdown?: string
   message?: string // why a run stopped or failed, in plain words
 }
 
 const initial: RunState = { phase: 'idle', steps: [] }
 
+/** The last finished brief. Kept for the browser session, so the brief page survives a reload. */
+export interface Finished { brief: Brief; markdown: string }
+const SAVED = 'roleradar-brief'
+function loadFinished(): Finished | undefined {
+  try {
+    return JSON.parse(sessionStorage.getItem(SAVED) ?? 'null') ?? undefined
+  } catch {
+    return undefined // storage blocked or an old, unreadable entry: start without one
+  }
+}
+
 /** Drives one run: start it, answer its pauses, and fold the streamed events into state. */
 export function useRun() {
   const [run, setRun] = useState<RunState>(initial)
+  const [finished, setFinished] = useState(loadFinished)
 
   const apply = useCallback((e: RunEvent) => {
+    if (e.type === 'done') {
+      const f = { brief: e.brief, markdown: e.markdown }
+      setFinished(f)
+      try {
+        sessionStorage.setItem(SAVED, JSON.stringify(f))
+      } catch {
+        // storage full or blocked: the brief still shows, it just won't survive a reload
+      }
+    }
     setRun((r) => {
       switch (e.type) {
         case 'run':
@@ -37,7 +56,7 @@ export function useRun() {
         case 'paused':
           return { ...r, phase: 'paused', pause: e.pause }
         case 'done':
-          return { ...r, phase: 'done', pause: undefined, brief: e.brief, markdown: e.markdown }
+          return { ...r, phase: 'done', pause: undefined }
         case 'stopped':
           return { ...r, phase: 'stopped', pause: undefined, message: e.errors.at(-1) ?? 'The run stopped before a brief could be written.' }
         case 'interrupted':
@@ -79,7 +98,7 @@ export function useRun() {
   )
 
   const reset = useCallback(() => setRun(initial), [])
-  return { run, start, answer, reset }
+  return { run, finished, start, answer, reset }
 }
 
 /** Status of each graph node, derived from the steps: what the graph view lights up. */

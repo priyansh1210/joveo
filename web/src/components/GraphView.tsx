@@ -36,7 +36,7 @@ export default function GraphView(props: Omit<GraphProps, 'shape'>) {
           <p className="p-6 text-sm text-[#8ea2bb]">{failed ? 'The agent graph could not be loaded.' : 'Loading the agent graph…'}</p>
         )}
       </div>
-      <figcaption className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-white/10 px-5 py-3 text-[13px] text-[#b9c6d6]">
+      <figcaption className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-white/10 px-5 py-3 text-sm text-[#b9c6d6]">
         <Key colour="bg-paper" label="Running" />
         <Key colour="bg-[#6fb3a6]" label="Done" />
         <Key colour="bg-highlight" label="Waiting for you" />

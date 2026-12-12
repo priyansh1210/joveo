@@ -1,4 +1,4 @@
-# Talent Market Scout
+# RoleRadar: a talent market scout agent
 
 An agent that turns a hiring request like *"Data Analyst, Bangalore"* into a short market brief a customer success manager can hand to a client:
 how many jobs are open, what they pay, which skills employers ask for, and how hard the role will be to fill.
@@ -10,7 +10,7 @@ Built with **LangGraph** and **LangChain** on Python 3.11. It uses **Google Gemi
 - It **shows you its plan.** A second pause lets you approve the search plan or change it in plain words ("also search BI Analyst, last 90 days") before anything is fetched.
 - **The model drives the search.** The jobs API is a LangChain `@tool` bound to the model, and the model decides which queries to run.
 - **The numbers are computed, not written.** Python computes every statistic. The model writes prose around a numbered list of facts, and a validator rejects any number that is not in those facts.
-- **There is a web UI and a CLI.** The UI shows the live agent graph (3D, with a flat fallback), both pauses, and a printable brief with JSON and Markdown downloads.
+- **There is a web UI and a CLI.** The UI shows the live agent graph (3D, with a flat fallback) and both pauses. The brief opens on its own page, with Overview, Market data and Evidence tabs, JSON and Markdown downloads, and print. Run notes sit on a separate page for the CSM.
 
 Sample briefs: [`samples/`](samples/) holds one clear request and one ambiguous one, each as JSON and Markdown, with the questions asked.
 

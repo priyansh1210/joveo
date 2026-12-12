@@ -6,7 +6,7 @@ export default function StepLog({ steps, waiting }: { steps: Step[]; waiting?: s
   if (!steps.length) return null
   const lastOfWaiting = waiting ? steps.findLastIndex((s) => s.node === waiting) : -1
   return (
-    <ol className="space-y-2.5 text-[15px]" aria-live="polite" aria-label="What the agent has done">
+    <ol className="space-y-2.5 text-base" aria-live="polite" aria-label="What the agent has done">
       {steps.map((s, i) => {
         if (s.node.startsWith('__')) return null
         const state = i === lastOfWaiting ? 'waiting' : s.status
@@ -18,10 +18,10 @@ export default function StepLog({ steps, waiting }: { steps: Step[]; waiting?: s
             </span>
             <span>
               <span className="font-medium">{LABELS[s.node] ?? s.node}{s.batch ? ` ${s.batch}` : ''}</span>
-              {state === 'waiting' && <span className="ml-2 rounded bg-highlight px-1.5 py-0.5 text-[13px] font-medium">waiting for you</span>}
-              {s.summary && <span className="block text-[14px] leading-snug text-ink-soft">{s.summary}</span>}
+              {state === 'waiting' && <span className="ml-2 rounded bg-highlight px-1.5 py-0.5 text-sm font-medium">waiting for you</span>}
+              {s.summary && <span className="block text-sm leading-snug text-ink-soft">{s.summary}</span>}
             </span>
-            <span className="text-[13px] text-ink-soft tabular-nums">{took}</span>
+            <span className="text-sm text-ink-soft tabular-nums">{took}</span>
           </li>
         )
       })}
