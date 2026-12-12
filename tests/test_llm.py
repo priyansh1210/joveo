@@ -8,7 +8,8 @@ from langchain_core.outputs import ChatGeneration
 from langchain_core.runnables import RunnableLambda
 from pydantic import SecretStr
 
-from scout.llm import LLMError, ScoutLLM, SQLiteLLMCache, short_error
+from scout import llm as llm_module
+from scout.llm import QUOTA_PAUSE_S, LLMError, ScoutLLM, SQLiteLLMCache, short_error
 
 # Trimmed from a real free-tier response seen during development.
 QUOTA_ERROR = (
@@ -65,6 +66,22 @@ def test_daily_quota_failures_are_skipped_on_later_calls(settings):
     for _ in range(3):
         llm._invoke(lambda m: m, [HumanMessage("hi")], "test")
     assert calls == ["first"]  # the exhausted model was tried once, then skipped
+
+
+def test_a_quota_skip_expires_so_the_model_is_tried_again(settings, monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(llm_module.time, "monotonic", lambda: now[0])
+    calls = []
+
+    def first(_):
+        calls.append("first")
+        raise RuntimeError(QUOTA_ERROR)
+
+    llm = _llm_with(settings, first, lambda _: AIMessage(content="ok"))
+    llm._invoke(lambda m: m, [HumanMessage("hi")], "test")
+    now[0] += QUOTA_PAUSE_S + 1  # an hour later the quota may have reset: the server can run for weeks
+    llm._invoke(lambda m: m, [HumanMessage("hi")], "test")
+    assert calls == ["first", "first"]
 
 
 def test_clients_are_built_lazily(settings):

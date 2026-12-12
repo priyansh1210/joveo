@@ -13,6 +13,7 @@ import logging
 import re
 import sqlite3
 import threading
+import time
 import warnings
 from pathlib import Path
 from typing import Any, Protocol, TypeVar
@@ -35,6 +36,10 @@ from scout.config import PROJECT_ROOT, Settings
 log = logging.getLogger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
+
+# A model out of daily quota is skipped this long, then tried again: quotas reset daily, and the server can
+# run for weeks, so a skip that never expired would leave the best model unused long after its reset.
+QUOTA_PAUSE_S = 3600
 
 
 class LLMError(RuntimeError):
@@ -128,26 +133,28 @@ class ScoutLLM:
         self.labels = [f"{m} (key {k + 1})" for m, k in self.slots]
         self.cache = SQLiteLLMCache(PROJECT_ROOT / ".cache" / "llm.sqlite") if settings.llm_cache else None
         self._clients: dict[int, Runnable] = {}  # built on first use: most runs only ever need the first one
-        self.exhausted: set[int] = set()  # slots whose daily quota is gone: skipped for the rest of the process
+        self.exhausted: dict[int, float] = {}  # slot -> time.monotonic() until which it is skipped (daily quota)
+        self._build_lock = threading.Lock()  # parallel branches must not each build (and pace) the same client
 
     def _client(self, i: int) -> Runnable:
-        if i not in self._clients:
-            model, key = self.slots[i]
-            self._clients[i] = _chat_model(self.settings, model, self.keys[key], self.cache)
-        return self._clients[i]
+        with self._build_lock:
+            if i not in self._clients:
+                model, key = self.slots[i]
+                self._clients[i] = _chat_model(self.settings, model, self.keys[key], self.cache)
+            return self._clients[i]
 
     def _invoke(self, build: Any, messages: list[BaseMessage], what: str) -> Any:
         """Try each model/key in order; return the first success, or raise one readable LLMError."""
         failures: dict[str, list[str]] = {}  # reason -> labels, so 12 identical quota errors read as one line
         for i, label in enumerate(self.labels):
-            if i in self.exhausted:
+            if self.exhausted.get(i, 0.0) > time.monotonic():
                 continue
             try:
                 return build(self._client(i)).invoke(messages)
             except Exception as exc:  # quota, overload, malformed output: move on to the next model/key
                 reason = short_error(exc)
                 if "per day" in reason:
-                    self.exhausted.add(i)
+                    self.exhausted[i] = time.monotonic() + QUOTA_PAUSE_S
                 failures.setdefault(reason.split(", resets")[0], []).append(label)
                 log.warning("%s failed on %s: %s", what, label, reason)
         detail = "; ".join(f"{reason}: {', '.join(labels)}" for reason, labels in failures.items())
