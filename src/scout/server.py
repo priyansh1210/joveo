@@ -1,8 +1,10 @@
 """Web API around the graph. Run with: `uvicorn scout.server:app`.
 
-Each call that drives the graph (start a run, or answer a pause) runs it until it pauses or ends and streams
-progress as Server-Sent Events. Between calls the paused run lives in the checkpointer (SQLite, so a restart
-doesn't lose it), keyed by its thread_id; answering a pause resumes it with Command(resume=answer).
+Each call that drives the graph (start a run, or answer a pause) runs it in a worker thread until it pauses or
+ends, and streams progress as Server-Sent Events. The worker does not depend on the browser: if the page reloads,
+the run carries on and the page re-attaches (GET /api/runs/{id}/events), replaying what it missed. Between calls
+the paused run lives in the checkpointer (SQLite, so a restart doesn't lose it), keyed by its thread_id; answering
+a pause resumes it with Command(resume=answer), and a run cut off by a restart continues from its last checkpoint.
 The built web UI (web/dist) is served from the same app, so one container hosts everything.
 """
 
@@ -39,10 +41,54 @@ DATA_DIR = PROJECT_ROOT / ".data"
 WEB_DIST = PROJECT_ROOT / "web" / "dist"
 MAX_PARALLEL_BATCHES = 3  # Send fan-out width: stays under free-tier per-minute LLM limits
 MAX_ACTIVE_RUNS = 2  # a public demo must not let a crowd burn the free LLM quota at once
+KEEPALIVE_SECONDS = 15  # a comment line while a slow model thinks, so proxies don't close an idle stream
+MAX_KEPT_LOGS = 100  # event logs kept in memory for re-attaching; older runs still resume from the checkpointer
 
 app = FastAPI(title="RoleRadar")
 _active = threading.BoundedSemaphore(MAX_ACTIVE_RUNS)
-_thread_locks: dict[str, threading.Lock] = {}  # one driver per run: a double-click can't resume twice
+
+
+class RunLog:
+    """Every event of one run in this process, so any number of pages can replay it and follow it live."""
+
+    def __init__(self) -> None:
+        self.events: list[dict[str, Any]] = []
+        self.active = False  # a worker is driving the run: one at a time, so a double-click can't resume twice
+        self.cond = threading.Condition()
+
+    def push(self, event: dict[str, Any]) -> None:
+        with self.cond:
+            self.events.append(event)
+            self.cond.notify_all()
+
+    def follow(self, start: int = 0) -> Iterator[str]:
+        """Events from `start` on, as SSE, until the worker stops. A reader that goes away stops only itself."""
+        i = start
+        while True:
+            with self.cond:
+                if i == len(self.events) and self.active:
+                    self.cond.wait(KEEPALIVE_SECONDS)
+                new, i, active = self.events[i:], len(self.events), self.active
+            if new:
+                yield from map(_sse, new)
+            elif not active:
+                return
+            else:
+                yield ": keepalive\n\n"
+
+
+_logs: dict[str, RunLog] = {}  # thread_id -> log, oldest first
+_logs_lock = threading.Lock()
+
+
+def _run_log(thread_id: str) -> RunLog:
+    with _logs_lock:
+        run = _logs.pop(thread_id, None) or RunLog()
+        _logs[thread_id] = run  # re-insert: newest last
+        idle = [t for t, r in _logs.items() if not r.active]
+        for t in idle[: max(0, len(_logs) - MAX_KEPT_LOGS)]:
+            del _logs[t]
+        return run
 
 
 @lru_cache
@@ -83,7 +129,9 @@ def summarise(node: str, update: dict[str, Any] | None) -> str:
     if node == "intake" and (r := u.get("request")):
         return f"{r.role or '?'} in {r.location or '?'}"
     if node == "assess_clarity" and (c := u.get("clarity")):
-        return "Request is clear, so no questions needed" if c.is_clear else f"Needs clarification ({len(c.questions)} questions)"
+        if c.is_clear:
+            return "Request is clear, so no questions needed"
+        return f"Needs clarification ({len(c.questions)} questions)"
     if node == "plan_search" and (p := u.get("plan")):
         return f"{len(p.title_variants)} titles in {p.location or 'whole country'}, last {p.max_days_old} days"
     if node == "fetch_postings":
@@ -103,20 +151,28 @@ def summarise(node: str, update: dict[str, Any] | None) -> str:
 
 
 def _drive(thread_id: str, payload: Any, ctx: ScoutContext) -> Iterator[str]:
-    """Run the graph until it pauses or ends, yielding SSE events. Never raises: failures become events."""
-    _, graph, *_ = services()
+    """Start a worker that runs the graph until it pauses or ends, and follow its events from here on."""
+    run = _run_log(thread_id)
+    with run.cond:
+        if run.active:
+            return iter([_sse({"type": "error", "message": "This run is already in progress."})])
+        if not _active.acquire(blocking=False):
+            busy = "The agent is busy with other runs. Try again in a minute."
+            return iter([_sse({"type": "error", "message": busy})])
+        run.active = True
+        start = len(run.events)
+    worker = threading.Thread(target=_work, args=(run, thread_id, payload, ctx), daemon=True)
+    worker.start()
+    return run.follow(start)
+
+
+def _work(run: RunLog, thread_id: str, payload: Any, ctx: ScoutContext) -> None:
+    """The worker. Never raises: failures become events, and the run slot is always given back."""
     config = {"configurable": {"thread_id": thread_id}, "max_concurrency": MAX_PARALLEL_BATCHES}
-    lock = _thread_locks.setdefault(thread_id, threading.Lock())
-    if not lock.acquire(blocking=False):
-        yield _sse({"type": "error", "message": "This run is already in progress."})
-        return
-    if not _active.acquire(blocking=False):
-        lock.release()
-        yield _sse({"type": "error", "message": "The agent is busy with other runs. Try again in a minute."})
-        return
     started = time.monotonic()
     try:
-        yield _sse({"type": "run", "thread_id": thread_id})
+        _, graph, *_ = services()
+        run.push({"type": "run", "thread_id": thread_id})
         for chunk in graph.stream(payload, config, context=ctx, stream_mode="tasks"):
             event = {
                 "type": "task",
@@ -133,14 +189,16 @@ def _drive(thread_id: str, payload: Any, ctx: ScoutContext) -> Iterator[str]:
             else:
                 result = chunk.get("result")
                 event.update(status="end", summary=summarise(chunk["name"], result if isinstance(result, dict) else {}))
-            yield _sse(event)
-        yield _sse(_snapshot(thread_id))
+            run.push(event)
+        run.push(_snapshot(thread_id))
     except Exception as exc:  # a bug must not kill the server; the run stays resumable from its last checkpoint
         log.exception("run %s failed", thread_id)
-        yield _sse({"type": "error", "message": f"{type(exc).__name__}: {exc}"[:300]})
+        run.push({"type": "error", "message": f"{type(exc).__name__}: {exc}"[:300]})
     finally:
         _active.release()
-        lock.release()
+        with run.cond:
+            run.active = False
+            run.cond.notify_all()
 
 
 def _snapshot(thread_id: str) -> dict[str, Any]:
@@ -212,7 +270,20 @@ def resume_run(thread_id: str, body: Resume, x_user_id: str | None = Header(None
 
 @app.get("/api/runs/{thread_id}")
 def get_run(thread_id: str) -> dict[str, Any]:
+    run = _logs.get(thread_id)
+    if run and run.active:
+        return {"type": "running", "thread_id": thread_id}
     return _snapshot(thread_id)
+
+
+@app.get("/api/runs/{thread_id}/events")
+def follow_run(thread_id: str) -> StreamingResponse:
+    """Re-attach after a reload: replay the run's events so far, then follow it until it pauses or ends.
+    A run this process has not seen (e.g. after a restart) gets one event: where it stands in the checkpointer."""
+    run = _logs.get(thread_id)
+    if run and run.events:
+        return _stream(run.follow())
+    return _stream(iter([_sse(_snapshot(thread_id))]))
 
 
 @app.get("/api/runs/{thread_id}/brief.md", response_class=PlainTextResponse)

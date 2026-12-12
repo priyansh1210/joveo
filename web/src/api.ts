@@ -65,16 +65,25 @@ function userId(): string {
   return id
 }
 
-/** POST, then read the Server-Sent Events off the response body as they arrive. */
+/** The server answered with an error status (as opposed to the network failing). */
+export class HttpError extends Error {
+  readonly status: number
+  constructor(message: string, status: number) {
+    super(message)
+    this.status = status
+  }
+}
+
+/** POST `body` (or GET when there is none), then read the Server-Sent Events off the response as they arrive. */
 export async function streamRun(path: string, body: unknown, onEvent: (e: RunEvent) => void): Promise<void> {
-  const res = await fetch(path, {
+  const res = await fetch(path, body === undefined ? { headers: { 'X-User-Id': userId() } } : {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'X-User-Id': userId() },
     body: JSON.stringify(body),
   })
   if (!res.ok || !res.body) {
     const detail = await res.json().then((j) => j.detail, () => res.statusText)
-    throw new Error(typeof detail === 'string' ? detail : `Request failed (${res.status})`)
+    throw new HttpError(typeof detail === 'string' ? detail : `Request failed (${res.status})`, res.status)
   }
   const reader = res.body.pipeThrough(new TextDecoderStream()).getReader()
   let buffer = ''

@@ -72,6 +72,8 @@ Each entry gives the decision, the reason, and what was rejected. They're groupe
 
 **Three pages, routed by the URL hash, with no router library.** Research (request, live graph, pauses), the brief, and run notes. The brief has three tabs: Overview for the client conversation, Market data, and Evidence (facts and postings). An insight's fact link opens the Evidence tab on that fact. Run notes get their own page, because they are for the CSM, not the client. Printing gives all three tabs, but not the run notes. The last brief is kept in session storage, so a reload does not lose it.
 
+**A run does not depend on the browser.** Each start or resume runs the graph in a worker thread that writes events to an in-memory log; the HTTP response only follows that log. A reload or a closed tab therefore loses only the viewer: the run carries on to its next pause or the end, and frees its run slot when it stops. The page keeps the run id in session storage and re-attaches (`GET /api/runs/{id}/events`), replaying the steps it missed. After a server restart the log is gone but the checkpointer is not: the run reports where it stopped, and the page continues it from the last finished step. The first version tied the run to the response; a test that cut the connection showed the lock and the run slot were never released, so two reloads locked the server.
+
 **One type scale.** Tailwind's default sizes, each with one job, listed in `web/src/index.css`. No hand-picked pixel sizes.
 
 **One Docker container.** Node builds the UI, and Python serves the API and the UI on `$PORT`. It runs as a non-root user with writable `.data` and `.cache` directories, and the keys come from the platform's secrets at runtime.

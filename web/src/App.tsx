@@ -18,6 +18,7 @@ export default function App() {
   const tab = (BRIEF_TABS as readonly string[]).includes(sub) ? (sub as BriefTab) : ''
   const focus = tab === 'evidence' ? route[2] : undefined
   const path = route.join('/')
+  const busy = run.phase === 'running' || run.phase === 'paused'
 
   // A new page starts at the top, unless it was opened to show one fact.
   useEffect(() => {
@@ -45,9 +46,14 @@ export default function App() {
           <Research run={run} finished={finished} start={start} answer={answer} reset={reset} />
         ) : !finished ? (
           <section className="mx-auto max-w-xl py-24 text-center">
-            <h1 className="text-3xl font-bold tracking-tight">No brief yet</h1>
-            <p className="mt-3 text-ink-soft">Research a role and a place first. The brief opens here when the agent finishes.</p>
-            <a href="#/" className="mt-6 inline-flex rounded-lg bg-ink px-5 py-2.5 font-bold text-paper hover:bg-[#1f3657]">Start researching</a>
+            <h1 className="text-3xl font-bold tracking-tight">{busy ? 'Your brief is on its way' : 'No brief yet'}</h1>
+            <p className="mt-3 text-ink-soft">
+              {busy ? 'The agent is still working, or waiting for your answer. The brief opens here when it finishes.'
+                : 'Research a role and a place first. The brief opens here when the agent finishes.'}
+            </p>
+            <a href="#/" className="mt-6 inline-flex rounded-lg bg-ink px-5 py-2.5 font-bold text-paper hover:bg-[#1f3657]">
+              {busy ? 'Follow the run' : 'Start researching'}
+            </a>
           </section>
         ) : page === 'notes' ? (
           <RunNotes brief={finished.brief} />
@@ -79,6 +85,12 @@ function Research({ run, finished, start, answer, reset }: {
           <GraphView status={nodeStatuses(run)} batches={batches(run)} retries={retries(run)} maxRetries={MAX_RETRIES} />
         </div>
         <aside className="space-y-5">
+          {run.phase === 'running' && run.message && (
+            <p role="status" className="flex items-center gap-3 rounded-xl border border-rule bg-sheet px-5 py-4">
+              <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-competitive" />
+              {run.message}
+            </p>
+          )}
           {run.phase === 'done' && finished && <BriefReady finished={finished} />}
           {run.pause && <PauseCard pause={run.pause} onAnswer={answer} />}
           {(run.phase === 'error' || run.phase === 'stopped') && (

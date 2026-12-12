@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import time
 
 import pytest
 from fastapi.testclient import TestClient
@@ -86,6 +87,36 @@ def test_guards(client, monkeypatch, settings):
 
     monkeypatch.setattr(server, "get_settings", lambda: settings.model_copy(update={"adzuna_app_key": SecretStr("")}))
     assert client.post("/api/runs", json={"request": "Data Analyst, Pune"}).status_code == 503
+
+
+def wait_until_idle(client, tid: str) -> dict:
+    for _ in range(200):
+        status = client.get(f"/api/runs/{tid}").json()
+        if status["type"] != "running":
+            return status
+        time.sleep(0.02)
+    raise AssertionError("run never stopped")
+
+
+def test_a_run_outlives_its_viewer_and_a_reload_can_reattach(client):
+    with client.stream("POST", "/api/runs", json={"request": "Engineer, Texas"}) as response:
+        tid = json.loads(next(response.iter_lines())[6:])["thread_id"]  # read one event, then "reload the page"
+
+    assert wait_until_idle(client, tid)["type"] == "paused"  # the run carried on without anyone watching
+    ev = events(client.get(f"/api/runs/{tid}/events"))  # the reloaded page re-attaches
+    assert ev[0]["type"] == "run" and ev[-1]["type"] == "paused"
+    assert {"intake", "assess_clarity"} <= {e["node"] for e in ev if e["type"] == "task"}  # step log replayed
+
+    for _ in range(server.MAX_ACTIVE_RUNS + 1):  # abandoned viewers gave their run slots back
+        assert events(client.post("/api/runs", json={"request": "Engineer, Texas"}))[-1]["type"] == "paused"
+
+
+def test_reattaching_to_a_run_this_process_never_saw(client):
+    assert client.get("/api/runs/nope/events").status_code == 404
+    tid = events(client.post("/api/runs", json={"request": "Engineer, Texas"}))[0]["thread_id"]
+    server._logs.clear()  # as after a restart: only the checkpointer remembers the run
+    ev = events(client.get(f"/api/runs/{tid}/events"))
+    assert [e["type"] for e in ev] == ["paused"]
 
 
 def test_finished_run_cannot_be_resumed(client):

@@ -56,7 +56,7 @@ docker run -p 7860:7860 -e GOOGLE_API_KEY=... -e ADZUNA_APP_ID=... -e ADZUNA_APP
 **Tests** use fake LLM and jobs clients, so they need no keys and no network:
 
 ```bash
-pytest           # 96 tests, about 3 seconds
+pytest           # 98 tests, about 4 seconds
 ruff check src tests
 ```
 
@@ -193,6 +193,9 @@ The outlook is a transparent points rubric in `analysis.outlook`, and the factor
 | Unsupported country | Stops before searching, with a clear message | `test_unsupported_country_stops_before_searching` |
 | The model makes no tool calls | Runs the plan's searches directly and notes it | `test_model_making_no_tool_calls_is_noted_in_run_notes` |
 | Tool arguments the model made up | Validated and clamped before they reach the API | `test_tool_args_from_the_model_are_validated` |
+| Page reloaded or closed mid-run | The run carries on in a server worker; the page re-attaches and replays the steps it missed. The run's slot is always freed | `test_a_run_outlives_its_viewer_and_a_reload_can_reattach` |
+| Server restarted mid-run | The page keeps reconnecting for about a minute, then continues the run from its last checkpoint | `test_reattaching_to_a_run_this_process_never_saw` |
+| Double-click, or two answers to one pause | Only one start goes out; a second driver of the same run is refused | `test_guards` |
 
 **Gemini's free tier** allows only a few requests per model per day. The LLM layer (`llm.py`) throttles requests and tries every model on every key in order (`GOOGLE_API_KEY` may hold several comma-separated keys from different projects). It also skips a model and key pair once its daily quota is gone.
 
