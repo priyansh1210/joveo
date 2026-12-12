@@ -130,3 +130,8 @@ def test_graph_shape_for_the_live_view(client):
     assert {"clarify", "review_plan", "analyse_batch", "broaden_search"} <= set(shape["nodes"])
     conditional = {(e["source"], e["target"]) for e in shape["edges"] if e["conditional"]}
     assert ("assess_clarity", "clarify") in conditional and ("clean_postings", "broaden_search") in conditional
+
+
+def test_health_answers_uptime_monitors_that_use_head(client):
+    assert client.get("/api/health").status_code == 200
+    assert client.head("/api/health").status_code == 200

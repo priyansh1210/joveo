@@ -15,7 +15,7 @@
 <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-SSE-1e1e1e?style=for-the-badge&logo=fastapi&logoColor=fffaf3">
 <img alt="React" src="https://img.shields.io/badge/React-19-1e1e1e?style=for-the-badge&logo=react&logoColor=fffaf3">
 <img alt="three.js" src="https://img.shields.io/badge/three.js-live%20graph-1e1e1e?style=for-the-badge&logo=threedotjs&logoColor=fffaf3">
-<img alt="98 tests passing" src="https://img.shields.io/badge/tests-98%20passing-1e1e1e?style=for-the-badge&logo=pytest&logoColor=fffaf3">
+<img alt="99 tests passing" src="https://img.shields.io/badge/tests-99%20passing-1e1e1e?style=for-the-badge&logo=pytest&logoColor=fffaf3">
 <img alt="Ruff" src="https://img.shields.io/badge/lint-ruff-1e1e1e?style=for-the-badge&logo=ruff&logoColor=fffaf3">
 </p>
 
@@ -194,7 +194,7 @@ docker run -p 7860:7860 -e GOOGLE_API_KEY=... \
 **🧪 Tests** use fake LLM and jobs clients: no keys, no network.
 
 ```bash
-pytest                 # 98 tests, about 4 seconds
+pytest                 # 99 tests, about 4 seconds
 ruff check src tests
 ```
 

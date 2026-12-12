@@ -239,7 +239,8 @@ def _stream(events: Iterator[str]) -> StreamingResponse:
 # --------------------------------------------------------------------------- routes
 
 
-@app.get("/api/health")
+# HEAD too: uptime monitors (which keep the free deployment awake) check with HEAD, and a 405 reads as "down".
+@app.api_route("/api/health", methods=["GET", "HEAD"])
 def health() -> dict[str, Any]:
     missing = get_settings().missing_credentials()
     return {"ok": not missing, "missing_credentials": missing}
