@@ -1,12 +1,14 @@
 import type { NodeStatus } from '../useRun'
 
-// Colours on the navy instrument. Yellow is reserved for "waiting for you".
+// Colours on the dark panel: cream while running, lavender when done, marigold only for "waiting for you".
 export const NODE_FILL: Record<NodeStatus, string> = {
-  idle: '#3a5781',
-  active: '#f3f5f7',
-  done: '#6fb3a6',
-  waiting: '#f2c230',
-  error: '#d0606d',
+  idle: '#6e655b',
+  active: '#fffaf3',
+  done: '#a99bff',
+  waiting: '#eba52b',
+  error: '#ee6a55',
 }
-export const EDGE = '#46628a'
-export const EDGE_LIT = '#9fb4cc'
+export const EDGE = '#6e655b'
+export const EDGE_LIT = '#d9cdbd'
+export const LABEL_IDLE = '#b8ada0'
+export const LABEL_LIT = '#fffaf3'

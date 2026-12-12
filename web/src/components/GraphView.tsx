@@ -22,8 +22,8 @@ export default function GraphView(props: Omit<GraphProps, 'shape'>) {
   }, [])
 
   return (
-    <figure className="relative flex h-full flex-col rounded-xl bg-ink text-paper">
-      <div className="min-h-0 flex-1">
+    <figure className="relative flex h-full flex-col rounded-[2rem] bg-[#262320] text-sheet">
+      <div className="min-h-0 flex-1 overflow-x-auto [scrollbar-color:#6e655b_transparent]">
         {shape ? (
           use3D ? (
             <Suspense fallback={<Graph2D shape={shape} {...props} />}>
@@ -33,15 +33,15 @@ export default function GraphView(props: Omit<GraphProps, 'shape'>) {
             <Graph2D shape={shape} {...props} />
           )
         ) : (
-          <p className="p-6 text-sm text-[#8ea2bb]">{failed ? 'The agent graph could not be loaded.' : 'Loading the agent graph…'}</p>
+          <p className="p-6 text-sm text-[#b8ada0]">{failed ? 'The agent graph could not be loaded.' : 'Loading the agent graph…'}</p>
         )}
       </div>
-      <figcaption className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-white/10 px-5 py-3 text-sm text-[#b9c6d6]">
-        <Key colour="bg-paper" label="Running" />
-        <Key colour="bg-[#6fb3a6]" label="Done" />
-        <Key colour="bg-highlight" label="Waiting for you" />
+      <figcaption className="flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-white/10 px-6 py-3.5 text-sm text-[#d9cdbd]">
+        <Key colour="bg-sheet" label="Running" />
+        <Key colour="bg-lavender" label="Done" />
+        <Key colour="bg-marigold" label="Waiting for you" />
         <span>Dashed lines are decisions the agent makes</span>
-        <button type="button" onClick={() => setUse3D((v) => !v)} className="no-print ml-auto rounded px-2 py-1 font-medium text-paper underline decoration-white/30 underline-offset-4 hover:decoration-white">
+        <button type="button" onClick={() => setUse3D((v) => !v)} className="no-print ml-auto rounded-full bg-white/10 px-3.5 py-1.5 font-semibold text-sheet hover:bg-white/20">
           {use3D ? 'Show flat view' : 'Show 3D view'}
         </button>
       </figcaption>

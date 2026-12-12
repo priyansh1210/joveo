@@ -1,42 +1,62 @@
 @import "tailwindcss";
 
-/* Survey-instrument palette: cool paper, navy ink, a highlighter that only ever means "your turn". */
+/* Warm paper, black ink, and three marker colours. Each colour has one meaning:
+     marigold  "your turn" (a pause, the main action) and the Competitive outlook
+     lavender  done, and the Favourable outlook
+     coral     problems, and the Hard to fill outlook
+   Colour fills carry ink text, never white, so every label stays readable. */
 @theme {
-  --color-paper: #f3f5f7;
-  --color-sheet: #ffffff;
-  --color-ink: #13233a;
-  --color-ink-soft: #4a5a70;
-  --color-rule: #c9d1da;
-  --color-highlight: #f2c230;
-  --color-favourable: #1f7a6c;
-  --color-competitive: #c98a12;
-  --color-hard: #b23a48;
-  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
-  --font-serif: "Newsreader", Georgia, serif;
+  --color-paper: #f9f2e9;
+  --color-sheet: #fffaf3;
+  --color-chip: #f2e8dc;
+  --color-ink: #1e1e1e;
+  --color-ink-soft: #5c554d;
+  --color-rule: #e2d6c6;
+  --color-marigold: #eba52b;
+  --color-lavender: #a99bff;
+  --color-coral: #ee6a55;
+  --color-favourable: #a99bff;
+  --color-competitive: #eba52b;
+  --color-hard: #ee6a55;
+  --font-sans: "Raleway", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Raleway", system-ui, sans-serif;
 }
 
 /* One type scale, Tailwind's defaults, each size with one job. Nothing else is allowed:
      text-sm   14  secondary lines: notes under a figure, table cells, metadata
      text-base 16  body text, buttons, form fields
-     text-lg   18  card and sub-section headings, the brief's insight sentences
+     text-lg   18  card text, the brief's insight sentences
      text-xl   20  the brief's summary, key figures
-     text-2xl  24  section headings, the outlook label
-     text-3xl to 5xl  page titles (30 / 36 / 48), larger on wider screens
+     text-2xl  24  card and sub-section headings (display face)
+     text-3xl to 7xl  section and page headlines (display face), larger on wider screens
+     text-8xl  the research page's headline only, on wide screens
    text-xs (12) is used only for labels inside the agent graph. */
 html { background: var(--color-paper); color: var(--color-ink); }
-body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
-/* Tabular figures only where numbers line up: in this face "tnum" also widens commas and full stops. */
-.tabular-nums { font-variant-numeric: tabular-nums; }
-:focus-visible { outline: 3px solid var(--color-highlight); outline-offset: 2px; border-radius: 4px; }
-::selection { background: var(--color-highlight); color: var(--color-ink); }
+body { font-family: var(--font-sans); font-weight: 500; font-variant-numeric: lining-nums; -webkit-font-smoothing: antialiased; }
 
-/* A highlighter stroke, used once per screen: the thing waiting for the user. */
-.marker { background: linear-gradient(transparent 55%, color-mix(in srgb, var(--color-highlight) 70%, transparent) 55%); }
+/* Paper grain over everything: a fixed noise layer that never takes clicks. */
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0.32; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.38 0 0 0 0 0.3 0 0 0 0.35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Headlines: heavy, condensed, upper case, set tight, with inked edges (the #ink filter lives in index.html). */
+.display {
+  font-family: var(--font-display); font-weight: 800; font-stretch: 78%; text-transform: uppercase;
+  line-height: 0.92; letter-spacing: -0.01em;
+}
+.inked { filter: url(#ink); }
+
+/* Tabular figures only where numbers line up in a column. */
+.tabular-nums { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--color-ink); outline-offset: 3px; }
+::selection { background: var(--color-marigold); color: var(--color-ink); }
 
 @media print {
-  .no-print { display: none !important; }
+  .no-print, body::before { display: none !important; }
   html, body { background: white; }
-  .sheet { box-shadow: none !important; border: 0 !important; margin: 0 !important; max-width: none !important; }
+  .sheet { box-shadow: none !important; border: 0 !important; margin: 0 !important; max-width: none !important; transform: none !important; }
+  .inked { filter: none; }
   a { color: inherit; }
 }
 @media (prefers-reduced-motion: reduce) {

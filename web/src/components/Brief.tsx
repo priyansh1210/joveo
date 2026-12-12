@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { Brief as BriefT, Confidence } from '../api'
 import { BRIEF_TABS, type BriefTab, OUTLOOK } from '../briefMeta'
+import { chip, primary, secondary } from '../ui'
+import { Rays, Star } from './Doodles'
 
 const TAB_LABELS: Record<BriefTab, string> = { '': 'Overview', market: 'Market data', evidence: 'Evidence' }
 
@@ -9,8 +11,9 @@ const pct = (share: number) => `${Math.round(share * 100)}%`
 const safeUrl = (url: string | null) => (url && /^https?:\/\//i.test(url) ? url : undefined)
 const tabHref = (tab: BriefTab) => `#/brief${tab ? `/${tab}` : ''}`
 
-const button = 'inline-flex items-center rounded-lg border-2 border-ink px-4 py-2 text-base font-medium hover:bg-sheet'
-const sheet = 'sheet rounded-2xl border border-rule bg-sheet px-6 py-10 shadow-[0_1px_2px_rgba(19,35,58,0.06),0_12px_40px_-20px_rgba(19,35,58,0.35)] sm:px-14'
+const sheet = 'sheet relative rounded-[2.5rem] bg-sheet px-6 py-10 shadow-[0_2px_0_var(--color-rule),0_30px_60px_-40px_rgba(30,30,30,0.45)] sm:px-14 sm:py-14'
+// Recommendation cards: thick marker borders, each tilted a little differently, like cards dropped on a desk.
+const CARDS = ['border-marigold -rotate-1', 'border-lavender rotate-1', 'border-coral -rotate-[0.6deg]']
 
 function download(name: string, text: string, type: string) {
   const url = URL.createObjectURL(new Blob([text], { type }))
@@ -34,64 +37,68 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
 
   return (
     <div className="mx-auto max-w-[62rem]">
-      <div className="no-print mb-6 flex flex-wrap items-center gap-3">
-        <a href="#/" className="mr-auto font-medium underline decoration-rule underline-offset-4 hover:decoration-ink">Back to research</a>
-        <a href="#/brief/notes" className={button}>Run notes</a>
-        <span className="mx-1 hidden h-6 w-px bg-rule sm:block" aria-hidden />
-        <button type="button" onClick={() => download(`${slug}.md`, markdown, 'text/markdown')} className={button}>Download Markdown</button>
-        <button type="button" onClick={() => download(`${slug}.json`, JSON.stringify(b, null, 2), 'application/json')} className={button}>Download JSON</button>
-        <button type="button" onClick={() => window.print()} className={button}>Print</button>
+      <div className="no-print mb-8 flex flex-wrap items-center gap-2.5">
+        <a href="#/" className={`mr-auto ${chip}`}>Back to research</a>
+        <a href="#/brief/notes" className={chip}>Run notes</a>
+        <span className="mx-1 hidden h-7 w-px bg-rule sm:block" aria-hidden />
+        <button type="button" onClick={() => download(`${slug}.md`, markdown, 'text/markdown')} className={primary}>Download Markdown</button>
+        <button type="button" onClick={() => download(`${slug}.json`, JSON.stringify(b, null, 2), 'application/json')} className={secondary}>Download JSON</button>
+        <button type="button" onClick={() => window.print()} className={secondary}>Print</button>
       </div>
 
       <article className={sheet}>
+        <Star className="absolute -top-7 right-10 w-16 rotate-12 sm:w-20" />
         <header>
-          <p className="text-sm text-ink-soft">Hiring market brief, {b.generated_on}</p>
-          <h1 className="mt-1 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">{b.role} in {b.location}</h1>
-          <p className="mt-2 text-sm text-ink-soft">
+          <p className="text-sm font-semibold text-ink-soft">Hiring market brief, {b.generated_on}</p>
+          <h1 className="display inked mt-3 max-w-[16ch] text-5xl sm:text-6xl">{b.role} in {b.location}</h1>
+          <p className="mt-4 text-ink-soft">
             From {st.relevant} live job postings analysed{st.market_postings > st.relevant ? `, out of about ${st.market_postings} listed` : ''}, last {st.window_days} days.
           </p>
         </header>
 
-        <nav aria-label="Brief sections" className="no-print mt-8 flex gap-8 border-b border-rule">
+        <nav aria-label="Brief sections" className="no-print mt-8 flex flex-wrap gap-2">
           {BRIEF_TABS.map((t) => (
             <a key={t} href={tabHref(t)} aria-current={tab === t ? 'page' : undefined}
-              className="-mb-px border-b-[3px] border-transparent pb-3 font-medium text-ink-soft hover:text-ink aria-[current=page]:border-ink aria-[current=page]:text-ink">
+              className={`${chip} aria-[current=page]:bg-ink aria-[current=page]:text-sheet`}>
               {TAB_LABELS[t]}
             </a>
           ))}
         </nav>
 
         <Panel show={tab === ''}>
-          <section className={`mt-8 border-l-[6px] py-1 pl-5 ${out.colour}`} aria-label="Hiring outlook">
-            <p className="text-2xl font-bold leading-tight">{b.outlook.label}</p>
-            <p className="mt-1 font-serif text-lg text-ink">{b.outlook.reason}</p>
-            <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
+          <section className={`relative mt-10 -rotate-[0.5deg] rounded-[2rem] border-[5px] bg-paper p-6 sm:p-8 ${out.border}`} aria-label="Hiring outlook">
+            <Rays className="absolute -top-10 -right-5 w-14 rotate-12" />
+            <p className="text-sm font-semibold text-ink-soft">Hiring outlook</p>
+            <p className="display inked mt-2 text-5xl sm:text-6xl">{b.outlook.label}</p>
+            <p className="mt-3 max-w-[60ch] text-lg">{b.outlook.reason}</p>
+            <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
               <Gauge level={b.outlook.confidence} />
               <span>{out.meaning} Based on demand signals only: the jobs data has no candidate counts.</span>
             </p>
           </section>
 
-          <p className="mt-8 max-w-[68ch] font-serif text-xl leading-relaxed">{b.summary}</p>
+          <p className="mt-12 max-w-[64ch] text-xl leading-relaxed">{b.summary}</p>
 
-          <section className="mt-10 grid gap-6 border-y border-rule py-6 sm:grid-cols-3" aria-label="Recommendations">
-            <Rec label="Advertise as" value={rec.job_title} note={rec.title_reason} />
-            <Rec label="Pay band" value={rec.salary_band ? rec.salary_band.replace(/ \(middle.*$/, '') : 'Not enough data'}
+          <H2>What to do</H2>
+          <section className="grid gap-5 sm:grid-cols-3" aria-label="Recommendations">
+            <Rec card={CARDS[0]} label="Advertise as" value={rec.job_title} note={rec.title_reason} />
+            <Rec card={CARDS[1]} label="Pay band" value={rec.salary_band ? rec.salary_band.replace(/ \(middle.*$/, '') : 'Not enough data'}
               note={rec.salary_band ? `Middle 50% of ${s.n} published salaries.` : `Only ${s.n} postings publish usable pay, so no band is suggested.`} />
-            <Rec label="Lead the ad with" value={rec.top_skills.join(', ') || 'No skills found'} note={`Most-asked skills, from ${st.skills_basis}.`} />
+            <Rec card={CARDS[2]} label="Lead the ad with" value={rec.top_skills.join(', ') || 'No skills found'} note={`Most-asked skills, from ${st.skills_basis}.`} />
           </section>
 
           <H2>What the postings say</H2>
-          <ul className="space-y-5">
+          <ul className="divide-y-2 divide-dashed divide-rule">
             {b.insights.map((ins) => (
-              <li key={ins.statement} className="grid gap-x-6 gap-y-1 sm:grid-cols-[1fr_auto]">
-                <p className="max-w-[68ch] font-serif text-lg leading-relaxed">{ins.statement}</p>
+              <li key={ins.statement} className="grid gap-x-6 gap-y-2 py-4 sm:grid-cols-[1fr_auto]">
+                <p className="max-w-[66ch] text-lg leading-relaxed">{ins.statement}</p>
                 <p className="flex items-center gap-3 text-sm text-ink-soft sm:justify-end">
                   <Gauge level={ins.confidence} />
                   <span>{ins.postings} postings</span>
                   <span className="no-print">
                     {ins.fact_ids.map((f) => (
                       <a key={f} href={`#/brief/evidence/${f}`} title={`See fact ${f} in the evidence`}
-                        className="mr-1 underline decoration-rule underline-offset-2 hover:decoration-ink">{f}</a>
+                        className="mr-1 rounded-full bg-chip px-2 py-0.5 font-semibold text-ink hover:bg-marigold">{f}</a>
                     ))}
                   </span>
                 </p>
@@ -108,8 +115,8 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
               <ul className="space-y-2">
                 {st.skills.slice(0, 12).map((k) => (
                   <li key={k.name} className="grid grid-cols-[9.5rem_1fr_3rem] items-center gap-3 text-sm">
-                    <span className="truncate font-medium" title={k.name}>{k.name}</span>
-                    <span className="h-2.5 rounded-sm bg-paper"><span className="block h-full rounded-sm bg-ink" style={{ width: pct(k.share) }} /></span>
+                    <span className="truncate font-semibold" title={k.name}>{k.name}</span>
+                    <span className="h-3 rounded-full bg-chip"><span className="block h-full rounded-full bg-ink" style={{ width: pct(k.share) }} /></span>
                     <span className="text-right text-ink-soft tabular-nums">{pct(k.share)}</span>
                   </li>
                 ))}
@@ -119,7 +126,7 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
               <div>
                 <H3>Pay ({s.currency}, {s.period})</H3>
                 {s.median != null ? (
-                  <dl className="mt-3 grid grid-cols-3 gap-4">
+                  <dl className="mt-3 grid grid-cols-3 items-end gap-4">
                     <Figure label="Lower quartile" value={s.p25} />
                     <Figure label="Median" value={s.median} strong />
                     <Figure label="Upper quartile" value={s.p75} />
@@ -153,7 +160,7 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
           <table className="w-full text-left text-sm">
             <tbody>
               {b.facts.map((f) => (
-                <tr id={f.id} key={f.id} className={`border-b border-rule/60 align-top ${f.id === focus ? 'bg-highlight/25' : ''}`}>
+                <tr id={f.id} key={f.id} className={`border-b border-rule/60 align-top ${f.id === focus ? 'bg-marigold/30' : ''}`}>
                   <td className="py-2 pl-1 pr-3 font-bold">{f.id}</td>
                   <td className="py-2 pr-4">{f.text}</td>
                   <td className="py-2 pr-3"><Gauge level={f.confidence} /></td>
@@ -196,12 +203,12 @@ export function RunNotes({ brief: b }: { brief: BriefT }) {
   return (
     <div className="mx-auto max-w-[62rem]">
       <div className="no-print mb-6">
-        <a href="#/brief" className="font-medium underline decoration-rule underline-offset-4 hover:decoration-ink">Back to the brief</a>
+        <a href="#/brief" className={chip}>Back to the brief</a>
       </div>
       <article className={sheet}>
-        <p className="text-sm text-ink-soft">For you, not the client</p>
-        <h1 className="mt-1 text-3xl font-bold leading-tight tracking-tight sm:text-4xl">Run notes</h1>
-        <p className="mt-2 max-w-[68ch] text-ink-soft">How the agent reached the brief for {b.role} in {b.location}: what it asked, what it searched for, and what it assumed.</p>
+        <p className="inline-block -rotate-2 rounded-full bg-lavender px-4 py-1.5 text-sm font-bold">For you, not the client</p>
+        <h1 className="display inked mt-4 text-5xl sm:text-6xl">Run notes</h1>
+        <p className="mt-4 max-w-[64ch] text-lg text-ink-soft">How the agent reached the brief for {b.role} in {b.location}: what it asked, what it searched for, and what it assumed.</p>
 
         <div className="mt-10 grid gap-10 lg:grid-cols-2">
           <section>
@@ -257,25 +264,25 @@ function Gauge({ level }: { level: Confidence }) {
   )
 }
 function H2({ children }: { children: React.ReactNode }) {
-  return <h2 className="mb-5 mt-12 text-2xl font-bold tracking-tight">{children}</h2>
+  return <h2 className="display inked mb-6 mt-14 text-4xl">{children}</h2>
 }
 function H3({ children }: { children: React.ReactNode }) {
-  return <h3 className="mb-2 text-lg font-bold">{children}</h3>
+  return <h3 className="display mb-2 text-2xl">{children}</h3>
 }
-function Rec({ label, value, note }: { label: string; value: string; note: string }) {
+function Rec({ card, label, value, note }: { card: string; label: string; value: string; note: string }) {
   return (
-    <div>
-      <p className="text-sm text-ink-soft">{label}</p>
-      <p className="mt-1 text-lg font-bold leading-snug">{value}</p>
-      <p className="mt-1.5 text-sm leading-snug text-ink-soft">{note}</p>
+    <div className={`rounded-[1.75rem] border-[5px] bg-sheet p-5 ${card}`}>
+      <p className="text-sm font-semibold text-ink-soft">{label}</p>
+      <p className="mt-2 text-xl font-bold leading-snug">{value}</p>
+      <p className="mt-2 text-sm leading-snug text-ink-soft">{note}</p>
     </div>
   )
 }
 function Figure({ label, value, strong }: { label: string; value: number | null; strong?: boolean }) {
   return (
-    <div>
-      <dt className="text-sm text-ink-soft">{label}</dt>
-      <dd className={`${strong ? 'text-xl font-bold' : 'text-lg font-medium'}`}>{value != null ? value.toLocaleString() : 'n/a'}</dd>
+    <div className={strong ? 'rotate-1 rounded-[1.5rem] bg-marigold p-4' : 'p-4'}>
+      <dt className={`text-sm font-semibold ${strong ? 'text-ink' : 'text-ink-soft'}`}>{label}</dt>
+      <dd className={strong ? 'display mt-1 text-3xl' : 'mt-1 text-xl font-bold'}>{value != null ? value.toLocaleString() : 'n/a'}</dd>
     </div>
   )
 }

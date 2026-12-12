@@ -76,4 +76,6 @@ Each entry gives the decision, the reason, and what was rejected. They're groupe
 
 **One type scale.** Tailwind's default sizes, each with one job, listed in `web/src/index.css`. No hand-picked pixel sizes.
 
+**Look: warm paper, black ink, three marker colours.** Heavy condensed headlines (Bricolage Grotesque) with edges roughened by one SVG filter, Raleway for reading text, pill buttons, big rounded cards tilted a degree or two, and a few hand-drawn marks (bursts, a star, a squiggle, the radar). Each colour has one meaning: marigold is "your turn" and Competitive, lavender is done and Favourable, coral is a problem and Hard to fill. Colour fills always carry ink text, so labels stay readable. Printing drops the grain, the filter, the tilts and the doodles. The logo is the radar drawn as a doodle; the favicon and the header use the same drawing.
+
 **One Docker container.** Node builds the UI, and Python serves the API and the UI on `$PORT`. It runs as a non-root user with writable `.data` and `.cache` directories, and the keys come from the platform's secrets at runtime.

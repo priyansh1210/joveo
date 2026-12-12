@@ -33,7 +33,7 @@ function Node({ name, status }: { name: string; status: NodeStatus }) {
         </mesh>
       )}
       <Html position={[0, -0.05, 0.78]} center zIndexRange={[10, 0]}>
-        <span className={`pointer-events-none block w-[5.6rem] text-center text-xs leading-tight ${status === 'idle' ? 'text-[#a9bad0]' : 'font-bold text-white'}`}>
+        <span className={`pointer-events-none block w-[4.7rem] text-center text-xs leading-tight ${status === 'idle' ? 'text-[#b8ada0]' : 'font-bold text-sheet'}`}>
           {LABELS[name] ?? name}
         </span>
       </Html>
@@ -82,7 +82,7 @@ export default function Graph3D({ shape, status, batches, retries, maxRetries }:
       <Batches batches={batches} />
       {retries > 0 && (
         <Html position={[at('broaden_search')[0], 0.6, at('broaden_search')[2] - 0.5]} center>
-          <span className="whitespace-nowrap rounded bg-white px-2 py-0.5 text-xs font-bold text-ink">retry {retries} of {maxRetries}</span>
+          <span className="whitespace-nowrap rounded-full bg-marigold px-2.5 py-0.5 text-xs font-bold text-ink">retry {retries} of {maxRetries}</span>
         </Html>
       )}
       <OrbitControls enableZoom={false} enablePan={false} minPolarAngle={0.35} maxPolarAngle={1.15} minAzimuthAngle={-0.6} maxAzimuthAngle={0.6} />
