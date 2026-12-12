@@ -19,6 +19,8 @@
 <img alt="Ruff" src="https://img.shields.io/badge/lint-ruff-1e1e1e?style=for-the-badge&logo=ruff&logoColor=fffaf3">
 </p>
 
+<a href="https://roleradar-qepy.onrender.com/"><img alt="Try the live app" src="https://img.shields.io/badge/%E2%96%B6%20Try%20it%20live-roleradar--qepy.onrender.com-eba52b?style=for-the-badge&labelColor=1e1e1e"></a>
+
 **[See it](#-see-it)** &nbsp;|&nbsp; **[Quick start](#-quick-start)** &nbsp;|&nbsp; **[The graph](#-the-graph)** &nbsp;|&nbsp; **[Human in the loop](#-human-in-the-loop)** &nbsp;|&nbsp; **[Where the numbers come from](#-where-the-numbers-come-from)** &nbsp;|&nbsp; **[Robustness](#-robustness)** &nbsp;|&nbsp; **[Limitations](#-known-limitations)**
 
 </div>
@@ -184,7 +186,7 @@ docker run -p 7860:7860 -e GOOGLE_API_KEY=... \
   -e ADZUNA_APP_ID=... -e ADZUNA_APP_KEY=... roleradar
 ```
 
-**☁️ Render:** a free Docker web service built from this repo, health check `/api/health`, keys set as environment variables. Each push to `main` redeploys.
+**☁️ Render** ([live here](https://roleradar-qepy.onrender.com/)): a free Docker web service built from this repo, health check `/api/health`, keys set as environment variables. Each push to `main` redeploys.
 
 </td>
 <td width="50%" valign="top">
