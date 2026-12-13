@@ -77,6 +77,23 @@ def render_markdown(b: MarketBrief) -> str:
     if s.predicted_excluded:
         out.append(f"{s.predicted_excluded} postings showing only an Adzuna salary estimate were excluded.")
     out.append("")
+    if s.points:
+        by_id = {src.id: src for src in b.sources}
+        rows = [
+            [
+                by_id[pt.posting_id].title if pt.posting_id in by_id else pt.posting_id,
+                by_id[pt.posting_id].pay if pt.posting_id in by_id else "-",
+                pt.read_as,
+                money(pt.value, s),
+            ]
+            for pt in s.points
+        ]
+        out += [
+            f"Salaries behind these figures ({len(rows)}):",
+            "",
+            *_table(["Posting", "Published", "Read as", "Used"], rows),
+            "",
+        ]
     if st.skills:
         out += [
             f"**Skills** (each counted once per posting; source: {st.skills_basis}):",

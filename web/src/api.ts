@@ -26,6 +26,7 @@ export interface Brief {
     salary: {
       currency: string; period: string; disclosed: number; share_disclosed: number; n: number
       median: number | null; p25: number | null; p75: number | null; predicted_excluded: number
+      points?: { posting_id: string; read_as: string; value: number }[]  // absent in briefs saved before it existed
     }
   }
   run_notes: {

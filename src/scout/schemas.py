@@ -206,6 +206,14 @@ class Count(BaseModel):
     share: float  # of the postings it was counted over
 
 
+class PayPoint(BaseModel):
+    """One salary behind the pay statistics: which posting, how its figures were read, and the value used."""
+
+    posting_id: str
+    read_as: PayPeriod  # the period its published figures were read in; hourly and monthly are converted
+    value: float  # the posting's midpoint, in the brief's currency and period
+
+
 class SalaryStats(BaseModel):
     """Pay disclosed by employers, normalised to one currency and one period. Adzuna estimates are excluded."""
 
@@ -222,6 +230,7 @@ class SalaryStats(BaseModel):
     inconsistent_excluded: int = 0  # min and max read as different periods (e.g. 37 and 25,949): unusable
     outliers_excluded: int = 0  # below a quarter or above 4x the median (e.g. a 'USD 2,000' founding role)
     unreadable_excluded: int = 0  # disclosed, but in a feed whose figures match no pay period (markets.UNREADABLE_PAY)
+    points: list[PayPoint] = Field(default_factory=list)  # exactly the n salaries behind median, p25 and p75
 
 
 class MarketCounts(BaseModel):

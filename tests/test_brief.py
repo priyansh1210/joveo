@@ -74,6 +74,22 @@ def test_clear_request_produces_a_complete_brief(make_context):
     assert SERDE.loads_typed(SERDE.dumps_typed(brief)) == brief  # nested models survive a checkpoint
 
 
+def test_salary_evidence_links_to_exactly_the_salaries_used(make_context):
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)),
+        make_context(FakeLLM(responses()), FakeJobs(per_call=12, pay=(600_000, 900_000))),
+        {"raw_request": "x"},
+        "pay",
+    )
+    brief = out["brief"]
+    s = brief.stats.salary
+    used = [pt.posting_id for pt in s.points]
+    assert len(used) == s.n == brief.stats.relevant and set(used) <= {src.id for src in brief.sources}
+    median = next(f for f in brief.facts if f.text.startswith("Median disclosed pay"))
+    assert median.evidence == used[:25]  # a fact lists its first 25 ids; salary.points holds every one
+    assert f"Salaries behind these figures ({s.n})" in render_markdown(brief)
+
+
 def test_skills_are_measured_across_full_ad_texts(make_context):
     proposed = SkillCandidates(skills=["SQL", "Python", "R", "Power BI", "Postgres"])
     jobs = FakeJobs(base=63, skill_counts={"SQL": 50, "Python": 35, "Power BI": 25})  # PostgreSQL count fails

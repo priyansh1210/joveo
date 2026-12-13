@@ -88,6 +88,34 @@ def test_inr_annual_salary_is_not_mistaken_for_monthly():
     assert salary_stats([post(1, 600_000, 600_000)], "INR").converted == {}
 
 
+def test_salary_evidence_is_exactly_the_salaries_used():
+    postings = [
+        post("a", 50_000, 60_000),
+        post("b", 30, 30),  # hourly: used, annualised
+        post("c", 70_000, 70_000),
+        post("d", 2_000_000, 2_000_000),  # outlier: shown pay, but excluded
+        post("e", 37, 25_949),  # min and max in different periods: excluded
+        post("f", 90_000, 90_000, predicted=True),  # Adzuna estimate: excluded
+    ]
+    stats, facts = build_stats_and_facts(
+        postings,
+        {},
+        today=TODAY,
+        window_days=30,
+        currency="USD",
+        period="annual",
+        place="Austin",
+        total_available=6,
+    )
+    s = stats.salary
+    assert [(pt.posting_id, pt.read_as) for pt in s.points] == [("a", "annual"), ("b", "hourly"), ("c", "annual")]
+    assert s.n == len(s.points) == 3 and s.points[1].value == 30 * 2080
+    median_fact = next(f for f in facts if f.text.startswith("Median disclosed pay"))
+    assert median_fact.evidence == ["a", "b", "c"]  # not d, e or f, which also show pay
+    disclosure_fact = next(f for f in facts if "disclose pay" in f.text)
+    assert set(disclosure_fact.evidence) == {"a", "b", "c", "d", "e"}  # disclosure is about every published figure
+
+
 def test_unreadable_feed_reports_no_pay_rather_than_a_wrong_band():
     # seen live: Singapore software engineers at 960 .. 1,440; read as monthly that is SGD 17,000 a year
     s = salary_stats([post(i, 960 + 120 * i, 1_440 + 120 * i) for i in range(5)], "SGD")

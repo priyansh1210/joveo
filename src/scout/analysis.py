@@ -21,6 +21,7 @@ from scout.schemas import (
     MarketStats,
     OutlookLabel,
     PayPeriod,
+    PayPoint,
     Posting,
     SalaryStats,
 )
@@ -177,7 +178,7 @@ def _round(value: float, period: PayPeriod) -> float:
 
 def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "annual") -> SalaryStats:
     """Median and middle 50% of employer-disclosed pay, in one currency and one period."""
-    values: list[float] = []
+    points: list[PayPoint] = []
     converted: Counter[str] = Counter()
     disclosed = predicted = inconsistent = unreadable = 0
     for p in postings:
@@ -197,7 +198,7 @@ def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "an
             inconsistent += 1
             continue
         if pay:
-            values.append(pay[0] / FACTOR[period])
+            points.append(PayPoint(posting_id=p.id, read_as=pay[1], value=round(pay[0] / FACTOR[period], 2)))
             if pay[1] != "annual":
                 converted[pay[1]] += 1
     stats = SalaryStats(
@@ -205,16 +206,17 @@ def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "an
         period=period,
         disclosed=disclosed,
         share_disclosed=round(disclosed / len(postings), 3) if postings else 0.0,
-        n=len(values),
+        n=len(points),
         predicted_excluded=predicted,
         converted=dict(converted),
         inconsistent_excluded=inconsistent,
         unreadable_excluded=unreadable,
     )
-    if values:  # drop implausible values (junk or equity-only roles) relative to the median of the rest
-        mid = statistics.median(values)
-        kept = [v for v in values if mid / 4 <= v <= mid * 4]
-        stats.outliers_excluded, stats.n, values = len(values) - len(kept), len(kept), kept
+    if points:  # drop implausible values (junk or equity-only roles) relative to the median of the rest
+        mid = statistics.median(pt.value for pt in points)
+        kept = [pt for pt in points if mid / 4 <= pt.value <= mid * 4]
+        stats.outliers_excluded, stats.n, stats.points = len(points) - len(kept), len(kept), kept
+    values = [pt.value for pt in stats.points]
     if values:
         q = statistics.quantiles(values, n=4, method="inclusive") if len(values) > 1 else [values[0]] * 3
         stats.median, stats.p25, stats.p75 = (_round(v, period) for v in (statistics.median(values), q[0], q[2]))
@@ -406,7 +408,7 @@ def build_stats_and_facts(
             f"{money(s.p75, s)} (based on {s.n} postings{', a wide spread' if mixed else ''}).",
             s.n,
             confidence(s.n, mixed),
-            disclosing,
+            [pt.posting_id for pt in s.points],  # exactly the salaries used, not every posting showing pay
         )
     analysed = stats.analysed
     if counts and counts.skills:

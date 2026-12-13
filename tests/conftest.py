@@ -43,7 +43,8 @@ class FakeJobs:
     """Returns `per_call` postings titled like the query; `error` simulates an API failure.
     `count_postings` answers `base` for the title and `skill_counts[skill]` for title + skill."""
 
-    def __init__(self, per_call: int = 40, error: str | None = None, base: int = 0, skill_counts=None):
+    def __init__(self, per_call: int = 40, error: str | None = None, base: int = 0, skill_counts=None, pay=None):
+        self.pay = pay  # (min, max) for every posting, rising by 1,000 per posting; None = no pay disclosed
         self.per_call = per_call
         self.error = error
         self.base = base
@@ -74,6 +75,8 @@ class FakeJobs:
                 location=kwargs["where"] or "Anywhere",
                 created=now - timedelta(days=i),
                 query=kwargs["what"],
+                salary_min=self.pay[0] + 1_000 * i if self.pay else None,
+                salary_max=self.pay[1] + 1_000 * i if self.pay else None,
             )
             for i in range(self.per_call)
         ]

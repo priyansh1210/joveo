@@ -27,9 +27,11 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
   const [allSources, setAllSources] = useState(false)
   const { stats: st, recommendations: rec } = b
   const s = st.salary
+  const points = s.points ?? [] // absent in briefs saved before it existed
   const slug = `${b.role} ${b.location}`.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
   const out = OUTLOOK[b.outlook.label]
   const shown = allSources ? b.sources : b.sources.slice(0, 25)
+  const byId = new Map(b.sources.map((src) => [src.id, src]))
 
   useEffect(() => {
     if (focus) document.getElementById(focus)?.scrollIntoView({ block: 'center' })
@@ -136,6 +138,19 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
                   {s.disclosed} of {st.relevant} postings ({pct(s.share_disclosed)}) publish pay.
                   {s.predicted_excluded ? ` ${s.predicted_excluded} more show only an Adzuna estimate, left out.` : ''}
                 </p>
+                {points.length > 0 && (
+                  <details className="mt-3 text-sm">
+                    <summary className="cursor-pointer font-medium underline underline-offset-4">The {points.length} salaries behind these figures</summary>
+                    <ul className="mt-2">
+                      {points.map((pt) => (
+                        <li key={pt.posting_id} className="grid grid-cols-[1fr_auto] gap-x-3 border-b border-rule/60 py-1.5 last:border-0">
+                          <span>{byId.get(pt.posting_id)?.title ?? pt.posting_id}<span className="block text-ink-soft">published {byId.get(pt.posting_id)?.pay ?? 'n/a'}{pt.read_as !== 'annual' ? `, read as ${pt.read_as}` : ''}</span></span>
+                          <span className="tabular-nums">{Math.round(pt.value).toLocaleString()}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
               </div>
               <div>
                 <H3>Who is hiring</H3>
@@ -161,7 +176,24 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
             {b.facts.map((f) => (
               <li id={f.id} key={f.id} className={`grid grid-cols-[2.5rem_1fr] gap-x-3 gap-y-1 border-b border-rule/60 py-2 md:grid-cols-[2.5rem_1fr_auto] ${f.id === focus ? 'bg-marigold/30' : ''}`}>
                 <span className="pl-1 font-bold">{f.id}</span>
-                <span>{f.text}</span>
+                <span>
+                  {f.text}
+                  {f.evidence.length > 0 && (() => {
+                    const known = f.evidence.flatMap((id) => byId.get(id) ?? [])
+                    const elsewhere = f.evidence.length - known.length
+                    return (
+                      <details className="mt-1 text-ink-soft">
+                        <summary className="cursor-pointer underline underline-offset-4">
+                          {f.evidence.length < f.postings ? `First ${f.evidence.length} of ${f.postings} postings` : `The ${f.evidence.length} postings`}
+                        </summary>
+                        <ul className="mt-1 list-disc pl-5">
+                          {known.map((src) => <li key={src.id}>{src.title}{src.company ? `, ${src.company}` : ''}{src.pay ? ` (${src.pay})` : ''}</li>)}
+                          {elsewhere > 0 && <li>{elsewhere} counted by the jobs API in its full index, outside the fetched sample</li>}
+                        </ul>
+                      </details>
+                    )
+                  })()}
+                </span>
                 <span className="col-start-2 flex items-start gap-4 whitespace-nowrap text-ink-soft md:col-start-auto md:justify-end">
                   <Gauge level={f.confidence} /><span className="tabular-nums">{f.postings} postings</span>
                 </span>
