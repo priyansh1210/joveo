@@ -293,7 +293,8 @@ def _source(p: Posting, currency: str) -> Source:
     bounds = sorted({b for b in (p.salary_min, p.salary_max) if b})
     pay = None
     if bounds and not p.salary_is_predicted:
-        pay = f"{currency} " + "-".join(f"{b:,.0f}" for b in bounds)
+        # cents only when the ad has them: "USD 22.50-24" for hourly pay, "INR 700,000-900,000" stays whole
+        pay = f"{currency} " + "-".join(f"{b:,.2f}" if b % 1 else f"{b:,.0f}" for b in bounds)
     return Source(
         id=p.id,
         title=p.title,

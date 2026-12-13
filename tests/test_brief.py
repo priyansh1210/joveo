@@ -336,3 +336,13 @@ def test_advertised_title_must_be_the_role_or_a_title_seen_in_the_postings():
     )
     empty = MarketStats.model_construct(relevant=0, top_titles=[])
     assert _advertised_title("Data Ninja", "Data Analyst", empty)[0] == "Data Analyst"
+
+
+def test_published_pay_keeps_cents_so_it_matches_the_value_used():
+    from scout.nodes.analyse import _source
+    from scout.schemas import Posting
+
+    hourly = Posting(id="h", title="Barista", query="Barista", salary_min=22.5, salary_max=24.0)
+    assert _source(hourly, "USD").pay == "USD 22.50-24"  # not "USD 22-24" beside a used value of 22.50
+    annual = Posting(id="a", title="Data Analyst", query="Data Analyst", salary_min=700_000, salary_max=900_000)
+    assert _source(annual, "INR").pay == "INR 700,000-900,000"
