@@ -198,6 +198,12 @@ pytest                 # about 7 seconds
 ruff check . && ruff format --check .
 ```
 
+**Clarity eval** (live model, needs keys): 23 labelled requests through the real "Request clear?" check. Latest run: [20/20 correct](docs/EVAL_CLARITY.md), with the question asked for each ambiguous one.
+
+```bash
+python evals/clarity_eval.py
+```
+
 </td>
 </tr>
 </table>
@@ -439,8 +445,9 @@ src/scout/
   server.py           FastAPI: run workers, SSE, resume, reattach, serves the UI
 web/                  React + TypeScript + Tailwind UI, three.js graph view
 tests/                pytest suite with fake model and jobs clients
+evals/                live eval of the clarity check (results in docs/EVAL_CLARITY.md)
 samples/              two real runs: clear and ambiguous
-docs/                 write-up, decision log, README images
+docs/                 write-up, decision log, rehearsal and eval results, README images
 ```
 
 **Read more:** the one-page [write-up](docs/WRITEUP.md) (architecture, human in the loop, failure modes, what's next) and the [decision log](docs/DECISIONS.md), which records every design choice with its reason and what was rejected.
