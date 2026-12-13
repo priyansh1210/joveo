@@ -28,12 +28,12 @@ export default function App() {
 
   return (
     <div className="mx-auto max-w-[88rem] px-4 pb-24 sm:px-10">
-      <header className="no-print flex items-center justify-between gap-3 py-5">
+      <header className="no-print flex flex-wrap items-center justify-between gap-3 py-5">
         <a href="#/" className="flex items-center gap-3" aria-label="RoleRadar, talent market scout: research page">
           <Mark className="size-10 -rotate-6 sm:size-12" />
           <span className="display inked text-2xl leading-[0.82]">Role<br />Radar</span>
         </a>
-        <nav aria-label="Pages" className="flex gap-1.5 sm:gap-2">
+        <nav aria-label="Pages" className="flex flex-wrap justify-end gap-1.5 sm:gap-2">
           <NavLink href="#/" current={page === 'research'}>Research</NavLink>
           {finished && <NavLink href="#/brief" current={page !== 'research'}>Brief</NavLink>}
           {page === 'research' && <Architecture run={run} />}

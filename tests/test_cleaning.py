@@ -62,7 +62,10 @@ def test_generic_keywords_alone_do_not_make_a_title_relevant():
         ("Lead Data Analyst", "senior", False),  # one step: senior searches keep leads
         ("Data Analyst", "senior", False),  # no level stated: always kept
         ("Senior Data Analyst", "junior", True),
-        ("Graduate Data Analyst", "intern", False),
+        ("Graduate Trainee Data Analyst", "intern", False),
+        ("SDE 2 (Backend)", "intern", True),  # seen live for "SDE Intern": a full job stating no level we know
+        ("Software Engineer", "intern", True),  # an intern request keeps only titles that say so
+        ("SDE Internship", "intern", False),
         ("Head of Data", "mid", True),
         ("Senior / Junior Data Analyst", "junior", False),  # states several: kept if any fits
         ("Junior Data Analyst", None, False),  # no seniority asked for

@@ -202,13 +202,14 @@ def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "an
         except ValueError:
             inconsistent += 1
             continue
-        if pay and pay[0] < ANNUAL_ONLY.get(currency, 0):
+        if not pay:
+            continue
+        if pay[0] < ANNUAL_ONLY.get(currency, 0):
             too_low += 1
             continue
-        if pay:
-            points.append(PayPoint(posting_id=p.id, read_as=pay[1], value=round(pay[0] / FACTOR[period], 2)))
-            if pay[1] != "annual":
-                converted[pay[1]] += 1
+        points.append(PayPoint(posting_id=p.id, read_as=pay[1], value=round(pay[0] / FACTOR[period], 2)))
+        if pay[1] != "annual":
+            converted[pay[1]] += 1
     stats = SalaryStats(
         currency=currency,
         period=period,

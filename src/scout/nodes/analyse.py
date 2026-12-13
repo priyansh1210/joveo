@@ -150,14 +150,8 @@ def measure_market(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
             evidence[name] = ids
     counts.sort(key=lambda c: (-c.count, c.name))
 
-    modes, mode_ids, notes = [], [], []
-    if request.work_mode and request.work_mode != "any":
-        # Adzuna has no work-arrangement filter, so measure instead of pretending to filter.
-        notes.append(
-            f"You asked for {request.work_mode} roles. The jobs API cannot filter by work arrangement, so the "
-            "search covers every posting for the role and place, and the brief reports how many ads mention "
-            "remote or hybrid work."
-        )
+    modes, mode_ids = [], []
+    if request.work_mode and request.work_mode != "any":  # no API filter for it: measure instead (write_brief says so)
         for phrase in ("remote", "hybrid"):
             try:
                 n, ids = ctx.jobs.count_postings(**query, phrase=phrase)
@@ -177,7 +171,7 @@ def measure_market(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
         work_mode_evidence=list(dict.fromkeys(mode_ids)),
         **recent,
     )
-    return {"market_counts": market, "errors": errors, "assumptions": notes}
+    return {"market_counts": market, "errors": errors}
 
 
 # --------------------------------------------------------------------------- aggregate (deterministic)
@@ -415,6 +409,13 @@ def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
     if stats.relevant < 10:
         notes.append(f"Limited data: {only(stats.relevant)} relevant postings, so every finding is directional.")
     notes.append("The hiring outlook uses demand-side signals only: the jobs API has no candidate-supply data.")
+    if request.work_mode and request.work_mode != "any":  # here, not in measure_market: every brief must say it
+        measured = (mc := state.get("market_counts")) and mc.work_mode
+        notes.append(
+            f"You asked for {request.work_mode} roles. The jobs API cannot filter by work arrangement, so the "
+            "search covers every posting for the role and place"
+            + (", and the brief reports how many ads mention remote or hybrid work." if measured else ".")
+        )
     if dropped := state.get("level_excluded", 0):
         notes.append(
             f"Seniority '{request.seniority}' was asked for: {plural(dropped, 'posting')} whose title states a "

@@ -75,10 +75,12 @@ def title_levels(title: str) -> set[str]:
 def conflicts_with_level(title: str, wanted: Seniority | None) -> bool:
     """True when the title states a level two or more steps from the one asked for: a Senior request drops
     Junior and Intern titles but keeps Lead ones. A title that states no level never conflicts, and a title
-    that states several conflicts only if all of them do."""
+    that states several conflicts only if all of them do. An intern request keeps only titles that say intern."""
     if wanted is None or wanted == "any":
         return False
     levels = title_levels(title)
+    if wanted == "intern":  # internships say so in the title; "SDE 2" (seen live for "SDE Intern") is a full job
+        return "intern" not in levels
     return bool(levels) and all(abs(_LADDER[lv] - _LADDER[wanted]) >= 2 for lv in levels)
 
 

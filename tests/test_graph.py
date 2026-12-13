@@ -266,6 +266,24 @@ def test_a_work_arrangement_asked_for_is_measured_not_pretended(make_context):
     assert verify_brief(brief) == []  # a fresh brief, with the new fact, passes the same check as the samples
 
 
+def test_a_work_arrangement_asked_is_noted_even_when_too_few_ads_to_measure(make_context):
+    llm = FakeLLM(
+        {
+            HiringRequest: [
+                HiringRequest(role="Data Analyst", location="Leeds", country_code="gb", work_mode="remote")
+            ],
+            ClarityAssessment: [CLEAR],
+            SearchPlan: [plan("gb", location="Leeds")],
+        }
+    )
+    jobs = FakeJobs(per_call=40, base=4)  # too few titled ads: measure_market returns before counting anything
+    brief = run(build_graph(InMemorySaver(serde=SERDE)), make_context(llm, jobs), {"raw_request": "x"}, "r")["brief"]
+
+    note = next(a for a in brief.run_notes.assumptions if "cannot filter by work arrangement" in a)
+    assert note.endswith("for the role and place.")  # and no promise of a count that never happened
+    assert not [f for f in brief.facts if "mentions 'remote'" in f.text]
+
+
 def test_no_work_arrangement_asked_means_no_extra_calls(make_context):
     llm = FakeLLM(
         {
