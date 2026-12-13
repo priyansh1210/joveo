@@ -31,7 +31,7 @@
 
 A customer success manager gets three questions with every new hiring campaign: *how competitive is this role here, what should we pay, and which skills should the ad lead with?* Answering them by hand takes hours and rarely comes with evidence.
 
-RoleRadar answers them in a couple of minutes. You type a role and a place; it asks about anything unclear, shows you its search plan, pulls real postings from the Adzuna jobs API, and writes a short brief: **how many jobs are open, what they pay, which skills employers want, and how hard the role will be to fill.** Every number in the brief comes from the postings and links back to them.
+RoleRadar answers them in a couple of minutes. You type a role and a place, optionally with a seniority or remote / hybrid; it asks about anything unclear, shows you its search plan, pulls real postings from the Adzuna jobs API, and writes a short brief: **how many jobs are open, what they pay, which skills employers want, and how hard the role will be to fill.** Every number in the brief comes from the postings and links back to them.
 
 <table>
 <tr>
@@ -198,7 +198,7 @@ pytest                 # about 7 seconds
 ruff check . && ruff format --check .
 ```
 
-**Clarity eval** (live model, needs keys): 23 labelled requests through the real "Request clear?" check. Latest run: [20/20 correct](docs/EVAL_CLARITY.md), with the question asked for each ambiguous one.
+**Clarity eval** (live model, needs keys): labelled requests through the real "Request clear?" check. Latest run, on the first 23: [20/20 correct](docs/EVAL_CLARITY.md), with the question asked for each ambiguous one. Nine hostile requests (typos, Hinglish, a prompt injection, a script tag, two roles at once) were added on 13 Dec and also check what each request was read as; their first run is pending.
 
 ```bash
 python evals/clarity_eval.py
