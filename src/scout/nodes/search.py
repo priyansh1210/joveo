@@ -11,12 +11,12 @@ from langgraph.types import interrupt
 from pydantic import ValidationError
 
 from scout import prompts
-from scout.analysis import only
+from scout.analysis import count_by, name_key, only
 from scout.cleaning import conflicts_with_level, is_relevant, no_data_arrived, remove_near_duplicates
 from scout.context import ScoutContext
 from scout.llm import LLMError
 from scout.markets import SUPPORTED_COUNTRIES, is_supported
-from scout.schemas import HiringRequest, Posting, SearchCall, SearchPlan, SearchResult
+from scout.schemas import Count, HiringRequest, Posting, SearchCall, SearchPlan, SearchResult
 from scout.state import ScoutState
 from scout.tools.search_jobs import MAX_RESULTS_PER_QUERY, make_search_jobs_tool
 
@@ -233,17 +233,26 @@ def fetch_postings(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
 # --------------------------------------------------------------------------- clean
 
 
+def _every_title(titles: list[str]) -> list[Count]:
+    """Every title, grouped by spelling, not a top few: the run note must add up to what was fetched. A title
+    with no Latin letters or digits keeps its own text as the key instead of being dropped."""
+    return count_by(titles, keyfn=lambda t: name_key(t) or t.strip().lower(), k=len(titles))[0]
+
+
 def clean_postings(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, Any]:
     """Drop re-posts and off-target titles. The 'enough postings?' edge counts only what survives."""
     plan = state["plan"]
     kept, removed = remove_near_duplicates(list(state.get("postings", {}).values()))
-    on_target = [p for p in kept if is_relevant(p.title, plan)]
     wanted = state["request"].seniority
-    relevant = sorted(
-        (p for p in on_target if not conflicts_with_level(p.title, wanted)),
-        key=lambda p: (p.created is not None, p.created),
-        reverse=True,
-    )
+    relevant, other_job, other_level = [], [], []
+    for p in kept:
+        if not is_relevant(p.title, plan):
+            other_job.append(p.title)
+        elif conflicts_with_level(p.title, wanted):
+            other_level.append(p.title)
+        else:
+            relevant.append(p)
+    relevant.sort(key=lambda p: (p.created is not None, p.created), reverse=True)
     ids = [p.id for p in relevant]
     # Frozen after the first pass, for fact F0: later passes may swap a posting for a newer repost of it, and
     # judge relevance with a broadened plan, so the market as requested must be counted now.
@@ -259,7 +268,7 @@ def clean_postings(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
     return {
         "relevant_ids": ids,
         "duplicates_removed": removed,
-        "level_excluded": len(on_target) - len(relevant),
+        "left_out": {"job": _every_title(other_job), "level": _every_title(other_level)},
         "errors": errors,
         **first,
     }

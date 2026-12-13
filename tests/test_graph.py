@@ -240,8 +240,30 @@ def test_a_seniority_asked_for_drops_titles_far_from_it_and_says_so(make_context
 
     titles = {out["postings"][i].title for i in out["relevant_ids"]}
     assert titles == {"Senior Data Analyst", "Data Analyst"}  # junior gone; titles with no level stay
-    assert out["level_excluded"] == 20
-    assert any("20 postings whose title states a level" in a for a in out["brief"].run_notes.assumptions)
+    assert [(c.name, c.count) for c in out["left_out"]["level"]] == [("Junior Data Analyst", 20)]
+    note = next(a for a in out["brief"].run_notes.assumptions if a.startswith("Of 60 postings fetched"))
+    assert note == (
+        "Of 60 postings fetched, 40 were kept. Left out: 20 as not at the senior level asked for "
+        "('Junior Data Analyst' 20)."
+    )
+
+
+def test_the_left_out_note_adds_up_to_every_posting_fetched(make_context):
+    llm = FakeLLM(
+        {
+            HiringRequest: [HiringRequest(role="Data Analyst", location="Bangalore", country_code="in")],
+            ClarityAssessment: [CLEAR],
+            SearchPlan: [
+                plan(titles=["Data Analyst", "Farm Manager", "Retail Manager", "Store Manager", "Data Entry Operator"])
+            ],
+        }
+    )
+    jobs = FakeJobs(per_call=10)
+    out = run(build_graph(InMemorySaver(serde=SERDE)), make_context(llm, jobs), {"raw_request": "x"}, "l")
+    jobs_left = sum(c.count for c in out["left_out"]["job"])
+    assert len(out["relevant_ids"]) + jobs_left + out["duplicates_removed"] == len(out["postings"])
+    note = next(a for a in out["brief"].run_notes.assumptions if a.startswith("Of "))
+    assert f"Left out: {jobs_left} as a different job (" in note and ", ...)" in note  # 4 titles: top 3 shown
 
 
 def test_a_work_arrangement_asked_for_is_measured_not_pretended(make_context):

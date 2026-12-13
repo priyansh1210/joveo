@@ -117,7 +117,7 @@ Both from 2026-12-13, live Gemini and Adzuna, saved in [`samples/`](samples/) as
 <table>
 <tr><th>Requirement</th><th>How</th><th>Where</th></tr>
 <tr><td colspan="3"><b>Must have</b></td></tr>
-<tr><td>✅ <code>StateGraph</code> with a typed state</td><td>19-field <code>TypedDict</code>, reducers on every field that fans in</td><td><a href="src/scout/state.py"><code>state.py</code></a>, <a href="src/scout/graph.py"><code>graph.py</code></a></td></tr>
+<tr><td>✅ <code>StateGraph</code> with a typed state</td><td>21-field <code>TypedDict</code>, reducers on every field that fans in</td><td><a href="src/scout/state.py"><code>state.py</code></a>, <a href="src/scout/graph.py"><code>graph.py</code></a></td></tr>
 <tr><td>✅ Pause with <code>interrupt()</code>, resume with <code>Command(resume=...)</code></td><td>Clarifying questions, in their own side-effect-free node</td><td><a href="src/scout/nodes/intake.py"><code>nodes/intake.py</code></a></td></tr>
 <tr><td>✅ Checkpointer, same-thread resume</td><td><code>SqliteSaver</code> on the server (survives restarts while its disk is kept), <code>InMemorySaver</code> in the CLI and tests</td><td><a href="src/scout/server.py"><code>server.py</code></a></td></tr>
 <tr><td>✅ Conditional edges for both decisions</td><td><code>after_clarity</code> ("Request clear?") and <code>after_clean</code> ("Enough postings?", at most 2 retries)</td><td><a href="src/scout/routing.py"><code>routing.py</code></a></td></tr>
@@ -298,7 +298,7 @@ graph TD
 | `relevant_ids` | `clean_postings` | The postings that survived deduplication and the relevance filter. |
 | `first_relevant_ids` | `clean_postings` (attempt 1) | The relevant postings of the search as requested, frozen before any broadening, so a broadened brief still reports that market first (fact F0). |
 | `duplicates_removed` | `clean_postings` | Reposts dropped. |
-| `level_excluded` | `clean_postings` | Postings whose title states a seniority far from the one asked for (reported in the run notes). |
+| `left_out` | `clean_postings` | Every dropped title, by reason: a different job, or a level far from the one asked for. The run notes turn it into one line that adds up to what was fetched. |
 | `skills` *(merge)* | `analyse_batch` | Posting id → skills; the fan-in from parallel batches. |
 | `market_counts` | `measure_market` | Jobs-API counts across full ad texts. |
 | `stats` | `aggregate` | `MarketStats`: every number in the brief. |

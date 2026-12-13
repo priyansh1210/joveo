@@ -345,6 +345,35 @@ def _source(p: Posting, currency: str) -> Source:
     )
 
 
+def _left_out(state: ScoutState) -> str | None:
+    """Where the fetched postings went, adding up: a reader who sees '203 keyword matches' and '17 relevant'
+    can tell the rest were other jobs, other levels or reposts. Titles only, so nothing here needs a source."""
+    left = state.get("left_out", {})
+    dups = state.get("duplicates_removed", 0)
+
+    def part(key: str, why: str) -> str | None:
+        titles = left.get(key, [])
+        if not (n := sum(t.count for t in titles)):
+            return None
+        top = ", ".join(f"'{t.name}' {t.count}" for t in titles[:3]) + (", ..." if len(titles) > 3 else "")
+        return f"{n:,} as {why} ({top})"
+
+    level = state["request"].seniority
+    parts = [
+        part("job", "a different job"),
+        part("level", f"not at the {level} level asked for"),
+        f"{dups:,} as reposts" if dups else None,
+    ]
+    if not (parts := [p for p in parts if p]):
+        return None
+    kept = len(state.get("relevant_ids", []))
+    return (
+        f"Of {len(state.get('postings', {})):,} postings fetched, {kept:,} were kept. Left out: "
+        + "; ".join(parts)
+        + "."
+    )
+
+
 def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, Any]:
     """LLM writes the prose around the computed facts; a validator rejects any number not in them."""
     ctx = runtime.context
@@ -416,11 +445,8 @@ def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
             "search covers every posting for the role and place"
             + (", and the brief reports how many ads mention remote or hybrid work." if measured else ".")
         )
-    if dropped := state.get("level_excluded", 0):
-        notes.append(
-            f"Seniority '{request.seniority}' was asked for: {plural(dropped, 'posting')} whose title states a "
-            "level far from it (e.g. junior for a senior role) were left out. Titles that state no level stay in."
-        )
+    if left := _left_out(state):
+        notes.append(left)
 
     all_notes = [*state.get("assumptions", []), *notes]
     # The relevant postings, plus any that F0 cites but a newer repost replaced, so every evidence id resolves.

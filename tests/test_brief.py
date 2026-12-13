@@ -255,7 +255,7 @@ def test_no_relevant_postings_gives_an_honest_empty_brief(make_context):
     brief = out["brief"]
     assert out["fetch_attempts"] == 3  # broadened twice first
     assert brief.facts[0].id == "F0"  # broadened: the market asked about comes first
-    assert "As requested (Bangalore, last 30 days): 'Data Analyst' none listed" in brief.facts[0].text
+    assert "As requested (Bangalore, last 30 days): 'Data Analyst' no keyword matches" in brief.facts[0].text
     assert "No relevant postings" in brief.facts[1].text
     assert brief.recommendations.salary_band is None and brief.outlook.confidence == "Low"
     assert len(brief.insights) == len(brief.facts) == 2  # padding cut: never more insights than facts

@@ -514,8 +514,9 @@ def requested_scope_fact(
         if c.error and not c.fetched:
             return f"'{c.what}' search failed"
         if c.total_available == 0:
-            return f"'{c.what}' none listed"
-        listed = f"{c.total_available:,} listed" if c.total_available is not None else f"{c.fetched:,} fetched"
+            return f"'{c.what}' no keyword matches"
+        # "matches", not "listed": the API matches the words anywhere in an ad, so most need not be this job
+        listed = f"{c.total_available:,} keyword matches" if c.total_available is not None else f"{c.fetched:,} fetched"
         return f"'{c.what}' {listed}" + (", ended early" if c.error else "")
 
     per_query = "; ".join(outcome(c) for c in first_calls)

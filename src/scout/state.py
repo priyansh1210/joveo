@@ -11,6 +11,7 @@ from typing import Annotated, TypedDict
 
 from scout.schemas import (
     ClarityAssessment,
+    Count,
     Fact,
     HiringRequest,
     MarketBrief,
@@ -48,7 +49,7 @@ class ScoutState(TypedDict, total=False):
     relevant_ids: list[str]  # clean_postings: ids that survived near-duplicate removal + relevance filter
     first_relevant_ids: list[str]  # clean_postings, attempt 1 only: relevant postings of the search as requested
     duplicates_removed: int  # clean_postings: reposts dropped (same title + company + location)
-    level_excluded: int  # clean_postings: titles stating a seniority far from the one asked for
+    left_out: dict[str, list[Count]]  # clean_postings (last pass): dropped titles by reason ('job', 'level')
 
     # --- analysis & brief (Steps 4-5) ---
     skills: Annotated[dict[str, list[str]], merge_dicts]  # analyse_batch (parallel): posting id -> skills

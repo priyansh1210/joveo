@@ -156,7 +156,8 @@ def test_requested_scope_fact_reports_the_market_asked_about():
     )
     assert f0.id == "F0" and f0.postings == 4 and f0.evidence == ["0", "1", "2", "3"]
     assert f0.text.startswith(
-        "As requested (Bengaluru, last 30 days): 'Data Analyst' 12 listed. Together 4 unique relevant postings. "
+        "As requested (Bengaluru, last 30 days): 'Data Analyst' 12 keyword matches. "
+        "Together 4 unique relevant postings. "
         "That is below the 30 needed"
     )
     assert "In the requested area, median disclosed pay was INR 1,000,000 per year (4 postings)." in f0.text
@@ -215,7 +216,7 @@ def test_requested_scope_fact_flags_a_partly_failed_search():
         period="annual",
         min_band=3,
     )
-    assert "'Nurse' 3 listed; 'RN' search failed. Together 3 unique relevant postings confirmed" in f0.text
+    assert "'Nurse' 3 keyword matches; 'RN' search failed. Together 3 unique relevant postings confirmed" in f0.text
     assert "there may be more" in f0.text
 
 
@@ -241,14 +242,17 @@ def _f0(first: list[Posting], calls: list[SearchCall]) -> Fact:
 def test_requested_scope_fact_keeps_each_count_with_its_own_title():
     # seen in review: 'Data Analyst' listed 5 and 'BI Analyst' 56, and F0 said 56 Data Analyst postings
     f0 = _f0([post(i) for i in range(8)], [_first_call("Data Analyst", 5, 5), _first_call("BI Analyst", 50, 56)])
-    assert "'Data Analyst' 5 listed; 'BI Analyst' 56 listed. Together 8 unique relevant postings." in f0.text
+    assert (
+        "'Data Analyst' 5 keyword matches; 'BI Analyst' 56 keyword matches. Together 8 unique relevant postings."
+        in f0.text
+    )
     assert "there may be more" not in f0.text and f0.postings == 8
 
 
 def test_a_later_page_timeout_keeps_the_postings_that_arrived():
     # page 1 brought 50 postings (8 relevant), then page 2 timed out: a partial result, not a failure
     f0 = _f0([post(i) for i in range(8)], [_first_call("Data Analyst", 50, 120, error="timeout")])
-    assert "'Data Analyst' 120 listed, ended early. Together 8 unique relevant postings confirmed" in f0.text
+    assert "'Data Analyst' 120 keyword matches, ended early. Together 8 unique relevant postings confirmed" in f0.text
     assert "could not be measured" not in f0.text and f0.postings == 8 and len(f0.evidence) == 8
 
 
