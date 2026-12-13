@@ -111,9 +111,9 @@ def measure_market(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
         ).skills
     except LLMError as exc:
         errors.append(f"measure_market: LLM unavailable, measured only skills seen in snippets ({exc})")
-        proposed = []
+        proposed = None
     candidates: dict[str, str] = {}  # merge key -> display name
-    for raw in [*seen[:RESERVED_OBSERVED], *proposed, *seen[RESERVED_OBSERVED:]]:
+    for raw in [*seen[:RESERVED_OBSERVED], *(proposed or []), *seen[RESERVED_OBSERVED:]]:
         if (sk := parse_skill(raw)) and sk[0] not in candidates and _measurable(sk[1]):
             candidates[sk[0]] = sk[1]
 
@@ -149,7 +149,9 @@ def measure_market(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
             counts.append(Count(name=name, count=n, share=round(n / base, 3)))
             evidence[name] = ids
     counts.sort(key=lambda c: (-c.count, c.name))
-    market = MarketCounts(title=title, base=base, skills=counts, evidence=evidence, **recent)
+    market = MarketCounts(
+        title=title, base=base, skills=counts, evidence=evidence, model_proposed=proposed is not None, **recent
+    )
     return {"market_counts": market, "errors": errors}
 
 
@@ -183,6 +185,16 @@ def aggregate(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, An
         )
 
     totals = [c.total_available for c in state.get("search_log", []) if c.total_available is not None]
+    counts = state.get("market_counts")
+    # Seen live with Gemini overloaded: 3 of 4 batches and the skill proposal failed, Python was never measured,
+    # yet the skills read "High". A partial list must say so where the skills are shown.
+    expected = min(len(relevant), MAX_ANALYSED)
+    unread = expected - len(state.get("skills", {}))
+    gaps = []
+    if unread and unread >= expected / 2:
+        gaps.append(f"skills could not be read from {unread:,} of {expected:,} postings")
+    if counts and counts.skills and not counts.model_proposed:
+        gaps.append("the model could not suggest skills beyond those seen in the ad snippets")
     stats, facts = build_stats_and_facts(
         relevant,
         state.get("skills", {}),
@@ -192,7 +204,8 @@ def aggregate(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, An
         period=period,
         place=place,
         total_available=max(totals) if totals else None,
-        counts=state.get("market_counts"),
+        counts=counts,
+        skill_gaps=" and ".join(gaps),
     )
     first_calls = [c for c in state.get("search_log", []) if c.attempt == 1]
     if state.get("fetch_attempts", 1) > 1 and first_calls:  # broadened: report the market asked about first

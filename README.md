@@ -414,7 +414,7 @@ All settings are read from `.env`; see [`.env.example`](.env.example).
 - **No pay for Singapore.** Adzuna's Singapore salary figures (mostly 960 to 3,120, even for software engineers) match no pay period, while every other country returns annual pay. The brief reports no band there and says why, rather than guess a conversion.
 - **No currency conversion.** Pay is reported in the currency of the country searched. If you ask for another currency, the brief says it would need an exchange rate the data does not include.
 - **Adzuna coverage.** Only Adzuna's supported countries work; any other (e.g. "Tokyo") stops with a clear message instead of searching a different country. Postings that one employer reposts through several agencies can survive deduplication.
-- **Free-tier speed.** When a key's daily quota is exhausted, failover adds seconds per call. A full run takes about 1–3 minutes. When Gemini itself is overloaded (503/504 on every model, seen on 13 Dec), a run can take several minutes; it slows down but still finishes.
+- **Free-tier speed.** When a key's daily quota is exhausted, failover adds seconds per call. A full run takes about 1–3 minutes. When Gemini itself is overloaded (503/504 on every model, seen on 13 Dec), a run can take several minutes; it slows down but still finishes. An overloaded call waits 20 seconds and runs the chain once more, and if skills still could not be read, the brief says the skill list may be incomplete and tags those skills Medium, not High.
 
 ---
 

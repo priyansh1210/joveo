@@ -244,6 +244,7 @@ class MarketCounts(BaseModel):
     last_14_days: int | None = None
     skills: list[Count] = Field(default_factory=list)  # count = ads whose full text has the phrase; share = /base
     evidence: dict[str, list[str]] = Field(default_factory=dict)  # skill -> up to 20 matching posting ids
+    model_proposed: bool = True  # False: the LLM could not suggest skills, so only snippet skills were measured
 
 
 class MarketStats(BaseModel):

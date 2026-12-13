@@ -323,6 +323,7 @@ def build_stats_and_facts(
     place: str,
     total_available: int | None,
     counts: MarketCounts | None = None,
+    skill_gaps: str = "",
 ) -> tuple[MarketStats, list[Fact]]:
     """All statistics, and the numbered facts the brief writer is allowed to use."""
     ids = [p.id for p in relevant]
@@ -339,6 +340,8 @@ def build_stats_and_facts(
     else:
         skills = snippet_skills
         basis = f"ad snippets of {len(skills_by_posting)} analysed postings (LLM extraction)"
+    if skill_gaps:  # shown wherever the skills are: the brief must not present a partial list as complete
+        basis += f"; the list may be incomplete: {skill_gaps}"
     market = max(n, counts.base) if counts else n
     sample_recency = recency(relevant, today)
     use_api_recency = bool(counts and counts.base > n and counts.last_7_days is not None)
@@ -436,7 +439,7 @@ def build_stats_and_facts(
                 f"{sk.name} appears in the full ad text of {sk.count:,} of {counts.base:,} postings titled "
                 f"'{counts.title}' ({sk.share:.0%}).",
                 counts.base,
-                confidence(counts.base),
+                confidence(counts.base, bool(skill_gaps)),  # each count is exact; the list around it is partial
                 counts.evidence.get(sk.name, []),
             )
     elif skills and analysed:
@@ -447,9 +450,11 @@ def build_stats_and_facts(
             add(
                 f"{sk.name} is requested in {sk.count:,} of {analysed:,} analysed postings ({sk.share:.0%}).",
                 analysed,
-                confidence(analysed, thin),
+                confidence(analysed, thin or bool(skill_gaps)),
                 with_skill,
             )
+    if skill_gaps and skills:
+        add(f"The skill list may be incomplete: {skill_gaps}, so a common skill can be missing.", analysed, "Low", [])
     if titles:
         top_t = ", ".join(f"'{t.name}' ({t.count})" for t in titles[:3])
         add(f"Most common job titles: {top_t}.", n, confidence(n), ids)

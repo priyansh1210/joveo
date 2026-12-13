@@ -44,6 +44,7 @@ QUOTA_PAUSE_S = 3600
 # row (one per key) cost about a minute before the fallback model was reached. So a 503 skips the model's other
 # keys for that call, and the model goes to the back of the chain for this long.
 OVERLOAD_PAUSE_S = 300
+OVERLOAD_RETRY_S = 20  # if a model answered 503, wait this long and run the whole chain once more
 
 
 class LLMError(RuntimeError):
@@ -151,27 +152,37 @@ class ScoutLLM:
             return self._clients[i]
 
     def _invoke(self, build: Any, messages: list[BaseMessage], what: str) -> Any:
-        """Try each model/key in order; return the first success, or raise one readable LLMError."""
+        """Try each model/key in order; return the first success, or raise one readable LLMError.
+        If a model was overloaded, the whole chain runs once more after a pause: a 503 usually clears within a
+        minute, and seen live, calls that gave up at once lost 3 of 4 skill batches in one overloaded minute."""
         failures: dict[str, list[str]] = {}  # reason -> labels, so 12 identical quota errors read as one line
-        now = time.monotonic()
-        busy: set[str] = set()  # models that answered 503 in this call: their other keys would only 503 too
-        # Recently overloaded models move to the back (stable sort), but are never skipped: they may be all we have.
-        order = sorted(range(len(self.slots)), key=lambda i: self.overloaded.get(self.slots[i][0], 0.0) > now)
-        for i in order:
-            model, label = self.slots[i][0], self.labels[i]
-            if self.exhausted.get(i, 0.0) > now or model in busy:
-                continue
-            try:
-                return build(self._client(i)).invoke(messages)
-            except Exception as exc:  # quota, overload, malformed output: move on to the next model/key
-                reason = short_error(exc)
-                if "per day" in reason:
-                    self.exhausted[i] = time.monotonic() + QUOTA_PAUSE_S
-                elif "overloaded" in reason:
-                    busy.add(model)
-                    self.overloaded[model] = time.monotonic() + OVERLOAD_PAUSE_S
-                failures.setdefault(reason.split(", resets")[0], []).append(label)
-                log.warning("%s failed on %s: %s", what, label, reason)
+        for chain_pass in range(2):
+            if chain_pass:
+                log.warning("%s: models overloaded, trying the chain again in %ss", what, OVERLOAD_RETRY_S)
+                time.sleep(OVERLOAD_RETRY_S)
+            now = time.monotonic()
+            busy: set[str] = set()  # models that answered 503 in this pass: their other keys would only 503 too
+            # Recently overloaded models go to the back (stable sort), but are never skipped: they may be all we have.
+            order = sorted(range(len(self.slots)), key=lambda i: self.overloaded.get(self.slots[i][0], 0.0) > now)
+            for i in order:
+                model, label = self.slots[i][0], self.labels[i]
+                if self.exhausted.get(i, 0.0) > now or model in busy:
+                    continue
+                try:
+                    return build(self._client(i)).invoke(messages)
+                except Exception as exc:  # quota, overload, malformed output: move on to the next model/key
+                    reason = short_error(exc)
+                    if "per day" in reason:
+                        self.exhausted[i] = time.monotonic() + QUOTA_PAUSE_S
+                    elif "overloaded" in reason:
+                        busy.add(model)
+                        self.overloaded[model] = time.monotonic() + OVERLOAD_PAUSE_S
+                    labels = failures.setdefault(reason.split(", resets")[0], [])
+                    if label not in labels:  # the second pass repeats a label: list it once
+                        labels.append(label)
+                    log.warning("%s failed on %s: %s", what, label, reason)
+            if not busy:  # only quota or malformed output: waiting would not help
+                break
         detail = "; ".join(f"{reason}: {', '.join(labels)}" for reason, labels in failures.items())
         raise LLMError(f"{what}: every model failed ({detail or 'all are out of daily quota'})")
 

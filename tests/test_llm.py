@@ -112,7 +112,35 @@ def test_overloaded_models_are_still_tried_when_nothing_else_is_left(settings):
         llm._invoke(lambda m: m, [HumanMessage("hi")], "test")
     with pytest.raises(LLMError, match="overloaded"):
         llm._invoke(lambda m: m, [HumanMessage("hi")], "test")
-    assert calls == ["m1", "m1"]  # demoted, never skipped: a busy model may still answer
+    assert calls == ["m1"] * 4  # demoted, never skipped (a busy model may still answer); two passes per call
+
+
+def test_an_overloaded_chain_is_tried_once_more_after_a_pause(settings, monkeypatch):
+    # seen live: every model answered 503 for a moment, and calls that gave up at once lost 3 of 4 skill batches
+    waits, calls, m1_down = [], [], [True]
+    monkeypatch.setattr(llm_module.time, "sleep", waits.append)
+
+    def m1(_):
+        calls.append("m1")
+        if m1_down[0]:
+            m1_down[0] = False  # the overload clears during the pause
+            raise RuntimeError(OVERLOADED)
+        return AIMessage(content="m1")
+
+    llm = _llm_with(settings, m1, slots=[("m1", 0)])
+    assert llm._invoke(lambda m: m, [HumanMessage("hi")], "test").content == "m1"
+    assert calls == ["m1", "m1"] and waits == [llm_module.OVERLOAD_RETRY_S]
+
+
+def test_quota_failures_do_not_wait_for_a_second_pass(settings, monkeypatch):
+    waits, calls = [], []
+    monkeypatch.setattr(llm_module.time, "sleep", waits.append)
+    llm = _llm_with(
+        settings, _recorder(calls, "m1", "429 RESOURCE_EXHAUSTED GenerateRequestsPerDay limit: 20"), slots=[("m1", 0)]
+    )
+    with pytest.raises(LLMError):
+        llm._invoke(lambda m: m, [HumanMessage("hi")], "test")
+    assert calls == ["m1"] and waits == []  # waiting 20 s cannot bring back a daily quota
 
 
 def test_daily_quota_failures_are_skipped_on_later_calls(settings):

@@ -8,11 +8,18 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from langchain_core.messages import AIMessage
 
+from scout import llm as llm_module
 from scout.config import Settings
 from scout.context import ScoutContext
 from scout.llm import LLMError
 from scout.schemas import Posting, SearchResult
 from scout.tools.adzuna import AdzunaError
+
+
+@pytest.fixture(autouse=True)
+def no_overload_pause(monkeypatch):
+    """The LLM chain waits before retrying an overloaded pass; tests must not sleep through it."""
+    monkeypatch.setattr(llm_module, "OVERLOAD_RETRY_S", 0)
 
 
 class FakeLLM:

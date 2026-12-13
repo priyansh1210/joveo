@@ -157,6 +157,28 @@ def test_skills_are_measured_across_full_ad_texts(make_context):
     sql = next(f for f in brief.facts if f.text.startswith("SQL"))
     assert "50 of 63" in sql.text and sql.postings == 63 and sql.confidence == "High"
     assert any("PostgreSQL" in e for e in brief.run_notes.errors)  # a failed count is reported, not fatal
+    assert "may be incomplete" not in brief.stats.skills_basis  # every batch and the proposal worked
+
+
+def test_a_partial_skill_list_says_so_and_is_not_high_confidence(make_context):
+    # seen live with Gemini overloaded: skill extraction failed and Python was never measured, yet skills read High
+    proposed = SkillCandidates(skills=["SQL", "Power BI"])
+    jobs = FakeJobs(base=63, skill_counts={"SQL": 50, "Power BI": 25})
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)),
+        make_context(FakeLLM(responses({SkillCandidates: [proposed], BatchSkills: []})), jobs),  # every batch fails
+        {"raw_request": "x"},
+        "partial-skills",
+    )
+    brief = out["brief"]
+    expected = brief.stats.relevant
+    assert f"may be incomplete: skills could not be read from {expected} of {expected} postings" in (
+        brief.stats.skills_basis
+    )
+    sql = next(f for f in brief.facts if f.text.startswith("SQL"))
+    assert "50 of 63" in sql.text and sql.confidence == "Medium"  # the count is exact; the list is partial
+    caveat = next(f for f in brief.facts if f.text.startswith("The skill list may be incomplete"))
+    assert caveat.confidence == "Low"
 
 
 def test_observed_skills_keep_their_slots_when_the_model_proposes_many(make_context):
