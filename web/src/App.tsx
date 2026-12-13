@@ -1,17 +1,15 @@
 import { useEffect } from 'react'
 import { BRIEF_TABS, type BriefTab, OUTLOOK } from './briefMeta'
+import Architecture from './components/Architecture'
 import Brief, { RunNotes } from './components/Brief'
 import Examples from './components/Examples'
 import { Mark, RadarDoodle, Squiggle, Star } from './components/Doodles'
-import GraphView from './components/GraphView'
 import PauseCard from './components/PauseCard'
 import RequestForm from './components/RequestForm'
 import StepLog from './components/StepLog'
 import { useRoute } from './route'
 import { primary } from './ui'
-import { batches, type Finished, nodeStatuses, retries, type RunState, useRun } from './useRun'
-
-const MAX_RETRIES = 2 // mirrors settings.max_fetch_retries on the server
+import { type Finished, type RunState, useRun } from './useRun'
 
 export default function App() {
   const { run, finished, start, answer, reset, showExample } = useRun()
@@ -38,6 +36,7 @@ export default function App() {
         <nav aria-label="Pages" className="flex gap-1.5 sm:gap-2">
           <NavLink href="#/" current={page === 'research'}>Research</NavLink>
           {finished && <NavLink href="#/brief" current={page !== 'research'}>Brief</NavLink>}
+          {page === 'research' && <Architecture run={run} />}
         </nav>
       </header>
 
@@ -68,7 +67,7 @@ function Research({ run, finished, start, answer, reset, showExample }: {
   showExample: (f: Finished) => void
 }) {
   const busy = run.phase === 'running' || run.phase === 'paused'
-  const idle = run.phase === 'idle' && !run.steps.length // nothing to show beside the graph yet, so it takes the full width
+  const idle = run.phase === 'idle' && !run.steps.length // no run yet: nothing to follow
   return (
     <>
       <section className="no-print grid items-center gap-10 pt-8 pb-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
@@ -82,13 +81,10 @@ function Research({ run, finished, start, answer, reset, showExample }: {
         </div>
       </section>
 
-      <section className="bg-ink p-5 text-sheet sm:p-8 lg:p-10" aria-labelledby="agent-heading">
+      {!idle && <section className="bg-ink p-5 text-sheet sm:p-8 lg:p-10" aria-labelledby="agent-heading">
         <h2 id="agent-heading" className="display inked mb-7 text-4xl sm:text-5xl">Watch the agent work</h2>
-        <div className={`grid gap-6 ${idle ? '' : 'xl:grid-cols-[minmax(0,1.6fr)_minmax(20rem,1fr)]'}`}>
-          <div className="h-[38rem] min-w-0 sm:h-[30rem]">
-            <GraphView status={nodeStatuses(run)} batches={batches(run)} retries={retries(run)} maxRetries={MAX_RETRIES} />
-          </div>
-          {!idle && <aside className="space-y-5">
+        <div className="grid items-start gap-8 xl:grid-cols-2">
+          <div className="space-y-5 xl:order-2">
             {run.phase === 'running' && run.message && (
               <p role="status" className="flex items-center gap-3 bg-sheet px-5 py-3 font-semibold text-ink">
                 <span aria-hidden className="size-2.5 animate-pulse rounded-full bg-marigold" />
@@ -104,12 +100,12 @@ function Research({ run, finished, start, answer, reset, showExample }: {
                 <button type="button" onClick={reset} className={`mt-5 ${primary}`}>Try another request</button>
               </div>
             )}
-            {run.steps.length > 0 && (
-              <StepLog steps={run.steps} waiting={run.pause ? (run.pause.type === 'clarification' ? 'clarify' : 'review_plan') : undefined} />
-            )}
-          </aside>}
+          </div>
+          {run.steps.length > 0 && (
+            <StepLog steps={run.steps} waiting={run.pause ? (run.pause.type === 'clarification' ? 'clarify' : 'review_plan') : undefined} />
+          )}
         </div>
-      </section>
+      </section>}
     </>
   )
 }

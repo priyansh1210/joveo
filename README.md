@@ -74,9 +74,9 @@ Both from 2026-12-13, live Gemini and Adzuna, saved in [`samples/`](samples/) as
 
 ## 📸 See it
 
-**The agent at work.** Each step lights up as it runs. Here it has stopped at the first pause: the request named a whole field and a whole state, so it asks before it searches.
+**The agent at work.** The **Architecture** button opens the whole graph at any time, even mid-run, and each step lights up as it runs. Here it has stopped at the first pause, asking which kind of engineer before it searches; the questions themselves wait on the research page, beside a log of every step.
 
-<img src="docs/assets/agent-pause.jpg" alt="The research page mid-run: the agent graph with the first three steps done, the Ask you step waiting, and a card asking which kind of engineer and which city in Texas" width="100%">
+<img src="docs/assets/architecture.jpg" alt="The Architecture view mid-run: the agent graph with the first three steps done and the Ask you step waiting for an answer" width="100%">
 
 <table>
 <tr>
@@ -89,7 +89,7 @@ Both from 2026-12-13, live Gemini and Adzuna, saved in [`samples/`](samples/) as
 </td>
 <td width="50%" valign="top">
 
-**The research page.** One input, one option (review the plan first), and the live graph below.
+**The research page.** One input, one option (review the plan first), and finished examples to open instantly. The graph stays behind the Architecture button.
 
 <img src="docs/assets/research.jpg" alt="The research page: a large headline, the search box and a radar illustration">
 
