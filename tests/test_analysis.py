@@ -172,8 +172,37 @@ def test_requested_scope_fact_when_the_first_search_failed():
         period="annual",
         min_band=3,
     )
-    assert f0.text.startswith("As requested ('Nurse' in Leeds, last 30 days), the search found none relevant:")
-    assert f0.postings == 0 and f0.evidence == [] and "median" not in f0.text
+    # a failure must never read as an empty local market
+    assert f0.text.startswith(
+        "As requested ('Nurse' in Leeds, last 30 days), the search failed (timeout), so the requested market "
+        "could not be measured"
+    )
+    assert "none relevant" not in f0.text and f0.postings == 0 and f0.confidence == "Low"
+
+
+def test_requested_scope_fact_flags_a_partly_failed_search():
+    ok = SearchCall(
+        attempt=1,
+        what="Nurse",
+        where="Leeds",
+        country="gb",
+        max_days_old=30,
+        requested=50,
+        fetched=3,
+        total_available=3,
+    )
+    bad = ok.model_copy(update={"what": "RN", "fetched": 0, "total_available": None, "error": "HTTP 503"})
+    f0 = requested_scope_fact(
+        [post(i) for i in range(3)],
+        [ok, bad],
+        country="United Kingdom",
+        needed=30,
+        wider="x",
+        currency="GBP",
+        period="annual",
+        min_band=3,
+    )
+    assert "listed 3 postings, 3 relevant (1 of 2 searches failed, so this may be an undercount)" in f0.text
 
 
 def test_unreadable_feed_reports_no_pay_rather_than_a_wrong_band():

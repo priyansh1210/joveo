@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from datetime import timedelta
 
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
@@ -100,10 +101,38 @@ def test_a_broadened_brief_opens_with_the_market_asked_about(make_context):
     brief = out["brief"]
     assert out["fetch_attempts"] == 3
     f0 = brief.facts[0]
-    assert f0.id == "F0" and set(f0.evidence) == set(out["first_search_ids"]) & set(out["relevant_ids"])
+    assert f0.id == "F0" and f0.evidence == out["first_relevant_ids"]
     assert "As requested ('Data Analyst' in Bangalore, last 30 days)" in f0.text
     assert "median disclosed pay" in f0.text  # the first search alone had enough salaries for its own figure
     assert "> **Search widened.** As requested" in render_markdown(brief)
+
+
+class RepostingJobs(FakeJobs):
+    """Every search returns the same jobs (same title, employer and place), each call a newer copy with new ids:
+    like a wider search finding fresh reposts of the city postings."""
+
+    def search_postings(self, **kwargs):
+        result = super().search_postings(**kwargs)
+        calls = len(self.calls)
+        for i, p in enumerate(result.postings):
+            p.company, p.location = f"Employer {i}", "Bangalore"
+            p.created = p.created + timedelta(minutes=calls)
+        return result
+
+
+def test_f0_counts_the_first_search_even_when_reposts_replace_its_postings(make_context):
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)),
+        make_context(FakeLLM(responses()), RepostingJobs(per_call=5)),
+        {"raw_request": "x"},
+        "reposts",
+    )
+    brief = out["brief"]
+    first = out["first_relevant_ids"]
+    assert first and not set(first) & set(out["relevant_ids"])  # every city posting was replaced by a repost
+    f0 = brief.facts[0]
+    assert f0.postings == len(first) and f0.evidence == first  # still counted, as the city search found them
+    assert set(first) <= {src.id for src in brief.sources}  # and each one can be opened in the brief
 
 
 def test_skills_are_measured_across_full_ad_texts(make_context):

@@ -470,6 +470,13 @@ def requested_scope_fact(
     A national salary band answers a different question from a city one, so the requested market comes first."""
     call = first_calls[0]
     scope = f"'{call.what}' in {call.where or country}, last {call.max_days_old} days"
+    failed = [c for c in first_calls if c.error]
+    if len(failed) == len(first_calls):  # no data at all: never let a failure read as an empty market
+        text = (
+            f"As requested ({scope}), the search failed ({failed[0].error}), so the requested market could not "
+            f"be measured; this brief uses a wider search: {wider}."
+        )
+        return Fact(id="F0", text=text, postings=0, confidence="Low", evidence=[])
     listed = max((c.total_available for c in first_calls if c.total_available is not None), default=None)
     relevant = f"{len(first)} relevant" if first else "none relevant"
     if listed == 0:
@@ -478,6 +485,8 @@ def requested_scope_fact(
         found = f"the jobs API listed {listed:,} postings, {relevant}"
     else:
         found = f"the search found {relevant}"
+    if failed:
+        found += f" ({len(failed)} of {len(first_calls)} searches failed, so this may be an undercount)"
     text = (
         f"As requested ({scope}), {found}: below the {needed} needed, "
         f"so the rest of this brief uses a wider search: {wider}."

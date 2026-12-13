@@ -195,10 +195,9 @@ def aggregate(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, An
     )
     first_calls = [c for c in state.get("search_log", []) if c.attempt == 1]
     if state.get("fetch_attempts", 1) > 1 and first_calls:  # broadened: report the market asked about first
-        first_ids = set(state.get("first_search_ids", []))
         titles = ", ".join(f"'{t}'" for t in plan.title_variants)
         f0 = requested_scope_fact(
-            [p for p in relevant if p.id in first_ids],
+            [postings[i] for i in state.get("first_relevant_ids", []) if i in postings],
             first_calls,
             country=country,
             needed=runtime.context.settings.min_relevant_postings,
@@ -354,6 +353,9 @@ def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
     notes.append("The hiring outlook uses demand-side signals only: the jobs API has no candidate-supply data.")
 
     all_notes = [*state.get("assumptions", []), *notes]
+    # The relevant postings, plus any that F0 cites but a newer repost replaced, so every evidence id resolves.
+    f0_ids = facts["F0"].evidence if "F0" in facts else []
+    source_ids = list(dict.fromkeys([*state.get("relevant_ids", []), *f0_ids]))
     brief = MarketBrief(
         role=request.role or "",
         location=place,
@@ -382,6 +384,6 @@ def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
             assumptions=all_notes,
             errors=[*state.get("errors", []), *errors],
         ),
-        sources=[_source(state["postings"][i], stats.salary.currency) for i in state.get("relevant_ids", [])],
+        sources=[_source(state["postings"][i], stats.salary.currency) for i in source_ids],
     )
     return {"brief": brief, "assumptions": notes, "errors": errors}

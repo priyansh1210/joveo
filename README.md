@@ -283,7 +283,7 @@ graph TD
 | `search_log` *(add)* | `fetch_postings` | An audit record of every tool call: query, place, count, error. |
 | `postings` *(merge)* | `fetch_postings` | All postings, keyed by id, so duplicate ids collapse as they arrive. |
 | `relevant_ids` | `clean_postings` | The postings that survived deduplication and the relevance filter. |
-| `first_search_ids` | `fetch_postings` (attempt 1) | What the search as requested returned, so a broadened brief still reports that market first (fact F0). |
+| `first_relevant_ids` | `clean_postings` (attempt 1) | The relevant postings of the search as requested, frozen before any broadening, so a broadened brief still reports that market first (fact F0). |
 | `duplicates_removed` | `clean_postings` | Reposts dropped. |
 | `skills` *(merge)* | `analyse_batch` | Posting id → skills; the fan-in from parallel batches. |
 | `market_counts` | `measure_market` | Jobs-API counts across full ad texts. |

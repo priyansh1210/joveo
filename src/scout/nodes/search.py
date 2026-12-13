@@ -223,8 +223,6 @@ def fetch_postings(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
         "postings": found,
         "search_log": search_log,
         "fetch_attempts": attempt,
-        # Kept so a broadened brief can still report the market that was asked about (fact F0).
-        **({"first_search_ids": list(found)} if attempt == 1 else {}),
         "errors": errors,
         "assumptions": assumptions,
     }
@@ -242,7 +240,11 @@ def clean_postings(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
         key=lambda p: (p.created is not None, p.created),
         reverse=True,
     )
-    return {"relevant_ids": [p.id for p in relevant], "duplicates_removed": removed}
+    ids = [p.id for p in relevant]
+    # Frozen after the first pass, for fact F0: later passes may swap a posting for a newer repost of it, and
+    # judge relevance with a broadened plan, so the market as requested must be counted now.
+    first = {"first_relevant_ids": ids} if state.get("fetch_attempts", 1) == 1 else {}
+    return {"relevant_ids": ids, "duplicates_removed": removed, **first}
 
 
 # --------------------------------------------------------------------------- broaden

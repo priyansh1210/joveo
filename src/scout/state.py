@@ -46,7 +46,7 @@ class ScoutState(TypedDict, total=False):
     search_log: Annotated[list[SearchCall], operator.add]  # fetch_postings: audit of every tool call
     postings: Annotated[dict[str, Posting], merge_dicts]  # fetch_postings: all postings, deduped by id
     relevant_ids: list[str]  # clean_postings: ids that survived near-duplicate removal + relevance filter
-    first_search_ids: list[str]  # fetch_postings, attempt 1 only: what the search as requested returned
+    first_relevant_ids: list[str]  # clean_postings, attempt 1 only: relevant postings of the search as requested
     duplicates_removed: int  # clean_postings: reposts dropped (same title + company + location)
 
     # --- analysis & brief (Steps 4-5) ---
