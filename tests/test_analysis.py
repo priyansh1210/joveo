@@ -156,6 +156,13 @@ def test_outlook_labels_follow_the_rubric():
     assert label == "Hard to fill" and conf == "Low" and "niche" in factors[0]
 
 
+def test_recency_is_not_scored_in_a_window_shorter_than_30_days():
+    # seen live: a plan edited to 7 days scored "100% posted in the last 7 days (+1)", true by construction
+    _, factors, _ = _stats(100, 60, window=7)[0]
+    assert "recency not scored: the search covers only 7 days (+0)" in factors
+    assert not any("active hiring" in f for f in factors)
+
+
 def test_outlook_confidence_never_high_without_supply_data():
     assert _stats(300, 200)[0][2] == "Medium"
 

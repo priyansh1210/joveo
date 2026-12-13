@@ -269,7 +269,11 @@ def outlook(stats: MarketStats, broadened: bool) -> tuple[OutlookLabel, list[str
     else:
         factors.append(f"demand concentrated: {stats.distinct_employers:,} distinct employers (+0)")
     fresh = stats.share_last_7_days
-    if fresh >= 0.4:
+    if stats.window_days < 30:
+        # The 40% bar assumes a 30-day window (an even spread puts about 23% in the last 7 days). In a shorter
+        # window the share is high by construction: seen live, a 7-day plan scored "100% in the last 7 days".
+        factors.append(f"recency not scored: the search covers only {stats.window_days} days (+0)")
+    elif fresh >= 0.4:
         score += 1
         factors.append(f"active hiring: {fresh:.0%} posted in the last 7 days (+1)")
     else:
