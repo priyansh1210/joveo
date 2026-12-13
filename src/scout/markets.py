@@ -40,12 +40,11 @@ def currency_for(country_code: str) -> str:
 
 # Pay-period detection. Adzuna usually annualises pay, but some postings carry raw hourly or monthly figures
 # (seen live: GB care roles at 13.0, i.e. GBP/hour). A value below `hourly_max` is read as hourly, below
-# `monthly_max` as monthly, otherwise as annual. Limits are per currency because pay levels differ: INR
-# 600,000 is a normal *annual* salary, while BRL and MXN salaries are commonly quoted per month.
+# `monthly_max` as monthly, otherwise as annual. Limits are per currency because pay levels differ: BRL and
+# MXN salaries are commonly quoted per month. INR is not here: see ANNUAL_ONLY.
 # shortcut: fixed thresholds misread extreme outliers (e.g. a 2,000 USD 'salary'); upgrade by reading the
 # period from the description text if misreads show up in real briefs.
 PERIOD_LIMITS: dict[str, tuple[float, float]] = {  # currency -> (hourly_max, monthly_max)
-    "INR": (2_000, 150_000),
     "BRL": (500, 40_000),
     "MXN": (1_000, 150_000),
     "PLN": (500, 40_000),
@@ -53,6 +52,14 @@ PERIOD_LIMITS: dict[str, tuple[float, float]] = {  # currency -> (hourly_max, mo
 }
 DEFAULT_PERIOD_LIMITS = (200, 10_000)  # USD, GBP, EUR, CAD, AUD, NZD, SGD, CHF
 HOURS_PER_YEAR = 2080  # 40 h x 52 weeks: the same factor Adzuna itself uses to annualise hourly pay
+
+
+# Currencies whose jobs-API figures are always yearly, with the lowest yearly pay a real job could carry.
+# Checked 2026-12-13 on adzuna.in: an ad its page shows as "12000 per month" (SDE Intern) arrives as 144,000,
+# and ads with 10,000-20,000 are labelled "per year" by Adzuna itself. Reading small INR figures as monthly
+# (the old rule) multiplied intern stipends by 12, so INR is never converted. A yearly midpoint below the
+# floor is an entry error (e.g. 864, from an ad reading "0.0000864 lacs/annum"), and is excluded, not guessed.
+ANNUAL_ONLY: dict[str, float] = {"INR": 36_000}  # INR 3,000 a month
 
 
 # Currencies whose salary figures from the jobs API can't be read as any one period, so they are not reported.

@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 from datetime import date
 
-from scout.markets import HOURS_PER_YEAR, UNREADABLE_PAY, period_limits
+from scout.markets import ANNUAL_ONLY, HOURS_PER_YEAR, UNREADABLE_PAY, period_limits
 from scout.schemas import (
     Confidence,
     Count,
@@ -167,6 +167,8 @@ def annual_pay(p: Posting, currency: str) -> tuple[float, PayPeriod] | None:
     bounds = [b for b in (p.salary_min, p.salary_max) if b is not None and b > 0]
     if not bounds:
         return None
+    if currency in ANNUAL_ONLY:
+        return (min(bounds) + max(bounds)) / 2, "annual"
     periods = {_period(b, currency) for b in bounds}
     if len(periods) > 1:
         raise ValueError(f"min and max read as different pay periods: {bounds}")
@@ -183,7 +185,7 @@ def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "an
     """Median and middle 50% of employer-disclosed pay, in one currency and one period."""
     points: list[PayPoint] = []
     converted: Counter[str] = Counter()
-    disclosed = predicted = inconsistent = unreadable = 0
+    disclosed = predicted = inconsistent = unreadable = too_low = 0
     for p in postings:
         has_pay = p.salary_min is not None or p.salary_max is not None
         if not has_pay:
@@ -200,6 +202,9 @@ def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "an
         except ValueError:
             inconsistent += 1
             continue
+        if pay and pay[0] < ANNUAL_ONLY.get(currency, 0):
+            too_low += 1
+            continue
         if pay:
             points.append(PayPoint(posting_id=p.id, read_as=pay[1], value=round(pay[0] / FACTOR[period], 2)))
             if pay[1] != "annual":
@@ -214,6 +219,7 @@ def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "an
         converted=dict(converted),
         inconsistent_excluded=inconsistent,
         unreadable_excluded=unreadable,
+        too_low_excluded=too_low,
     )
     if points:  # drop implausible values (junk or equity-only roles) relative to the median of the rest
         mid = statistics.median(pt.value for pt in points)

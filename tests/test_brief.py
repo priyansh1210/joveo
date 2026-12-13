@@ -367,4 +367,4 @@ def test_published_pay_keeps_cents_so_it_matches_the_value_used():
     hourly = Posting(id="h", title="Barista", query="Barista", salary_min=22.5, salary_max=24.0)
     assert _source(hourly, "USD").pay == "USD 22.50-24"  # not "USD 22-24" beside a used value of 22.50
     annual = Posting(id="a", title="Data Analyst", query="Data Analyst", salary_min=700_000, salary_max=900_000)
-    assert _source(annual, "INR").pay == "INR 700,000-900,000"
+    assert _source(annual, "INR").pay == "INR 700,000-900,000 a year"  # Adzuna India pay is always yearly

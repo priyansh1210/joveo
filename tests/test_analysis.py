@@ -90,6 +90,20 @@ def test_inr_annual_salary_is_not_mistaken_for_monthly():
     assert salary_stats([post(1, 600_000, 600_000)], "INR").converted == {}
 
 
+def test_inr_pay_is_always_yearly_as_the_jobs_api_gives_it():
+    # Seen live on adzuna.in: an SDE Intern ad shown as "12000 per month" arrives as 144,000 (already yearly).
+    # The old rule read it as monthly and multiplied by 12 again (1,728,000).
+    s = salary_stats([post(1, 144_000, 144_000), post(2, 60_000, 100_000), post(3, 200_000, 300_000)], "INR")
+    assert s.converted == {} and s.n == 3
+    assert s.median == 144_000
+
+
+def test_inr_yearly_pay_below_any_real_wage_is_excluded_not_inflated():
+    # Seen live: 864 (an ad reading "0.0000864 lacs/annum") and 10,000-20,000 labelled "per year" by Adzuna.
+    s = salary_stats([post(1, 864, 864), post(2, 10_000, 20_000), post(3, 144_000, 144_000)], "INR")
+    assert s.too_low_excluded == 2 and s.n == 1 and s.median == 144_000
+
+
 def test_salary_evidence_is_exactly_the_salaries_used():
     postings = [
         post("a", 50_000, 60_000),

@@ -232,6 +232,7 @@ class SalaryStats(BaseModel):
     inconsistent_excluded: int = 0  # min and max read as different periods (e.g. 37 and 25,949): unusable
     outliers_excluded: int = 0  # below a quarter or above 4x the median (e.g. a 'USD 2,000' founding role)
     unreadable_excluded: int = 0  # disclosed, but in a feed whose figures match no pay period (markets.UNREADABLE_PAY)
+    too_low_excluded: int = 0  # yearly figure below any real yearly pay (markets.ANNUAL_ONLY), e.g. 864 INR
     points: list[PayPoint] = Field(default_factory=list)  # exactly the n salaries behind median, p25 and p75
 
 

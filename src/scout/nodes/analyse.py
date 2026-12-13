@@ -24,7 +24,7 @@ from scout.analysis import (
 )
 from scout.context import ScoutContext
 from scout.llm import LLMError
-from scout.markets import SUPPORTED_COUNTRIES, UNREADABLE_PAY, currency_for
+from scout.markets import ANNUAL_ONLY, SUPPORTED_COUNTRIES, UNREADABLE_PAY, currency_for
 from scout.schemas import (
     BatchSkills,
     BriefDraft,
@@ -254,6 +254,11 @@ def aggregate(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, An
         notes.append(
             f"{plural(s.inconsistent_excluded, 'posting')} had a min and max in different pay periods; excluded."
         )
+    if s.too_low_excluded:
+        notes.append(
+            f"{plural(s.too_low_excluded, 'posting')} gave yearly pay below {s.currency} "
+            f"{ANNUAL_ONLY[s.currency]:,.0f} (e.g. a monthly wage entered as yearly); excluded, not guessed."
+        )
     if s.unreadable_excluded:
         notes.append(f"Pay not reported for {plural(s.unreadable_excluded, 'posting')}: {UNREADABLE_PAY[s.currency]}.")
     if s.outliers_excluded:
@@ -333,6 +338,8 @@ def _source(p: Posting, currency: str) -> Source:
     if bounds and not p.salary_is_predicted:
         # cents only when the ad has them: "USD 22.50-24" for hourly pay, "INR 700,000-900,000" stays whole
         pay = f"{currency} " + "-".join(f"{b:,.2f}" if b % 1 else f"{b:,.0f}" for b in bounds)
+        if currency in ANNUAL_ONLY:  # say so: Adzuna's own page may show the same pay per month
+            pay += " a year"
     return Source(
         id=p.id,
         title=p.title,
