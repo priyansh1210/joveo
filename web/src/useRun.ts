@@ -17,7 +17,7 @@ export interface RunState {
 const initial: RunState = { phase: 'idle', steps: [] }
 
 /** The last finished brief. Kept for the browser session, so the brief page survives a reload. */
-export interface Finished { brief: Brief; markdown: string }
+export interface Finished { brief: Brief; markdown: string; example?: boolean } // example: a saved sample, not this visitor's run
 const SAVED = 'roleradar-brief'
 const CURRENT = 'roleradar-run' // the run this tab is following, so a reload can re-attach to it
 const RECONNECTS = 6 // failed tries in a row, 2 s apart then doubling up to 15 s: about a minute, enough for a restart
@@ -185,12 +185,18 @@ export function useRun() {
     [drive, run.threadId],
   )
 
+  /** Open a saved sample as the current brief. A run in progress carries on, and its brief replaces this when done. */
+  const showExample = useCallback((f: Finished) => {
+    setFinished(f)
+    remember(SAVED, JSON.stringify(f))
+  }, [])
+
   const reset = useCallback(() => {
     thread.current = undefined
     remember(CURRENT, null)
     setRun(initial)
   }, [])
-  return { run, finished, start, answer, reset }
+  return { run, finished, start, answer, reset, showExample }
 }
 
 /** Status of each graph node, derived from the steps: what the graph view lights up. */

@@ -16,6 +16,8 @@ COPY src/ src/
 # -c constraints.txt: the exact versions CI tested, not whatever is newest on the day of a deploy.
 RUN pip install -c constraints.txt -e .
 COPY --from=web /web/dist web/dist
+# The saved sample runs, served as example briefs that need no model or jobs-API call.
+COPY samples/ samples/
 # Hugging Face Spaces runs as uid 1000. It must be able to write .data (checkpoints, preferences) and .cache (LLM cache).
 RUN useradd -m -u 1000 scout && mkdir -p .data .cache && chown scout .data .cache
 USER scout

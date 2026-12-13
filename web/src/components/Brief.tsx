@@ -23,7 +23,7 @@ function download(name: string, text: string, type: string) {
 }
 
 /** The brief a CSM hands to the client: one tab on screen at a time, all three when printed. */
-export default function Brief({ brief: b, markdown, tab, focus }: { brief: BriefT; markdown: string; tab: BriefTab; focus?: string }) {
+export default function Brief({ brief: b, markdown, tab, focus, example }: { brief: BriefT; markdown: string; tab: BriefTab; focus?: string; example?: boolean }) {
   const [allSources, setAllSources] = useState(false)
   const { stats: st, recommendations: rec } = b
   const s = st.salary
@@ -51,6 +51,11 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
       <article className={sheet}>
         <Star className="absolute -top-7 right-10 w-16 rotate-12 sm:w-20" />
         <header>
+          {example && (
+            <p className="no-print mb-4 w-fit bg-chip px-4 py-2 text-sm font-semibold">
+              Example: a saved run from {b.generated_on}, opened without calling the model or the jobs API. Run notes show how it went.
+            </p>
+          )}
           <p className="text-sm font-semibold text-ink-soft">Hiring market brief, {b.generated_on}</p>
           <h1 className="display inked mt-3 max-w-[16ch] text-5xl sm:text-6xl">{b.role} in {b.location}</h1>
           <p className="mt-4 text-ink-soft">

@@ -39,6 +39,7 @@ log = logging.getLogger(__name__)
 
 DATA_DIR = PROJECT_ROOT / ".data"
 WEB_DIST = PROJECT_ROOT / "web" / "dist"
+SAMPLES_DIR = PROJECT_ROOT / "samples"
 MAX_PARALLEL_BATCHES = 3  # Send fan-out width: stays under free-tier per-minute LLM limits
 MAX_ACTIVE_RUNS = 2  # a public demo must not let a crowd burn the free LLM quota at once
 KEEPALIVE_SECONDS = 15  # a comment line while a slow model thinks, so proxies don't close an idle stream
@@ -293,6 +294,42 @@ def brief_markdown(thread_id: str) -> str:
     if snap["type"] != "done":
         raise HTTPException(404, "No brief yet")
     return snap["markdown"]
+
+
+@lru_cache
+def _examples() -> dict[str, dict[str, Any]]:
+    """The saved sample runs (samples/<id>/<name>.json + .md), served as finished briefs.
+    Opening one calls no model and no jobs API: a visitor sees a full brief at once, even with the free quota out."""
+    found: dict[str, dict[str, Any]] = {}
+    for md in sorted(SAMPLES_DIR.glob("*/*.md")):
+        if (js := md.with_suffix(".json")).is_file():
+            found[md.parent.name] = {
+                "brief": json.loads(js.read_text(encoding="utf-8")),
+                "markdown": md.read_text(encoding="utf-8"),
+            }
+    return found
+
+
+@app.get("/api/examples")
+def list_examples() -> list[dict[str, Any]]:
+    found = [
+        {
+            "id": name,
+            "role": ex["brief"]["role"],
+            "location": ex["brief"]["location"],
+            "questions": len(ex["brief"]["run_notes"]["questions_and_answers"]),
+        }
+        for name, ex in _examples().items()
+    ]
+    return sorted(found, key=lambda e: e["questions"])  # the straight-through run first, then the one that paused
+
+
+@app.get("/api/examples/{name}")
+def get_example(name: str) -> dict[str, Any]:
+    # Looked up by name in what was found on disk, never joined into a path, so ../ can't reach other files.
+    if (ex := _examples().get(name)) is None:
+        raise HTTPException(404, "No such example")
+    return ex
 
 
 @app.get("/api/graph")

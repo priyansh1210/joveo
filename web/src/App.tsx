@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { BRIEF_TABS, type BriefTab, OUTLOOK } from './briefMeta'
 import Brief, { RunNotes } from './components/Brief'
+import Examples from './components/Examples'
 import { Mark, RadarDoodle, Squiggle, Star } from './components/Doodles'
 import GraphView from './components/GraphView'
 import PauseCard from './components/PauseCard'
@@ -13,7 +14,7 @@ import { batches, type Finished, nodeStatuses, retries, type RunState, useRun } 
 const MAX_RETRIES = 2 // mirrors settings.max_fetch_retries on the server
 
 export default function App() {
-  const { run, finished, start, answer, reset } = useRun()
+  const { run, finished, start, answer, reset, showExample } = useRun()
   const route = useRoute()
   const page = route[0] === 'brief' ? (route[1] === 'notes' ? 'notes' : 'brief') : 'research'
   const sub = route[1] ?? ''
@@ -42,7 +43,7 @@ export default function App() {
 
       <main>
         {page === 'research' ? (
-          <Research run={run} finished={finished} start={start} answer={answer} reset={reset} />
+          <Research run={run} finished={finished} start={start} answer={answer} reset={reset} showExample={showExample} />
         ) : !finished ? (
           <section className="mx-auto max-w-xl py-24 text-center">
             <Star className="mx-auto mb-6 w-20" />
@@ -54,16 +55,17 @@ export default function App() {
         ) : page === 'notes' ? (
           <RunNotes brief={finished.brief} />
         ) : (
-          <Brief key={finished.brief.generated_on + finished.brief.role} brief={finished.brief} markdown={finished.markdown} tab={tab} focus={focus} />
+          <Brief key={finished.brief.generated_on + finished.brief.role} brief={finished.brief} markdown={finished.markdown} tab={tab} focus={focus} example={finished.example} />
         )}
       </main>
     </div>
   )
 }
 
-function Research({ run, finished, start, answer, reset }: {
+function Research({ run, finished, start, answer, reset, showExample }: {
   run: RunState; finished?: Finished
   start: (request: string, reviewPlan: boolean) => void; answer: (a: unknown) => void; reset: () => void
+  showExample: (f: Finished) => void
 }) {
   const busy = run.phase === 'running' || run.phase === 'paused'
   const idle = run.phase === 'idle' && !run.steps.length // nothing to show beside the graph yet, so it takes the full width
@@ -72,6 +74,7 @@ function Research({ run, finished, start, answer, reset }: {
       <section className="no-print grid items-center gap-10 pt-8 pb-14 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <div>
           <RequestForm busy={busy} onStart={start} />
+          <Examples onOpen={showExample} />
         </div>
         <div className="relative mx-auto hidden w-full max-w-[26rem] lg:block">
           <RadarDoodle className="w-full rotate-3" />
@@ -92,7 +95,7 @@ function Research({ run, finished, start, answer, reset }: {
                 {run.message}
               </p>
             )}
-            {run.phase === 'done' && finished && <BriefReady finished={finished} />}
+            {run.phase === 'done' && finished && !finished.example && <BriefReady finished={finished} />}
             {run.pause && <PauseCard pause={run.pause} onAnswer={answer} />}
             {(run.phase === 'error' || run.phase === 'stopped') && (
               <div role="alert" className="border-[5px] border-coral bg-sheet p-6 text-ink">

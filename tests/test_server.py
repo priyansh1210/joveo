@@ -14,7 +14,7 @@ from pydantic import SecretStr
 from conftest import FakeJobs, FakeLLM
 from scout import server
 from scout.graph import SERDE, build_graph
-from scout.schemas import BatchSkills, BriefDraft, ClarityAssessment, HiringRequest, SearchPlan
+from scout.schemas import BatchSkills, BriefDraft, ClarityAssessment, HiringRequest, MarketBrief, SearchPlan
 from test_brief import echo_skills, good_draft
 from test_graph import CLEAR, UNCLEAR, plan
 
@@ -135,3 +135,15 @@ def test_graph_shape_for_the_live_view(client):
 def test_health_answers_uptime_monitors_that_use_head(client):
     assert client.get("/api/health").status_code == 200
     assert client.head("/api/health").status_code == 200
+
+
+def test_saved_samples_are_served_as_example_briefs_without_a_run(client):
+    listed = {e["id"]: e for e in client.get("/api/examples").json()}
+    assert set(listed) == {"clear-data-analyst-bangalore", "ambiguous-engineer-texas"}
+    assert listed["clear-data-analyst-bangalore"]["questions"] == 0  # went straight through
+    assert listed["ambiguous-engineer-texas"]["questions"] > 0  # the pause is visible in its run notes
+    for name in listed:
+        ex = client.get(f"/api/examples/{name}").json()
+        MarketBrief.model_validate(ex["brief"])  # the UI renders it like a fresh brief, so it must still fit the schema
+        assert ex["markdown"].startswith("#")
+    assert client.get("/api/examples/nope").status_code == 404

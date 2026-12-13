@@ -106,3 +106,17 @@ export async function fetchGraph(): Promise<GraphShape> {
   if (!res.ok) throw new Error('Could not load the agent graph')
   return res.json()
 }
+
+/** A saved sample run, opened as a finished brief: no model or jobs-API call. */
+export interface ExampleInfo { id: string; role: string; location: string; questions: number }
+
+export async function fetchExamples(): Promise<ExampleInfo[]> {
+  const res = await fetch('/api/examples')
+  return res.ok ? res.json() : []
+}
+
+export async function fetchExample(id: string): Promise<{ brief: Brief; markdown: string }> {
+  const res = await fetch(`/api/examples/${encodeURIComponent(id)}`)
+  if (!res.ok) throw new Error('Could not load the example')
+  return res.json()
+}

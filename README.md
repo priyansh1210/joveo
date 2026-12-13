@@ -58,7 +58,7 @@ Python computes every statistic as a numbered fact. The model writes prose aroun
 
 ### Two real runs, side by side
 
-Both from 2026-12-13, live Gemini and Adzuna, saved in [`samples/`](samples/) as JSON and Markdown with the full transcript.
+Both from 2026-12-13, live Gemini and Adzuna, saved in [`samples/`](samples/) as JSON and Markdown with the full transcript. Both also open instantly in the [live app](https://roleradar-qepy.onrender.com/): press an example under the request box. That calls no model and no jobs API, so it works even when the free quota is out.
 
 | | 🟢 Clear request | 🟠 Ambiguous request |
 |---|---|---|
