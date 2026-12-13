@@ -111,6 +111,21 @@ def test_skills_are_measured_across_full_ad_texts(make_context):
     assert any("PostgreSQL" in e for e in brief.run_notes.errors)  # a failed count is reported, not fatal
 
 
+def test_observed_skills_keep_their_slots_when_the_model_proposes_many(make_context):
+    # Twelve model guesses used to fill every slot first, so skills seen in the postings were never measured.
+    guesses = SkillCandidates(skills=[f"Guess Skill {i}" for i in range(12)])
+    jobs = FakeJobs(base=63, skill_counts={"SQL": 50, "PostgreSQL": 30})
+    run(
+        build_graph(InMemorySaver(serde=SERDE)),
+        make_context(FakeLLM(responses({SkillCandidates: [guesses]})), jobs),
+        {"raw_request": "x"},
+        "slots",
+    )
+    measured = [c["phrase"] for c in jobs.count_calls if c["phrase"]]
+    assert {"SQL", "PostgreSQL"} <= set(measured)  # observed in every snippet: measured, not crowded out
+    assert len(measured) == 12  # the slot budget is unchanged
+
+
 def test_skills_fall_back_to_snippets_when_too_few_titles_match(make_context):
     jobs = FakeJobs(base=4)
     out = run(

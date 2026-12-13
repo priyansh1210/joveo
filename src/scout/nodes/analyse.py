@@ -52,6 +52,8 @@ MAX_ANALYSED = 300
 MIN_BAND_POSTINGS = 3  # fewer disclosed salaries than this: no salary band is recommended
 MIN_SKILL_BASE = 10  # fewer postings with the role in their title: count skills from snippets instead
 MAX_MEASURED = 12  # skills counted across full ad texts: one jobs-API call each
+# Slots kept for the skills seen most often in the postings, so a model's guesses can't crowd them out.
+RESERVED_OBSERVED = MAX_MEASURED // 2
 BRIEF_ATTEMPTS = 2  # the writer gets one retry with the validator's complaints, then templates fill the gaps
 
 
@@ -93,7 +95,8 @@ def measure_market(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
     - recency: the same count for the last 7 and 14 days (a sample's order is the API's ranking, not random);
     - skills: postings whose FULL ad text has the phrase. The API returns 500-character snippets (live:
       SQL visible in 2 of 10 snippets, but in 32 of 63 'Data Analyst' ads), so snippets under-report skills.
-    The LLM proposes which skills to measure; the jobs API's counts decide every number."""
+    Half the slots go to the skills seen most in the snippets, the rest to skills the LLM proposes; the jobs
+    API's counts decide every number."""
     ctx = runtime.context
     request, plan = state["request"], state["plan"]
     title, where = request.role or plan.title_variants[0], plan.location
@@ -107,7 +110,7 @@ def measure_market(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
         errors.append(f"measure_market: LLM unavailable, measured only skills seen in snippets ({exc})")
         proposed = []
     candidates: dict[str, str] = {}  # merge key -> display name
-    for raw in [*proposed, *seen]:
+    for raw in [*seen[:RESERVED_OBSERVED], *proposed, *seen[RESERVED_OBSERVED:]]:
         if (sk := parse_skill(raw)) and sk[0] not in candidates and _measurable(sk[1]):
             candidates[sk[0]] = sk[1]
 
