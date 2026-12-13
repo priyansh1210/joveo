@@ -256,7 +256,7 @@ graph TD
 | 🟧 | `clarify` | **Pause 1.** `interrupt()` with the questions; resumes with `Command(resume=answers)`. |
 | 🟪 | `plan_search` | Title variants, location, country, date range, target count, relevance keywords. |
 | 🟧 | `review_plan` | **Pause 2.** Approve, edit fields, or describe a change in words (applied by the model). |
-| 🟥 | `fetch_postings` | The model is bound to the `search_jobs` tool and chooses its calls. Arguments are validated, then run, and every call is logged. |
+| 🟥 | `fetch_postings` | The model is bound to the `search_jobs` tool and chooses its calls (which titles, how many results). Arguments are validated, then run, and every call is logged. Country, location and date range always come from the approved plan, so the model can't search somewhere you didn't approve. |
 | ⬜ | `clean_postings` | Removes duplicates (by id, then by title + company + location) and filters for relevance. If no search returned any data after the last retry, the jobs API was down: the run stops with that message instead of writing a brief about a market nobody measured. |
 | 🟪 | `broaden_search` | Wider titles, a wider area, then a longer window, never narrower. At most 2 retries. |
 | 🟪 | `analyse_batch` | Runs in parallel through `Send`, one per 50 postings: extracts skills per posting. |

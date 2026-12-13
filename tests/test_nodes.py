@@ -3,10 +3,13 @@
 from __future__ import annotations
 
 import pytest
+from langchain_core.messages import AIMessage
+from langgraph.runtime import Runtime
 
+from conftest import FakeJobs, FakeLLM
 from scout.nodes.analyse import _measurable
 from scout.nodes.intake import _normalise_answers
-from scout.nodes.search import _ensure_broader, _guard_args
+from scout.nodes.search import _ensure_broader, _guard_args, fetch_postings
 from scout.schemas import HiringRequest, SearchPlan
 
 PLAN = SearchPlan(
@@ -40,6 +43,31 @@ def test_tool_args_from_the_model_are_validated():
     assert args["max_results"] == 50  # unparseable number falls back instead of crashing
     assert args["country"] == "in" and args["max_days_old"] == 30  # the plan stays authoritative
     assert args["where"] == "Bangalore"
+
+
+def test_the_model_cannot_move_the_search_away_from_the_approved_location():
+    # the plan approved Bangalore; a tool call for Mumbai (or for the whole country) still searches Bangalore
+    for where in ("Mumbai", ""):
+        assert _guard_args({"what": "Data Analyst", "where": where, "country": "in"}, PLAN, 50)["where"] == "Bangalore"
+
+
+def test_an_approved_location_is_the_one_that_reaches_the_jobs_api(make_context):
+    class MovesToMumbai(FakeLLM):
+        def with_tools(self, tools, messages):
+            return AIMessage(
+                content="",
+                tool_calls=[
+                    {
+                        "name": "search_jobs",
+                        "id": "1",
+                        "args": {"what": "Data Analyst", "where": "Mumbai", "country": "in"},
+                    }
+                ],
+            )
+
+    jobs = FakeJobs(per_call=3)
+    fetch_postings({"plan": PLAN}, Runtime(context=make_context(MovesToMumbai({}), jobs)))
+    assert [c["where"] for c in jobs.calls] == ["Bangalore"]
 
 
 def test_broadening_never_narrows_even_if_the_model_proposes_it():

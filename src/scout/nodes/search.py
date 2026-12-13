@@ -153,16 +153,18 @@ def review_plan(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
 
 
 def _guard_args(args: dict[str, Any], plan: SearchPlan, per_query: int) -> dict[str, Any]:
-    """The model chooses *what* to search; the plan stays authoritative for country and date range."""
-    if str(args.get("country", "")).lower() != plan.country_code:
-        log.info("tool call country %r overridden to plan country %r", args.get("country"), plan.country_code)
+    """The model chooses *what* to search; the approved plan stays authoritative for where and when.
+    Location changes go through review_plan (the user) or broaden_search (logged), never a tool argument."""
+    for key, value in (("country", plan.country_code), ("where", plan.location)):
+        if str(args.get(key, "")).strip().lower() != value.lower():
+            log.info("tool call %s %r overridden to plan %s %r", key, args.get(key), key, value)
     try:
         max_results = int(args.get("max_results") or per_query)
     except (TypeError, ValueError):  # model output is untrusted: "about 100" must not crash the run
         max_results = per_query
     return {
         "what": str(args.get("what") or plan.title_variants[0]),
-        "where": str(args.get("where", plan.location)),
+        "where": plan.location,
         "country": plan.country_code,
         "max_days_old": plan.max_days_old,
         "max_results": max_results,
