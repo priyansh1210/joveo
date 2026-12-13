@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 
-from scout.cleaning import is_relevant, remove_near_duplicates
+import pytest
+
+from scout.cleaning import conflicts_with_level, is_relevant, remove_near_duplicates
 from scout.schemas import Posting, SearchPlan
 
 
@@ -50,3 +52,24 @@ def test_generic_keywords_alone_do_not_make_a_title_relevant():
     )
     assert is_relevant("Senior Data Analyst", plan)
     assert not is_relevant("Sr Product Performance Specialist, Farm Data", plan)
+
+
+@pytest.mark.parametrize(
+    ("title", "wanted", "dropped"),
+    [
+        ("Junior Data Analyst", "senior", True),  # two steps below
+        ("Data Analyst Intern", "senior", True),
+        ("Lead Data Analyst", "senior", False),  # one step: senior searches keep leads
+        ("Data Analyst", "senior", False),  # no level stated: always kept
+        ("Senior Data Analyst", "junior", True),
+        ("Graduate Data Analyst", "intern", False),
+        ("Head of Data", "mid", True),
+        ("Senior / Junior Data Analyst", "junior", False),  # states several: kept if any fits
+        ("Junior Data Analyst", None, False),  # no seniority asked for
+        ("Junior Data Analyst", "any", False),
+        ("Sr. Data Analyst", "junior", True),  # abbreviations count
+        ("Data Entry Operator", "senior", False),  # "entry" names the job here, not a level
+    ],
+)
+def test_seniority_drops_only_titles_that_state_a_level_far_from_the_one_asked(title, wanted, dropped):
+    assert conflicts_with_level(title, wanted) is dropped

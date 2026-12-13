@@ -36,12 +36,11 @@ def verify_brief(b: MarketBrief) -> list[str]:
     sources = {src.id: src for src in b.sources}
     broadened = notes.fetch_attempts > 1
 
-    # 1. Every posting a fact points at is in the evidence, with a link to open it. The one exception is a skill
-    #    counted across the jobs API's full index: its example postings are real Adzuna ids, but may lie outside
-    #    the fetched sample (the brief says so beside them).
-    full_index = tuple(f"{sk.name} appears in the full ad text of " for sk in st.skills)
+    # 1. Every posting a fact points at is in the evidence, with a link to open it. The exception is a count over
+    #    the jobs API's full index (skills, work arrangement): every such fact says "full ad text", and its example
+    #    postings are real Adzuna ids that may lie outside the fetched sample (the brief says so beside them).
     for f in b.facts:
-        if f.text.startswith(full_index):
+        if "full ad text" in f.text:
             continue
         if missing := [i for i in f.evidence if i not in sources]:
             problems.append(f"{f.id} cites postings that are not in the sources: {missing[:5]}")

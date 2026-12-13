@@ -465,6 +465,15 @@ def build_stats_and_facts(
             )
     if skill_gaps and skills:
         add(f"The skill list may be incomplete: {skill_gaps}, so a common skill can be missing.", analysed, "Low", [])
+    if counts and counts.work_mode:  # only when the request named a work arrangement
+        said = " and ".join(f"'{c.name}' in {c.count:,} ({c.share:.0%})" for c in counts.work_mode)
+        add(
+            f"Of the {counts.base:,} postings titled '{counts.title}', the full ad text mentions {said}: "
+            "a mention, not a confirmed work arrangement.",
+            counts.base,
+            confidence(counts.base, True),  # a mention is a mixed signal ("not remote" also mentions it)
+            counts.work_mode_evidence,
+        )
     if titles:
         top_t = ", ".join(f"'{t.name}' ({t.count})" for t in titles[:3])
         add(f"Most common job titles: {top_t}.", n, confidence(n), ids)

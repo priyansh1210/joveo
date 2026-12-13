@@ -245,6 +245,9 @@ class MarketCounts(BaseModel):
     skills: list[Count] = Field(default_factory=list)  # count = ads whose full text has the phrase; share = /base
     evidence: dict[str, list[str]] = Field(default_factory=dict)  # skill -> up to 20 matching posting ids
     model_proposed: bool = True  # False: the LLM could not suggest skills, so only snippet skills were measured
+    # Asked only when the request names a work arrangement: ads whose full text mentions 'remote' / 'hybrid'
+    work_mode: list[Count] = Field(default_factory=list)
+    work_mode_evidence: list[str] = Field(default_factory=list)  # up to 20 matching posting ids per phrase
 
 
 class MarketStats(BaseModel):

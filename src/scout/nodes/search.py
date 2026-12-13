@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from scout import prompts
 from scout.analysis import only
-from scout.cleaning import is_relevant, no_data_arrived, remove_near_duplicates
+from scout.cleaning import conflicts_with_level, is_relevant, no_data_arrived, remove_near_duplicates
 from scout.context import ScoutContext
 from scout.llm import LLMError
 from scout.markets import SUPPORTED_COUNTRIES, is_supported
@@ -237,8 +237,10 @@ def clean_postings(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
     """Drop re-posts and off-target titles. The 'enough postings?' edge counts only what survives."""
     plan = state["plan"]
     kept, removed = remove_near_duplicates(list(state.get("postings", {}).values()))
+    on_target = [p for p in kept if is_relevant(p.title, plan)]
+    wanted = state["request"].seniority
     relevant = sorted(
-        (p for p in kept if is_relevant(p.title, plan)),
+        (p for p in on_target if not conflicts_with_level(p.title, wanted)),
         key=lambda p: (p.created is not None, p.created),
         reverse=True,
     )
@@ -254,7 +256,13 @@ def clean_postings(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
             f"The jobs API returned no data in any of {len(calls)} searches over {attempt} attempts "
             f"(last error: {calls[-1].error}), so no brief was written: try again in a few minutes."
         )
-    return {"relevant_ids": ids, "duplicates_removed": removed, "errors": errors, **first}
+    return {
+        "relevant_ids": ids,
+        "duplicates_removed": removed,
+        "level_excluded": len(on_target) - len(relevant),
+        "errors": errors,
+        **first,
+    }
 
 
 # --------------------------------------------------------------------------- broaden

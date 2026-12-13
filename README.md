@@ -298,6 +298,7 @@ graph TD
 | `relevant_ids` | `clean_postings` | The postings that survived deduplication and the relevance filter. |
 | `first_relevant_ids` | `clean_postings` (attempt 1) | The relevant postings of the search as requested, frozen before any broadening, so a broadened brief still reports that market first (fact F0). |
 | `duplicates_removed` | `clean_postings` | Reposts dropped. |
+| `level_excluded` | `clean_postings` | Postings whose title states a seniority far from the one asked for (reported in the run notes). |
 | `skills` *(merge)* | `analyse_batch` | Posting id → skills; the fan-in from parallel batches. |
 | `market_counts` | `measure_market` | Jobs-API counts across full ad texts. |
 | `stats` | `aggregate` | `MarketStats`: every number in the brief. |
@@ -388,6 +389,8 @@ Every row is covered by an offline test. The agent was also run live on inputs c
 | Niche role or small place | Broadens at most twice, then continues with Low tags and says so | `test_too_few_postings_broadens_at_most_twice` |
 | Vague request | Pauses with 1–3 questions | `test_ambiguous_request_pauses_then_resumes_on_same_thread` |
 | Vague answer | Asks once more, then proceeds on stated assumptions | `test_vague_answers_stop_after_max_rounds_and_proceed_on_assumptions` |
+| A seniority asked for ("Senior Data Analyst") | Titles that state a level two or more steps away are dropped (a senior search drops Junior and Intern, keeps Lead); titles with no level stay; the count is in the run notes | `test_a_seniority_asked_for_drops_titles_far_from_it_and_says_so` |
+| Remote, hybrid or on-site asked for | The jobs API can't filter on it, so the brief **measures** it instead: how many full ads mention remote and hybrid, worded as mentions, and the run notes say why | `test_a_work_arrangement_asked_for_is_measured_not_pretended` |
 | Hourly, monthly or mixed pay; no pay at all | Normalised and recorded; no band when there is too little data | `test_hourly_pay_is_annualised_and_recorded`, `test_min_and_max_in_different_periods_are_excluded_not_averaged`, `test_facts_with_no_postings_say_so_and_never_invent_pay` |
 | Jobs API 429, 5xx or timeouts | Exponential backoff; partial results kept (a search cut off after page 1 still counts what arrived); errors in the run notes. If no search returns any data, the run stops with a clear message rather than a brief | `test_retries_rate_limit_then_succeeds`, `test_keeps_partial_results_when_a_later_page_keeps_failing`, `test_a_later_page_timeout_keeps_the_postings_that_arrived`, `test_jobs_api_outage_ends_gracefully` |
 | Malformed or invented model output | Retries with the error, then the next model (every model on every key), then a fallback built from the facts | `test_invented_numbers_are_rejected_then_replaced_from_facts`, `test_chain_tries_every_model_on_every_key_in_order`, `test_llm_outage_during_analysis_still_yields_a_brief` |

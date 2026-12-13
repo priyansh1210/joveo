@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from datetime import UTC, datetime
 
-from scout.schemas import Posting, SearchCall, SearchPlan
+from scout.schemas import Posting, SearchCall, SearchPlan, Seniority
 
 _NON_WORD = re.compile(r"[^a-z0-9+#]+")
 _OLDEST = datetime.min.replace(tzinfo=UTC)
@@ -55,6 +55,31 @@ def relevance_terms(plan: SearchPlan) -> list[frozenset[str]]:
     terms = [frozenset(_words(k)) for k in plan.relevance_keywords]
     terms = [t for t in terms if t and not t <= _GENERIC]  # a lone generic word can't define relevance
     return terms or [frozenset({w}) for t in plan.title_variants for w in _words(t) - _GENERIC]
+
+
+# Levels on one ladder, and the title words that state them. Most titles state no level ("Data Analyst").
+_LADDER = {"intern": 0, "junior": 1, "mid": 2, "senior": 3, "lead": 4}
+_LEVEL_WORDS = {
+    "intern": {"intern", "internship", "trainee", "apprentice"},
+    "junior": {"junior", "jr", "graduate", "fresher"},  # not "entry": "Data Entry Operator" is a role
+    "senior": {"senior", "sr"},
+    "lead": {"lead", "principal", "head", "director"},
+}
+
+
+def title_levels(title: str) -> set[str]:
+    words = _words(title)
+    return {level for level, cues in _LEVEL_WORDS.items() if words & cues}
+
+
+def conflicts_with_level(title: str, wanted: Seniority | None) -> bool:
+    """True when the title states a level two or more steps from the one asked for: a Senior request drops
+    Junior and Intern titles but keeps Lead ones. A title that states no level never conflicts, and a title
+    that states several conflicts only if all of them do."""
+    if wanted is None or wanted == "any":
+        return False
+    levels = title_levels(title)
+    return bool(levels) and all(abs(_LADDER[lv] - _LADDER[wanted]) >= 2 for lv in levels)
 
 
 def is_relevant(title: str, plan: SearchPlan) -> bool:

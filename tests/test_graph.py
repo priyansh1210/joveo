@@ -223,3 +223,62 @@ def test_model_making_no_tool_calls_is_noted_in_run_notes(make_context):
     )
     out = run(build_graph(InMemorySaver(serde=SERDE)), make_context(llm, FakeJobs()), {"raw_request": "x"}, "nocalls")
     assert any("made no tool calls" in a for a in out["assumptions"])
+
+
+def test_a_seniority_asked_for_drops_titles_far_from_it_and_says_so(make_context):
+    llm = FakeLLM(
+        {
+            HiringRequest: [
+                HiringRequest(role="Data Analyst", location="Bangalore", country_code="in", seniority="senior")
+            ],
+            ClarityAssessment: [CLEAR],
+            SearchPlan: [plan(titles=["Senior Data Analyst", "Junior Data Analyst", "Data Analyst"])],
+        }
+    )
+    graph = build_graph(InMemorySaver(serde=SERDE))
+    out = run(graph, make_context(llm, FakeJobs(per_call=20)), {"raw_request": "Senior Data Analyst, Bangalore"}, "s")
+
+    titles = {out["postings"][i].title for i in out["relevant_ids"]}
+    assert titles == {"Senior Data Analyst", "Data Analyst"}  # junior gone; titles with no level stay
+    assert out["level_excluded"] == 20
+    assert any("20 postings whose title states a level" in a for a in out["brief"].run_notes.assumptions)
+
+
+def test_a_work_arrangement_asked_for_is_measured_not_pretended(make_context):
+    from scout.verify import verify_brief
+
+    llm = FakeLLM(
+        {
+            HiringRequest: [
+                HiringRequest(role="Data Analyst", location="Bangalore", country_code="in", work_mode="remote")
+            ],
+            ClarityAssessment: [CLEAR],
+            SearchPlan: [plan()],
+        }
+    )
+    jobs = FakeJobs(per_call=40, base=63, skill_counts={"SQL": 50, "remote": 20, "hybrid": 9})
+    graph = build_graph(InMemorySaver(serde=SERDE))
+    brief = run(graph, make_context(llm, jobs), {"raw_request": "Remote Data Analyst, Bangalore"}, "w")["brief"]
+
+    fact = next(f for f in brief.facts if "mentions 'remote'" in f.text)
+    assert "'remote' in 20 (32%) and 'hybrid' in 9 (14%)" in fact.text and "not a confirmed" in fact.text
+    assert any("cannot filter by work arrangement" in a for a in brief.run_notes.assumptions)
+    assert verify_brief(brief) == []  # a fresh brief, with the new fact, passes the same check as the samples
+
+
+def test_no_work_arrangement_asked_means_no_extra_calls(make_context):
+    llm = FakeLLM(
+        {
+            HiringRequest: [HiringRequest(role="Data Analyst", location="Bangalore", country_code="in")],
+            ClarityAssessment: [CLEAR],
+            SearchPlan: [plan()],
+        }
+    )
+    jobs = FakeJobs(per_call=40, base=63, skill_counts={"SQL": 50, "remote": 20})
+    run(
+        build_graph(InMemorySaver(serde=SERDE)),
+        make_context(llm, jobs),
+        {"raw_request": "Data Analyst, Bangalore"},
+        "n",
+    )
+    assert not [c for c in jobs.count_calls if c["phrase"] in ("remote", "hybrid")]

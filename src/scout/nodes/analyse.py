@@ -149,10 +149,35 @@ def measure_market(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
             counts.append(Count(name=name, count=n, share=round(n / base, 3)))
             evidence[name] = ids
     counts.sort(key=lambda c: (-c.count, c.name))
+
+    modes, mode_ids, notes = [], [], []
+    if request.work_mode and request.work_mode != "any":
+        # Adzuna has no work-arrangement filter, so measure instead of pretending to filter.
+        notes.append(
+            f"You asked for {request.work_mode} roles. The jobs API cannot filter by work arrangement, so the "
+            "search covers every posting for the role and place, and the brief reports how many ads mention "
+            "remote or hybrid work."
+        )
+        for phrase in ("remote", "hybrid"):
+            try:
+                n, ids = ctx.jobs.count_postings(**query, phrase=phrase)
+            except AdzunaError as exc:
+                errors.append(f"work-arrangement count for '{phrase}' failed, left out ({exc})")
+                continue
+            n = min(n, base)
+            modes.append(Count(name=phrase, count=n, share=round(n / base, 3)))
+            mode_ids += ids
     market = MarketCounts(
-        title=title, base=base, skills=counts, evidence=evidence, model_proposed=proposed is not None, **recent
+        title=title,
+        base=base,
+        skills=counts,
+        evidence=evidence,
+        model_proposed=proposed is not None,
+        work_mode=modes,
+        work_mode_evidence=list(dict.fromkeys(mode_ids)),
+        **recent,
     )
-    return {"market_counts": market, "errors": errors}
+    return {"market_counts": market, "errors": errors, "assumptions": notes}
 
 
 # --------------------------------------------------------------------------- aggregate (deterministic)
@@ -383,6 +408,11 @@ def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
     if stats.relevant < 10:
         notes.append(f"Limited data: {only(stats.relevant)} relevant postings, so every finding is directional.")
     notes.append("The hiring outlook uses demand-side signals only: the jobs API has no candidate-supply data.")
+    if dropped := state.get("level_excluded", 0):
+        notes.append(
+            f"Seniority '{request.seniority}' was asked for: {plural(dropped, 'posting')} whose title states a "
+            "level far from it (e.g. junior for a senior role) were left out. Titles that state no level stay in."
+        )
 
     all_notes = [*state.get("assumptions", []), *notes]
     # The relevant postings, plus any that F0 cites but a newer repost replaced, so every evidence id resolves.
