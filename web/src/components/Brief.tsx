@@ -131,7 +131,7 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
                     <Figure label="Median" value={s.median} strong />
                     <Figure label="Upper quartile" value={s.p75} />
                   </dl>
-                ) : <p>Too few postings publish pay to give figures.</p>}
+                ) : <p>{s.disclosed ? 'The published pay could not be read reliably; the run notes say why.' : 'Too few postings publish pay to give figures.'}</p>}
                 <p className="mt-3 text-sm text-ink-soft">
                   {s.disclosed} of {st.relevant} postings ({pct(s.share_disclosed)}) publish pay.
                   {s.predicted_excluded ? ` ${s.predicted_excluded} more show only an Adzuna estimate, left out.` : ''}

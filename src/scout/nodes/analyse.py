@@ -13,6 +13,7 @@ from scout.analysis import (
     money,
     name_key,
     numbers_in,
+    only,
     outlook,
     parse_skill,
     plural,
@@ -21,7 +22,7 @@ from scout.analysis import (
 )
 from scout.context import ScoutContext
 from scout.llm import LLMError
-from scout.markets import SUPPORTED_COUNTRIES, currency_for
+from scout.markets import SUPPORTED_COUNTRIES, UNREADABLE_PAY, currency_for
 from scout.schemas import (
     BatchSkills,
     BriefDraft,
@@ -195,6 +196,8 @@ def aggregate(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, An
         notes.append(
             f"{plural(s.inconsistent_excluded, 'posting')} had a min and max in different pay periods; excluded."
         )
+    if s.unreadable_excluded:
+        notes.append(f"Pay not reported for {plural(s.unreadable_excluded, 'posting')}: {UNREADABLE_PAY[s.currency]}.")
     if s.outliers_excluded:
         notes.append(
             f"Excluded as implausible: {plural(s.outliers_excluded, 'posting')} with pay below a quarter "
@@ -300,6 +303,7 @@ def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
         )
     allowed = always_ok.union(*(numbers_in(f.text) for f in facts.values()))
     valid = [i for i in (draft.insights if draft else []) if _insight_problem(i, facts, always_ok) is None]
+    valid = valid[: len(facts)]  # more insights than facts can only be rewordings (seen with a single fact)
     insights = [_insight(i.statement, i.fact_ids, facts) for i in valid] or [
         _insight(f.text, [f.id], facts) for f in facts.values()
     ]
@@ -318,9 +322,11 @@ def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
     if s.n >= MIN_BAND_POSTINGS and s.p25 is not None and s.p75 is not None:
         band = f"{money(s.p25, s)} to {money(s.p75, s)} (middle 50% of {s.n} disclosed salaries)"
     else:
-        notes.append(f"No salary band recommended: only {s.n} postings disclose usable pay (need {MIN_BAND_POSTINGS}).")
+        notes.append(
+            f"No salary band recommended: {only(s.n)} postings disclose usable pay (need {MIN_BAND_POSTINGS})."
+        )
     if stats.relevant < 10:
-        notes.append(f"Limited data: only {stats.relevant} relevant postings, so every finding is directional.")
+        notes.append(f"Limited data: {only(stats.relevant)} relevant postings, so every finding is directional.")
     notes.append("The hiring outlook uses demand-side signals only: the jobs API has no candidate-supply data.")
 
     all_notes = [*state.get("assumptions", []), *notes]

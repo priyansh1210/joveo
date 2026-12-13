@@ -11,6 +11,7 @@ from langgraph.types import interrupt
 from pydantic import ValidationError
 
 from scout import prompts
+from scout.analysis import only
 from scout.cleaning import is_relevant, remove_near_duplicates
 from scout.context import ScoutContext
 from scout.llm import LLMError
@@ -74,6 +75,11 @@ def plan_search(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
     except LLMError as exc:
         errors.append(f"plan_search: LLM unavailable, used a minimal plan ({exc})")
         plan = _fallback_plan(request)
+    # The country is where the user's location is, settled at intake; the planner may not swap it (a user's
+    # edit at plan review still can). Seen live: 'Tokyo' (jp, not covered) was planned as 'sg', and
+    # broadening then searched all of Singapore.
+    if request.country_code:
+        plan = plan.model_copy(update={"country_code": request.country_code})
     plan = _sanitise(plan, request)
 
     if not is_supported(plan.country_code):
@@ -291,7 +297,7 @@ def broaden_search(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
         proposed = None
     plan = _ensure_broader(old, proposed, retry_no)
     note = (
-        f"Only {relevant} relevant postings found (target {ctx.settings.min_relevant_postings}); broadened the "
-        f"search (retry {retry_no}/{ctx.settings.max_fetch_retries}): {_describe_change(old, plan)}."
+        f"{only(relevant).capitalize()} relevant postings found (target {ctx.settings.min_relevant_postings}); "
+        f"broadened the search (retry {retry_no}/{ctx.settings.max_fetch_retries}): {_describe_change(old, plan)}."
     )
     return {"plan": plan, "assumptions": [note], "errors": errors}

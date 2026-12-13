@@ -405,9 +405,10 @@ All settings are read from `.env`; see [`.env.example`](.env.example).
 - **Skill counts are a lower bound.** Exact-phrase matching misses wording variants ("Postgres" in an ad is counted under "PostgreSQL" only if the ad says PostgreSQL). Skills the model never proposes are never counted.
 - **Pay disclosure is low in some markets.** In India only about 1 in 10 postings publishes pay, so Bangalore bands rest on a handful of postings and carry Low or Medium tags.
 - **The relevance filter is keyword-based.** It can keep an odd title or drop a relevant one with unusual wording. The brief lists the most common titles so you can judge.
+- **No pay for Singapore.** Adzuna's Singapore salary figures (mostly 960 to 3,120, even for software engineers) match no pay period, while every other country returns annual pay. The brief reports no band there and says why, rather than guess a conversion.
 - **No currency conversion.** Pay is reported in the currency of the country searched. If you ask for another currency, the brief says it would need an exchange rate the data does not include.
-- **Adzuna coverage.** Only Adzuna's supported countries work. Postings that one employer reposts through several agencies can survive deduplication.
-- **Free-tier speed.** When a key's daily quota is exhausted, failover adds seconds per call. A full run takes about 1–3 minutes.
+- **Adzuna coverage.** Only Adzuna's supported countries work; any other (e.g. "Tokyo") stops with a clear message instead of searching a different country. Postings that one employer reposts through several agencies can survive deduplication.
+- **Free-tier speed.** When a key's daily quota is exhausted, failover adds seconds per call. A full run takes about 1–3 minutes. When Gemini itself is overloaded (503/504 on every model, seen on 13 Dec), a run can take several minutes; it slows down but still finishes.
 
 ---
 

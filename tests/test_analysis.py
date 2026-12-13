@@ -88,6 +88,13 @@ def test_inr_annual_salary_is_not_mistaken_for_monthly():
     assert salary_stats([post(1, 600_000, 600_000)], "INR").converted == {}
 
 
+def test_unreadable_feed_reports_no_pay_rather_than_a_wrong_band():
+    # seen live: Singapore software engineers at 960 .. 1,440; read as monthly that is SGD 17,000 a year
+    s = salary_stats([post(i, 960 + 120 * i, 1_440 + 120 * i) for i in range(5)], "SGD")
+    assert s.disclosed == 5 and s.unreadable_excluded == 5
+    assert s.n == 0 and s.median is None  # never a band from figures we can't read
+
+
 def test_swapped_min_max_and_no_salary_at_all():
     assert salary_stats([post(1, 90_000, 70_000)], "USD").median == 80_000
     none = salary_stats([post(1), post(2)], "USD")

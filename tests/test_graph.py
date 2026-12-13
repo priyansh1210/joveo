@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import uuid
 
+import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 
@@ -118,13 +119,16 @@ def test_too_few_postings_broadens_at_most_twice(make_context, settings):
     assert out["plan"].location == ""  # ladder step 2 widened to the whole country
 
 
-def test_unsupported_country_stops_before_searching(make_context):
+# "sg": seen live, the planner swapped Japan (not covered) for a covered country, and the brief came out
+# about Singapore. The country settled at intake must win.
+@pytest.mark.parametrize("planned_country", ["jp", "sg"])
+def test_unsupported_country_stops_before_searching(make_context, planned_country):
     jobs = FakeJobs()
     llm = FakeLLM(
         {
             HiringRequest: [HiringRequest(role="Data Analyst", location="Tokyo", country_code="jp")],
             ClarityAssessment: [CLEAR],
-            SearchPlan: [plan("jp", location="Tokyo")],
+            SearchPlan: [plan(planned_country, location="Tokyo")],
         }
     )
     out = run(

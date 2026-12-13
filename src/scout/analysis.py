@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from collections.abc import Iterable
 from datetime import date
 
-from scout.markets import HOURS_PER_YEAR, period_limits
+from scout.markets import HOURS_PER_YEAR, UNREADABLE_PAY, period_limits
 from scout.schemas import (
     Confidence,
     Count,
@@ -28,6 +28,11 @@ from scout.schemas import (
 
 def plural(n: int, word: str) -> str:
     return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def only(n: int) -> str:
+    """'only 3', or 'no' for zero: 'only 0 postings' reads like a bug in a client-facing brief."""
+    return f"only {n}" if n else "no"
 
 
 # --------------------------------------------------------------------------- confidence
@@ -174,7 +179,7 @@ def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "an
     """Median and middle 50% of employer-disclosed pay, in one currency and one period."""
     values: list[float] = []
     converted: Counter[str] = Counter()
-    disclosed = predicted = inconsistent = 0
+    disclosed = predicted = inconsistent = unreadable = 0
     for p in postings:
         has_pay = p.salary_min is not None or p.salary_max is not None
         if not has_pay:
@@ -183,6 +188,9 @@ def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "an
             predicted += 1
             continue
         disclosed += 1
+        if currency in UNREADABLE_PAY:
+            unreadable += 1
+            continue
         try:
             pay = annual_pay(p, currency)
         except ValueError:
@@ -201,6 +209,7 @@ def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "an
         predicted_excluded=predicted,
         converted=dict(converted),
         inconsistent_excluded=inconsistent,
+        unreadable_excluded=unreadable,
     )
     if values:  # drop implausible values (junk or equity-only roles) relative to the median of the rest
         mid = statistics.median(values)
@@ -241,7 +250,7 @@ def outlook(stats: MarketStats, broadened: bool) -> tuple[OutlookLabel, list[str
     if broadened and market < MEDIUM_N:
         return (
             "Hard to fill",
-            [f"niche role: only {market} postings found even after broadening the search"],
+            [f"niche role: {only(market)} postings found even after broadening the search"],
             "Low",
         )
     per_30 = round(market * 30 / max(stats.window_days, 1))

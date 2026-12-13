@@ -72,7 +72,8 @@ def render_markdown(b: MarketBrief) -> str:
             f"({s.share_disclosed:.0%}) disclose pay."
         )
     else:
-        out.append(f"**Pay.** {s.disclosed} of {st.relevant} postings disclose usable pay, so no pay statistics.")
+        usable = "none of it usable (see run notes)" if s.disclosed else "none"
+        out.append(f"**Pay.** {s.disclosed} of {st.relevant} postings disclose pay, {usable}, so no pay statistics.")
     if s.predicted_excluded:
         out.append(f"{s.predicted_excluded} postings showing only an Adzuna salary estimate were excluded.")
     out.append("")

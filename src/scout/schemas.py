@@ -221,6 +221,7 @@ class SalaryStats(BaseModel):
     converted: dict[str, int] = Field(default_factory=dict)  # e.g. {"hourly": 12} postings read as hourly pay
     inconsistent_excluded: int = 0  # min and max read as different periods (e.g. 37 and 25,949): unusable
     outliers_excluded: int = 0  # below a quarter or above 4x the median (e.g. a 'USD 2,000' founding role)
+    unreadable_excluded: int = 0  # disclosed, but in a feed whose figures match no pay period (markets.UNREADABLE_PAY)
 
 
 class MarketCounts(BaseModel):
@@ -274,7 +275,9 @@ class BriefDraft(BaseModel):
     """What the model writes. Every number it uses must already be in FACTS."""
 
     summary: str = Field(description="2-3 sentences on this role's market in this location, numbers from FACTS only.")
-    insights: list[DraftInsight] = Field(description="4-7 insights, most decision-relevant first.")
+    insights: list[DraftInsight] = Field(
+        description="1-7 insights, never more than the number of facts, most decision-relevant first."
+    )
     recommended_title: str = Field(description="The job title to advertise, chosen from TOP TITLES or the role.")
     title_reason: str = Field(description="One short sentence on why this title.")
     outlook_reason: str = Field(description="One line explaining the given hiring outlook using the FACTS.")

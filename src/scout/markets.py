@@ -55,5 +55,16 @@ DEFAULT_PERIOD_LIMITS = (200, 10_000)  # USD, GBP, EUR, CAD, AUD, NZD, SGD, CHF
 HOURS_PER_YEAR = 2080  # 40 h x 52 weeks: the same factor Adzuna itself uses to annualise hourly pay
 
 
+# Currencies whose salary figures from the jobs API can't be read as any one period, so they are not reported.
+# Checked 2026-12-13: Singapore software engineer, nurse and accountant ads carried 960 to 3,120 (nearly all
+# multiples of 12), while every other country returned annual figures (US software engineer median 230,000).
+# Read as monthly that is SGD 11,500 to 37,000 a year, several times below real pay; the ad snippets quote no
+# pay to check against. A wrong band is worse than none. shortcut: re-check if Adzuna fixes its SG feed.
+UNREADABLE_PAY: dict[str, str] = {
+    "SGD": "the jobs API's Singapore salary figures (mostly 960 to 3,120) match no pay period, "
+    "so they cannot be converted reliably",
+}
+
+
 def period_limits(currency: str) -> tuple[float, float]:
     return PERIOD_LIMITS.get(currency, DEFAULT_PERIOD_LIMITS)

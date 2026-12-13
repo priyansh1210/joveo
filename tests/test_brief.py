@@ -138,10 +138,17 @@ def test_llm_outage_during_analysis_still_yields_a_brief(make_context):
     assert brief.stats.analysed == 0 and brief.recommendations.top_skills == []
 
 
+def padded_draft(messages) -> BriefDraft:
+    """What the live model did with a single 'nothing found' fact: four rewordings of it."""
+    return good_draft(messages).model_copy(
+        update={"insights": [DraftInsight(fact_ids=["F1"], statement=f"Wording {i} of no postings.") for i in range(4)]}
+    )
+
+
 def test_no_relevant_postings_gives_an_honest_empty_brief(make_context):
     out = run(
         build_graph(InMemorySaver(serde=SERDE)),
-        make_context(FakeLLM(responses()), FakeJobs(per_call=0)),
+        make_context(FakeLLM(responses({BriefDraft: [padded_draft]})), FakeJobs(per_call=0)),
         {"raw_request": "x"},
         "b5",
     )
@@ -149,6 +156,8 @@ def test_no_relevant_postings_gives_an_honest_empty_brief(make_context):
     assert out["fetch_attempts"] == 3  # broadened twice first
     assert "No relevant postings" in brief.facts[0].text
     assert brief.recommendations.salary_band is None and brief.outlook.confidence == "Low"
+    assert len(brief.insights) == len(brief.facts) == 1  # padding cut: never more insights than facts
+    assert "no postings found" in brief.outlook.factors[0] and "only 0" not in render_markdown(brief)
 
 
 # ---------------------------------------------------------------- plan review (pause #2)
