@@ -364,6 +364,8 @@ Adzuna has **no candidate data**, so this is a demand-side proxy. Its confidence
 
 ## 🛡️ Robustness
 
+Every row is covered by an offline test. The agent was also run live on inputs chosen to break it; what that found, and what was fixed, is in [docs/REHEARSAL.md](docs/REHEARSAL.md).
+
 | Situation | What happens | Test |
 |---|---|---|
 | More than 200 postings | Batches of 50 through `Send`, run in parallel and merged by a reducer | `test_more_than_200_postings_are_analysed_in_parallel_batches` |
