@@ -36,11 +36,16 @@ The interrupted node is re-run on resume, so it has no side effects. The questio
 
 ## What's next
 
-1. Supply-side data (a candidate-profile source) to turn the outlook from a proxy into a ratio.
-2. Synonym-aware skill counting: query the API for every alias of a skill and take the union.
-3. An LLM relevance check for borderline titles. Dropped titles are already listed by reason; the next step is a second opinion on the close calls.
-4. Read the pay period and work arrangement from the full ad text instead of inferring them, since Adzuna has neither field.
-5. Trends: re-run weekly per role and place, and report changes, not just snapshots.
-6. A paid model in front of the free chain, to remove the quota and overload risk. The code already supports it (`LLM_MODEL=provider:model-id`); only a key is missing.
-7. Check what a number means, not only that it exists: the validator does not check a number's base, so a sample share (33% of 57) can sit beside a market count (63 a month).
-8. A frozen benchmark of saved postings and expected facts, re-run after each prompt change, so brief quality is measured.
+**Fixing today's failure modes, most urgent first:**
+
+1. **Survive outages.** A second model provider after Gemini, and a time limit per step, so a run stays near two minutes even when Google is overloaded. The code already takes a `provider:model-id` chain; only a key is missing.
+2. **Firmer pay.** Read the pay period and work arrangement from the full ad text instead of inferring them (Adzuna has neither field), and add a second jobs source with more published pay.
+3. **Fuller skill counts.** Query the API for every alias of a skill and take the union, so synonyms stop being missed.
+4. **A better relevance filter.** Dropped titles are already listed by reason; add an LLM second opinion on the close calls.
+5. **A real outlook.** Candidate-supply data, to turn the outlook from a demand proxy into a ratio.
+
+**New:**
+
+6. **Ask "out of how many?"** The validator checks that a number exists, not which group it describes, so a sample share (33% of 57) can sit beside a market count (63 a month).
+7. **Trends.** Re-run each role and place weekly and report what changed, so a CSM can tell a client the market is heating up.
+8. **A frozen benchmark.** Saved postings and expected facts, re-run after each prompt change, so brief quality is measured.
