@@ -139,6 +139,19 @@ def test_unsupported_country_stops_before_searching(make_context, planned_countr
     assert any("No jobs data" in e for e in out["errors"])
 
 
+def test_unknown_country_says_so_instead_of_no_jobs_data(make_context):
+    jobs = FakeJobs()
+    out = run(
+        build_graph(InMemorySaver(serde=SERDE)),
+        make_context(FakeLLM(fail=True), jobs),  # every model down: the plain parser has no country
+        {"raw_request": "Datenanalyst, München"},
+        "no-country",
+    )
+    assert jobs.calls == []
+    assert any(e.startswith("Could not tell which country 'München'") for e in out["errors"])
+    assert not any(e.startswith("No jobs data") for e in out["errors"])
+
+
 def test_llm_outage_ends_gracefully(make_context):
     out = run(
         build_graph(InMemorySaver(serde=SERDE)),

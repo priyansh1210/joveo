@@ -82,7 +82,14 @@ def plan_search(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
         plan = plan.model_copy(update={"country_code": request.country_code})
     plan = _sanitise(plan, request)
 
-    if not is_supported(plan.country_code):
+    if not plan.country_code:
+        # Seen live: every model was down, so the plain parser could not place 'München' in Germany.
+        errors.append(
+            f"Could not tell which country '{request.location}' is in"
+            + (" (the language model was unavailable)" if errors else "")
+            + "; try again, or name the country, e.g. 'Data Analyst, Munich, Germany'."
+        )
+    elif not is_supported(plan.country_code):
         errors.append(
             f"No jobs data for '{request.location}': the jobs API covers only "
             f"{', '.join(name for name, _ in SUPPORTED_COUNTRIES.values())}."
