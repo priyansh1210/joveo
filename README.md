@@ -58,16 +58,16 @@ Python computes every statistic as a numbered fact. The model writes prose aroun
 
 ### Two real runs, side by side
 
-Live Gemini and Adzuna runs (clear: 2026-12-13, ambiguous: 2026-12-12), saved in [`samples/`](samples/) as JSON and Markdown with the full transcript.
+Both from 2026-12-13, live Gemini and Adzuna, saved in [`samples/`](samples/) as JSON and Markdown with the full transcript.
 
 | | 🟢 Clear request | 🟠 Ambiguous request |
 |---|---|---|
 | **Typed** | `Data Analyst, Bangalore` | `Engineer, Texas` |
 | **Questions asked** | None, straight through | 2: *which discipline?* → **Software**; *which city?* → **Austin** |
-| **Hiring outlook** | **Competitive** (Medium) | **Hard to fill** (Medium) |
-| **Demand** | About 63 postings in 30 days, 51 employers | 394 postings in 30 days, 64 employers in the sample |
-| **Pay band** (middle 50%) | INR 1,100,000 to 1,600,000 a year, from 5 published salaries (**Low** confidence: few Indian ads publish pay) | USD 135,000 to 200,000 a year, from 17 published salaries |
-| **Lead the ad with** | Analytics (52%), SQL (48%), Reporting (46%), Power BI (35%) | Python (38%), Java (35%), Distributed systems (31%) |
+| **Hiring outlook** | **Competitive** (Medium) | **Competitive** (Medium) |
+| **Demand** | About 63 postings in 30 days, 51 employers | 402 postings in 30 days, 88 employers in the sample |
+| **Pay band** (middle 50%) | INR 1,100,000 to 1,600,000 a year, from 5 published salaries (**Low** confidence: few Indian ads publish pay) | USD 130,000 to 185,000 a year, from 34 published salaries |
+| **Lead the ad with** | Analytics (52%), SQL (48%), Reporting (46%), Power BI (35%) | APIs (47%), Python (39%), Java (37%), AWS (31%) |
 | **Brief** | [Markdown](samples/clear-data-analyst-bangalore/data-analyst-bangalore.md) / [JSON](samples/clear-data-analyst-bangalore/data-analyst-bangalore.json) | [Markdown](samples/ambiguous-engineer-texas/software-engineer-austin.md) / [JSON](samples/ambiguous-engineer-texas/software-engineer-austin.json) |
 
 ---

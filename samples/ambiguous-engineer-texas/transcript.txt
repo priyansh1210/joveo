@@ -1,86 +1,101 @@
 ✓ load_preferences   0.0s
-HiringRequest failed on gemini-3.6-flash (key 1): quota exhausted (20 requests per day), resets in 10h5m17s
-HiringRequest failed on gemini-3.6-flash (key 2): quota exhausted (20 requests per day), resets in 10h5m12s
-HiringRequest failed on gemini-3.6-flash (key 3): quota exhausted (20 requests per day), resets in 10h5m6s
-HiringRequest failed on gemini-3.6-flash (key 4): quota exhausted (20 requests per day), resets in 10h5m1s
-HiringRequest failed on gemini-3.5-flash (key 1): quota exhausted (20 requests per day), resets in 10h4m56s
-HiringRequest failed on gemini-3.5-flash (key 2): quota exhausted (20 requests per day), resets in 10h4m50s
-HiringRequest failed on gemini-3.5-flash (key 3): quota exhausted (20 requests per day), resets in 10h4m44s
-✓ intake  48.0s
-ClarityAssessment failed on gemini-3.5-flash (key 4): quota exhausted (20 requests per day), resets in 10h4m34s
-ClarityAssessment failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
-✓ assess_clarity 106.3s
+HiringRequest failed on gemini-3.6-flash (key 1): quota exhausted (20 requests per day), resets in 31m50s
+HiringRequest failed on gemini-3.6-flash (key 2): quota exhausted (20 requests per day), resets in 31m45s
+HiringRequest failed on gemini-3.6-flash (key 3): quota exhausted (20 requests per day), resets in 31m39s
+HiringRequest failed on gemini-3.6-flash (key 4): quota exhausted (20 requests per day), resets in 31m34s
+HiringRequest failed on gemini-3.6-flash (key 5): quota exhausted (20 requests per day), resets in 31m28s
+HiringRequest failed on gemini-3.6-flash (key 6): quota exhausted (20 requests per day), resets in 31m22s
+HiringRequest failed on gemini-3.6-flash (key 7): model temporarily overloaded (503)
+HiringRequest failed on gemini-3.5-flash (key 1): quota exhausted (20 requests per day), resets in 31m8s
+HiringRequest failed on gemini-3.5-flash (key 2): quota exhausted (20 requests per day), resets in 31m3s
+HiringRequest failed on gemini-3.5-flash (key 3): quota exhausted (20 requests per day), resets in 30m57s
+HiringRequest failed on gemini-3.5-flash (key 4): quota exhausted (20 requests per day), resets in 30m49s
+HiringRequest failed on gemini-3.5-flash (key 5): quota exhausted (20 requests per day), resets in 30m43s
+HiringRequest failed on gemini-3.5-flash (key 6): quota exhausted (20 requests per day), resets in 30m37s
+HiringRequest failed on gemini-3.5-flash (key 7): model overloaded, request timed out (504)
+HiringRequest failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
+HiringRequest: models overloaded, trying the chain again in 20s
+HiringRequest failed on gemini-3.6-flash (key 7): model overloaded, request timed out (504)
+HiringRequest failed on gemini-3.5-flash (key 7): model temporarily overloaded (503)
+HiringRequest failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
+intake fell back to the deterministic parser: HiringRequest: every model failed (quota exhausted (20 requests per day): gemini-3.6-flash (key 1), gemini-3.6-flash (key 2), gemini-3.6-flash (key 3), gemini-3.6-flash (key 4), gemini-3.6-flash (key 5), gemini-3.6-flash (key 6), gemini-3.5-flash (key 1), gemini-3.5-flash (key 2), gemini-3.5-flash (key 3), gemini-3.5-flash (key 4), gemini-3.5-flash (key 5), gemini-3.5-flash (key 6); model temporarily overloaded (503): gemini-3.6-flash (key 7), gemma-4-31b-it (key 1), gemini-3.5-flash (key 7); model overloaded, request timed out (504): gemini-3.5-flash (key 7), gemini-3.6-flash (key 7))
+✓ intake 299.0s
+ClarityAssessment failed on gemini-3.6-flash (key 7): model temporarily overloaded (503)
+ClarityAssessment failed on gemini-3.5-flash (key 7): model temporarily overloaded (503)
+✓ assess_clarity 351.9s
 
 The agent needs more detail (round 1 of 2)
-  - "Engineer" is a broad term spanning various disciplines (e.g., software, civil, mechanical, electrical).
-  - "Texas" is a large state with multiple distinct labor markets (e.g., Austin, Houston, Dallas).
-Which engineering discipline are you targeting? (e.g., Software, Civil, Mechanical, Electrical): Software engineer
-Which city or region in Texas are you focusing on? (e.g., Austin, Houston, Dallas): Austin
-✓ clarify   0.0s
-✓ intake  29.0s
-ClarityAssessment failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
-✓ assess_clarity  74.0s
-SearchPlan failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
-SearchPlan failed on gemma-4-31b-it (key 2): model temporarily overloaded (503)
-SearchPlan failed on gemma-4-31b-it (key 3): model temporarily overloaded (503)
-✓ plan_search 179.2s
-✓ fetch_postings 245.0s
-✓ clean_postings 245.0s
-BatchSkills failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
-✓ analyse_batch 316.1s
-✓ analyse_batch 340.1s
-✓ measure_market 374.6s
-✓ aggregate 374.6s
-BriefDraft failed on gemma-4-31b-it (key 1): model temporarily overloaded (503)
-✓ write_brief 419.4s
-✓ save_preferences 419.4s
+  - 'Engineer' is too broad and spans multiple distinct job families like software, civil, mechanical, or 
+electrical.
+  - 'Texas' is a large state and not a single searchable city or area.
+Which type of engineer are you looking for (e.g., Software, Civil, Mechanical)?: Software engineer
+Which city in Texas are you targeting (e.g., Austin, Houston, Dallas)?: Austin
+✓ clarify   0.3s
+HiringRequest failed on gemini-3.6-flash (key 7): model overloaded, request timed out (504)
+✓ intake 110.5s
+✓ assess_clarity 119.1s
+✓ plan_search 126.4s
+✓ fetch_postings 143.1s
+✓ clean_postings 143.1s
+✓ analyse_batch 190.5s
+✓ analyse_batch 195.5s
+✓ analyse_batch 196.4s
+✓ analyse_batch 236.7s
+✓ measure_market 260.2s
+✓ aggregate 260.2s
+✓ write_brief 290.9s
+✓ save_preferences 290.9s
                                Talent market brief: Software Engineer, Austin                                
 
-Generated 2026-12-12 from 96 relevant live job postings (Adzuna jobs API).                                   
+Generated 2026-12-13 from 160 relevant live job postings (Adzuna jobs API).                                  
 
-Hiring outlook: Hard to fill (Medium confidence). The role is hard to fill due to high demand with 394       
-postings per 30 days, 64 distinct employers competing, and 42% of postings appearing in the last 7 days.     
+Hiring outlook: Competitive (Medium confidence). The hiring outlook is Competitive due to high demand of     
+about 402 postings per 30 days, 88 distinct employers competing, and steady hiring with 37% posted in the    
+last 7 days. Employer demand: High. Evidence: Strong.                                                        
 
 Summary                                                                                                      
 
-The Austin market for Software Engineers is active with 394 postings in the last 30 days, with 42% published 
-in the last 7 days. Median disclosed pay is USD 168,000 per year, with the middle 50% earning between USD    
-135,000 per year and USD 200,000 per year.                                                                   
+Demand for Software Engineer roles in Austin is high, with 402 postings listed in the last 30 days across 88 
+employers. Disclosed median pay is USD 169,000 per year. Overall, the hiring outlook is Competitive due to   
+strong employer competition and steady publishing activity.                                                  
 
 Insights                                                                                                     
 
                                                                                                              
- #  Insight                                                                   Confidence  Postings  Facts    
+ #  Insight                                                                 Confidence  Postings  Facts      
  ─────────────────────────────────────────────────────────────────────────────────────────────────────────── 
- 1  Median disclosed pay for this role is USD 168,000 per year, with a        Medium      17        F5       
-    middle 50% range of USD 135,000 per year to USD 200,000 per year.                                        
- 2  Python and Java are the most requested languages, appearing in 38% and    High        394       F6, F7   
-    35% of postings respectively.                                                                            
- 3  Distributed systems and AWS are both requested in 31% of job ads.         High        394       F8, F9   
- 4  TypeScript and React are mentioned in 16% and 15% of postings             High        394       F10, F11 
-    respectively.                                                                                            
- 5  Common job titles in the market include 'Software Engineer', 'Full-Stack  High        96        F12      
-    Software Engineer', and 'Senior Full Stack Software Engineer'.                                           
- 6  Key employers in the market include Elastic with 12 postings and Charles  High        96        F3       
-    Schwab with 5 postings.                                                                                  
+ 1  Disclosed pay is present in 35 of 160 postings (22%), showing a median  High        34        F4, F5     
+    disclosed pay of USD 169,000 per year with the middle 50% earning USD                                    
+    130,000 per year to USD 185,000 per year.                                                                
+ 2  Key technical skills listed in ad text include APIs in 189 of 402       High        402       F6, F7, F8 
+    postings (47%), Python in 155 of 402 postings (39%), and Java in 150                                     
+    of 402 postings (37%).                                                                                   
+ 3  Cloud and container tools are frequently requested, with AWS appearing  High        402       F9, F10    
+    in 126 of 402 postings (31%) and Kubernetes in 101 of 402 postings                                       
+    (25%).                                                                                                   
+ 4  Top employers by posting volume include Oracle with 16 postings,        High        160       F3         
+    Elastic with 12, Charles Schwab with 9, Amazon with 6, and Capital One                                   
+    with 6.                                                                                                  
+ 5  Recruitment pace is steady, with 147 (37%) of 402 postings published    High        402       F2         
+    in the last 7 days and 235 (58%) in the last 14 days.                                                    
                                                                                                              
 
 Recommendations                                                                                              
 
- • Job title: Software Engineer. It is the most common job title used by employers in Austin.                
- • Salary band: USD 135,000 per year to USD 200,000 per year (middle 50% of 17 disclosed salaries)           
- • Lead the job description with: Python, Java, Distributed systems, AWS, TypeScript                         
+ • Job title: Software Engineer. Used by 12 of the 160 relevant postings (the most common title).            
+ • Salary band: USD 130,000 per year to USD 185,000 per year (middle 50% of 34 disclosed salaries)           
+ • Lead the job description with: APIs, Python, Java, AWS, Kubernetes                                        
 
 Hiring outlook                                                                                               
 
-Hard to fill (Medium confidence): The role is hard to fill due to high demand with 394 postings per 30 days, 
-64 distinct employers competing, and 42% of postings appearing in the last 7 days.                           
+Competitive (Medium confidence): The hiring outlook is Competitive due to high demand of about 402 postings  
+per 30 days, 88 distinct employers competing, and steady hiring with 37% posted in the last 7 days.          
 
 Scored signals (demand side only; the jobs API has no candidate-supply data):                                
 
- • high demand: about 394 postings per 30 days (+2)                                                          
- • many employers competing: 64 distinct employers (+1)                                                      
- • active hiring: 42% posted in the last 7 days (+1)                                                         
+ • high demand: about 402 postings per 30 days (+2)                                                          
+ • many employers competing: 88 distinct employers (+1)                                                      
+ • steady hiring: 37% posted in the last 7 days (+0)                                                         
 
 Saved samples\ambiguous-engineer-texas\software-engineer-austin.json and 
 samples\ambiguous-engineer-texas\software-engineer-austin.md

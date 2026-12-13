@@ -1,248 +1,286 @@
 {
   "role": "Software Engineer",
   "location": "Austin",
-  "generated_on": "2026-12-12",
-  "summary": "The Austin market for Software Engineers is active with 394 postings in the last 30 days, with 42% published in the last 7 days. Median disclosed pay is USD 168,000 per year, with the middle 50% earning between USD 135,000 per year and USD 200,000 per year.",
+  "generated_on": "2026-12-13",
+  "summary": "Demand for Software Engineer roles in Austin is high, with 402 postings listed in the last 30 days across 88 employers. Disclosed median pay is USD 169,000 per year. Overall, the hiring outlook is Competitive due to strong employer competition and steady publishing activity.",
   "insights": [
     {
-      "statement": "Median disclosed pay for this role is USD 168,000 per year, with a middle 50% range of USD 135,000 per year to USD 200,000 per year.",
-      "confidence": "Medium",
-      "postings": 17,
+      "statement": "Disclosed pay is present in 35 of 160 postings (22%), showing a median disclosed pay of USD 169,000 per year with the middle 50% earning USD 130,000 per year to USD 185,000 per year.",
+      "confidence": "High",
+      "postings": 34,
       "fact_ids": [
+        "F4",
         "F5"
       ]
     },
     {
-      "statement": "Python and Java are the most requested languages, appearing in 38% and 35% of postings respectively.",
+      "statement": "Key technical skills listed in ad text include APIs in 189 of 402 postings (47%), Python in 155 of 402 postings (39%), and Java in 150 of 402 postings (37%).",
       "confidence": "High",
-      "postings": 394,
+      "postings": 402,
       "fact_ids": [
         "F6",
-        "F7"
+        "F7",
+        "F8"
       ]
     },
     {
-      "statement": "Distributed systems and AWS are both requested in 31% of job ads.",
+      "statement": "Cloud and container tools are frequently requested, with AWS appearing in 126 of 402 postings (31%) and Kubernetes in 101 of 402 postings (25%).",
       "confidence": "High",
-      "postings": 394,
+      "postings": 402,
       "fact_ids": [
-        "F8",
-        "F9"
+        "F9",
+        "F10"
       ]
     },
     {
-      "statement": "TypeScript and React are mentioned in 16% and 15% of postings respectively.",
+      "statement": "Top employers by posting volume include Oracle with 16 postings, Elastic with 12, Charles Schwab with 9, Amazon with 6, and Capital One with 6.",
       "confidence": "High",
-      "postings": 394,
-      "fact_ids": [
-        "F10",
-        "F11"
-      ]
-    },
-    {
-      "statement": "Common job titles in the market include 'Software Engineer', 'Full-Stack Software Engineer', and 'Senior Full Stack Software Engineer'.",
-      "confidence": "High",
-      "postings": 96,
-      "fact_ids": [
-        "F12"
-      ]
-    },
-    {
-      "statement": "Key employers in the market include Elastic with 12 postings and Charles Schwab with 5 postings.",
-      "confidence": "High",
-      "postings": 96,
+      "postings": 160,
       "fact_ids": [
         "F3"
+      ]
+    },
+    {
+      "statement": "Recruitment pace is steady, with 147 (37%) of 402 postings published in the last 7 days and 235 (58%) in the last 14 days.",
+      "confidence": "High",
+      "postings": 402,
+      "fact_ids": [
+        "F2"
       ]
     }
   ],
   "recommendations": {
     "job_title": "Software Engineer",
-    "title_reason": "It is the most common job title used by employers in Austin.",
-    "salary_band": "USD 135,000 per year to USD 200,000 per year (middle 50% of 17 disclosed salaries)",
+    "title_reason": "Used by 12 of the 160 relevant postings (the most common title).",
+    "salary_band": "USD 130,000 per year to USD 185,000 per year (middle 50% of 34 disclosed salaries)",
     "top_skills": [
+      "APIs",
       "Python",
       "Java",
-      "Distributed systems",
       "AWS",
-      "TypeScript"
+      "Kubernetes"
     ]
   },
   "outlook": {
-    "label": "Hard to fill",
-    "reason": "The role is hard to fill due to high demand with 394 postings per 30 days, 64 distinct employers competing, and 42% of postings appearing in the last 7 days.",
+    "label": "Competitive",
+    "reason": "The hiring outlook is Competitive due to high demand of about 402 postings per 30 days, 88 distinct employers competing, and steady hiring with 37% posted in the last 7 days.",
     "confidence": "Medium",
     "factors": [
-      "high demand: about 394 postings per 30 days (+2)",
-      "many employers competing: 64 distinct employers (+1)",
-      "active hiring: 42% posted in the last 7 days (+1)"
-    ]
+      "high demand: about 402 postings per 30 days (+2)",
+      "many employers competing: 88 distinct employers (+1)",
+      "steady hiring: 37% posted in the last 7 days (+0)"
+    ],
+    "demand": "High",
+    "evidence": "Strong"
   },
   "facts": [
     {
       "id": "F1",
-      "text": "The jobs API lists 394 postings titled 'Software Engineer' in Austin in the last 30 days; this brief analyses a sample of 96 relevant postings from 64 employers.",
-      "postings": 394,
+      "text": "The jobs API lists 402 postings titled 'Software Engineer' in Austin in the last 30 days; this brief analyses a sample of 160 relevant postings from 88 employers.",
+      "postings": 402,
       "confidence": "High",
       "evidence": [
+        "6002045330",
+        "6001443450",
+        "6001359358",
+        "6001330260",
+        "6001209512",
+        "6001190820",
+        "6001012042",
+        "6000995570",
+        "6000935031",
+        "6000651408",
+        "6000390937",
+        "6000390895",
+        "6000301951",
+        "5999928581",
+        "5999928568",
         "5999906419",
         "5999906028",
-        "5999416543",
-        "5998555187",
-        "5998545109",
-        "5998097841",
-        "5997015107",
-        "5996890207",
-        "5996742186",
-        "5996272974",
-        "5996272946",
-        "5996234281",
-        "5996233668",
-        "5995633171",
-        "5995541984",
-        "5995393927",
-        "5994795620",
-        "5994795629",
-        "5994772344",
-        "5994772126",
-        "5994557025",
-        "5994422570",
-        "5993502952",
-        "5993502929",
-        "5993502930"
+        "5999904180",
+        "5999307225",
+        "5999249878",
+        "5999248328",
+        "5999247465",
+        "5999247249",
+        "5999028462",
+        "5998729150"
       ]
     },
     {
       "id": "F2",
-      "text": "Of the 394 postings titled 'Software Engineer', 167 (42%) were published in the last 7 days and 231 (59%) in the last 14 days.",
-      "postings": 394,
+      "text": "Of the 402 postings titled 'Software Engineer', 147 (37%) were published in the last 7 days and 235 (58%) in the last 14 days.",
+      "postings": 402,
       "confidence": "High",
       "evidence": [
+        "6002045330",
+        "6001443450",
+        "6001359358",
+        "6001330260",
+        "6001209512",
+        "6001190820",
+        "6001012042",
+        "6000995570",
+        "6000935031",
+        "6000651408",
+        "6000390937",
+        "6000390895",
+        "6000301951",
+        "5999928581",
+        "5999928568",
         "5999906419",
         "5999906028",
-        "5999416543",
-        "5998555187",
-        "5998545109",
-        "5998097841",
-        "5997015107",
-        "5996890207",
-        "5996742186",
-        "5996272974",
-        "5996272946",
-        "5996234281",
-        "5996233668",
-        "5995633171",
-        "5995541984",
-        "5995393927",
-        "5994795620",
-        "5994795629",
-        "5994772344",
-        "5994772126",
-        "5994557025",
-        "5994422570",
-        "5993502952",
-        "5993502929",
-        "5993502930"
+        "5999904180",
+        "5999307225",
+        "5999249878",
+        "5999248328",
+        "5999247465",
+        "5999247249",
+        "5999028462",
+        "5998729150"
       ]
     },
     {
       "id": "F3",
-      "text": "Top hiring employers by number of postings: Elastic (12), Charles Schwab (5), Coinbase (4), Oracle Corporation (4), Procore (3).",
-      "postings": 96,
+      "text": "Top hiring employers by number of postings: Oracle (16), Elastic (12), Charles Schwab (9), Amazon (6), Capital One (6).",
+      "postings": 160,
       "confidence": "High",
       "evidence": [
+        "6002045330",
+        "6001443450",
+        "6001359358",
+        "6001330260",
+        "6001209512",
+        "6001190820",
+        "6001012042",
+        "6000995570",
+        "6000935031",
+        "6000651408",
+        "6000390937",
+        "6000390895",
+        "6000301951",
+        "5999928581",
+        "5999928568",
         "5999906419",
         "5999906028",
-        "5999416543",
-        "5998555187",
-        "5998545109",
-        "5998097841",
-        "5997015107",
-        "5996890207",
-        "5996742186",
-        "5996272974",
-        "5996272946",
-        "5996234281",
-        "5996233668",
-        "5995633171",
-        "5995541984",
-        "5995393927",
-        "5994795620",
-        "5994795629",
-        "5994772344",
-        "5994772126",
-        "5994557025",
-        "5994422570",
-        "5993502952",
-        "5993502929",
-        "5993502930"
+        "5999904180",
+        "5999307225",
+        "5999249878",
+        "5999248328",
+        "5999247465",
+        "5999247249",
+        "5999028462",
+        "5998729150"
       ]
     },
     {
       "id": "F4",
-      "text": "17 of 96 postings (18%) disclose pay. 79 more show only an Adzuna salary estimate, which is excluded.",
-      "postings": 96,
+      "text": "35 of 160 postings (22%) disclose pay. 125 more show only an Adzuna salary estimate, which is excluded.",
+      "postings": 160,
       "confidence": "High",
       "evidence": [
-        "5999416543",
+        "6002045330",
+        "6001359358",
+        "6001330260",
+        "6001190820",
+        "6001012042",
+        "6000995570",
+        "6000935031",
+        "6000651408",
+        "5999249878",
+        "5999247465",
+        "5999247249",
+        "5999028462",
+        "5997954689",
+        "5997432173",
         "5997015107",
         "5996272974",
         "5996272946",
         "5995541984",
         "5995393927",
-        "5994557025",
         "5994422570",
-        "5992715128",
+        "5992220861",
+        "5992068209",
+        "5991794359",
         "5989355920",
-        "5989004465",
-        "5981197101",
-        "5975947797",
-        "5975852240",
-        "5974777505",
-        "5970130327",
-        "5968756436"
+        "5981197101"
       ]
     },
     {
       "id": "F5",
-      "text": "Median disclosed pay is USD 168,000 per year; the middle 50% earn USD 135,000 per year to USD 200,000 per year (based on 17 postings).",
-      "postings": 17,
-      "confidence": "Medium",
+      "text": "Median disclosed pay is USD 169,000 per year; the middle 50% earn USD 130,000 per year to USD 185,000 per year (based on 34 postings).",
+      "postings": 34,
+      "confidence": "High",
       "evidence": [
-        "5999416543",
+        "6002045330",
+        "6001359358",
+        "6001330260",
+        "6001190820",
+        "6001012042",
+        "6000995570",
+        "6000935031",
+        "6000651408",
+        "5999249878",
+        "5999247465",
+        "5999247249",
+        "5999028462",
+        "5997954689",
+        "5997432173",
         "5997015107",
         "5996272974",
         "5996272946",
         "5995541984",
         "5995393927",
-        "5994557025",
         "5994422570",
-        "5992715128",
+        "5992220861",
+        "5992068209",
+        "5991794359",
         "5989355920",
-        "5989004465",
-        "5981197101",
-        "5975947797",
-        "5975852240",
-        "5974777505",
-        "5970130327",
-        "5968756436"
+        "5981197101"
       ]
     },
     {
       "id": "F6",
-      "text": "Python appears in the full ad text of 149 of 394 postings titled 'Software Engineer' (38%).",
-      "postings": 394,
+      "text": "APIs appears in the full ad text of 189 of 402 postings titled 'Software Engineer' (47%).",
+      "postings": 402,
+      "confidence": "High",
+      "evidence": [
+        "5991300544",
+        "5996272974",
+        "5991317886",
+        "5996272946",
+        "5975947797",
+        "5989972318",
+        "5991432036",
+        "5988225894",
+        "5998545109",
+        "5989975507",
+        "5993502454",
+        "5998555187",
+        "5996233668",
+        "5994772344",
+        "5983862005",
+        "5989978241",
+        "5993502929",
+        "5993502878",
+        "5983861164",
+        "5993502239"
+      ]
+    },
+    {
+      "id": "F7",
+      "text": "Python appears in the full ad text of 155 of 402 postings titled 'Software Engineer' (39%).",
+      "postings": 402,
       "confidence": "High",
       "evidence": [
         "5996272946",
-        "5979846989",
         "5981041105",
         "5989975507",
-        "5963697715",
         "5988225894",
         "5989978241",
         "5983861431",
         "5988076392",
+        "5993735106",
         "5996233668",
         "5994772344",
         "5983861164",
@@ -252,76 +290,49 @@
         "5992379691",
         "5964988857",
         "5989969975",
-        "5989004465",
-        "5978737827"
+        "5978737827",
+        "5992551053",
+        "5969231065"
       ]
     },
     {
-      "id": "F7",
-      "text": "Java appears in the full ad text of 139 of 394 postings titled 'Software Engineer' (35%).",
-      "postings": 394,
+      "id": "F8",
+      "text": "Java appears in the full ad text of 150 of 402 postings titled 'Software Engineer' (37%).",
+      "postings": 402,
       "confidence": "High",
       "evidence": [
         "5996234281",
         "5991300544",
-        "5991299887",
         "5998545109",
         "5991317895",
-        "5987223694",
         "5975247517",
         "5996272946",
-        "5979846989",
         "5970640042",
         "5991317886",
         "5989786559",
         "5970545868",
         "5993502129",
-        "5993502878",
         "5993502929",
+        "5993502878",
         "5993502915",
         "5993502952",
+        "5999247465",
         "5993502930",
-        "5993502454"
-      ]
-    },
-    {
-      "id": "F8",
-      "text": "Distributed systems appears in the full ad text of 123 of 394 postings titled 'Software Engineer' (31%).",
-      "postings": 394,
-      "confidence": "High",
-      "evidence": [
-        "5996272946",
-        "5996272974",
-        "5988265244",
-        "5993502952",
-        "5993502930",
-        "5973283151",
-        "5983861164",
-        "5993502250",
-        "5993502432",
-        "5983862005",
-        "5991300544",
-        "5988225894",
-        "5993502328",
-        "5989968957",
-        "5994772126",
-        "5993502915",
-        "5989973342",
-        "5988282789",
-        "5998267184",
-        "5998545109"
+        "5993502454",
+        "5989972318",
+        "5998555187"
       ]
     },
     {
       "id": "F9",
-      "text": "AWS appears in the full ad text of 122 of 394 postings titled 'Software Engineer' (31%).",
-      "postings": 394,
+      "text": "AWS appears in the full ad text of 126 of 402 postings titled 'Software Engineer' (31%).",
+      "postings": 402,
       "confidence": "High",
       "evidence": [
         "5996272974",
         "5996272946",
-        "5970640042",
         "5993502239",
+        "5970640042",
         "5970545868",
         "5983862005",
         "5975947797",
@@ -333,23 +344,50 @@
         "5996233668",
         "5994772344",
         "5993502328",
-        "5999648599",
-        "5991299887",
+        "6001194900",
         "5994772126",
         "5973283151",
-        "5966895741"
+        "5966895741",
+        "5969663891"
       ]
     },
     {
       "id": "F10",
-      "text": "TypeScript appears in the full ad text of 61 of 394 postings titled 'Software Engineer' (16%).",
-      "postings": 394,
+      "text": "Kubernetes appears in the full ad text of 101 of 402 postings titled 'Software Engineer' (25%).",
+      "postings": 402,
+      "confidence": "High",
+      "evidence": [
+        "5996272974",
+        "5996272946",
+        "5983862005",
+        "5993502239",
+        "5993502250",
+        "5993502328",
+        "5983861431",
+        "5988225894",
+        "5996233668",
+        "5994772344",
+        "5993502319",
+        "5964988857",
+        "5995631246",
+        "5973283151",
+        "5997591290",
+        "5966884107",
+        "5980479700",
+        "6001194900",
+        "5967007078",
+        "6001449943"
+      ]
+    },
+    {
+      "id": "F11",
+      "text": "TypeScript appears in the full ad text of 68 of 402 postings titled 'Software Engineer' (17%).",
+      "postings": 402,
       "confidence": "High",
       "evidence": [
         "5975947797",
         "5993502239",
         "5983861431",
-        "5989004465",
         "5983861164",
         "5992379691",
         "5964988857",
@@ -360,320 +398,478 @@
         "5996890207",
         "5974341702",
         "5992379177",
-        "5962828147",
         "5980479700",
         "5966494258",
         "5994795620",
         "5989355920",
-        "5978625867"
-      ]
-    },
-    {
-      "id": "F11",
-      "text": "React appears in the full ad text of 60 of 394 postings titled 'Software Engineer' (15%).",
-      "postings": 394,
-      "confidence": "High",
-      "evidence": [
-        "5996272974",
-        "5989972318",
-        "5975947797",
-        "5989004465",
-        "5983861164",
-        "5964988857",
         "5978625867",
-        "5961656835",
-        "5978737827",
-        "5997229757",
-        "5989355920",
-        "5992379691",
-        "5974777505",
-        "5996890207",
-        "5969103409",
-        "5999513682",
-        "5996742186",
-        "5992379177",
-        "5962828147",
-        "5980479700"
+        "5966693793",
+        "5977329165"
       ]
     },
     {
       "id": "F12",
-      "text": "Most common job titles: 'Software Engineer' (12), 'Full-Stack Software Engineer' (4), 'Senior Full Stack Software Engineer' (2).",
-      "postings": 96,
+      "text": "Most common job titles: 'Software Engineer' (12), 'Software Developer 2' (4), 'Full Stack Engineer' (3).",
+      "postings": 160,
       "confidence": "High",
       "evidence": [
+        "6002045330",
+        "6001443450",
+        "6001359358",
+        "6001330260",
+        "6001209512",
+        "6001190820",
+        "6001012042",
+        "6000995570",
+        "6000935031",
+        "6000651408",
+        "6000390937",
+        "6000390895",
+        "6000301951",
+        "5999928581",
+        "5999928568",
         "5999906419",
         "5999906028",
-        "5999416543",
-        "5998555187",
-        "5998545109",
-        "5998097841",
-        "5997015107",
-        "5996890207",
-        "5996742186",
-        "5996272974",
-        "5996272946",
-        "5996234281",
-        "5996233668",
-        "5995633171",
-        "5995541984",
-        "5995393927",
-        "5994795620",
-        "5994795629",
-        "5994772344",
-        "5994772126",
-        "5994557025",
-        "5994422570",
-        "5993502952",
-        "5993502929",
-        "5993502930"
+        "5999904180",
+        "5999307225",
+        "5999249878",
+        "5999248328",
+        "5999247465",
+        "5999247249",
+        "5999028462",
+        "5998729150"
       ]
     }
   ],
   "stats": {
-    "market_postings": 394,
-    "relevant": 96,
-    "analysed": 96,
-    "total_available": 1056,
+    "market_postings": 402,
+    "relevant": 160,
+    "analysed": 160,
+    "total_available": 1031,
     "window_days": 30,
     "recency": {
-      "last_7_days": 43,
-      "last_14_days": 67,
-      "last_30_days": 94,
+      "last_7_days": 73,
+      "last_14_days": 108,
+      "last_30_days": 160,
       "undated": 0
     },
-    "share_last_7_days": 0.424,
-    "distinct_employers": 64,
+    "share_last_7_days": 0.366,
+    "distinct_employers": 88,
     "top_employers": [
+      {
+        "name": "Oracle",
+        "count": 16,
+        "share": 0.1
+      },
       {
         "name": "Elastic",
         "count": 12,
-        "share": 0.125
+        "share": 0.075
       },
       {
         "name": "Charles Schwab",
+        "count": 9,
+        "share": 0.056
+      },
+      {
+        "name": "Amazon",
+        "count": 6,
+        "share": 0.037
+      },
+      {
+        "name": "Capital One",
+        "count": 6,
+        "share": 0.037
+      },
+      {
+        "name": "Visa",
         "count": 5,
-        "share": 0.052
+        "share": 0.031
       },
       {
         "name": "Coinbase",
         "count": 4,
-        "share": 0.042
+        "share": 0.025
       },
       {
-        "name": "Oracle Corporation",
-        "count": 4,
-        "share": 0.042
+        "name": "IBM",
+        "count": 3,
+        "share": 0.019
       },
       {
         "name": "Procore",
         "count": 3,
-        "share": 0.031
+        "share": 0.019
       },
       {
-        "name": "Apex Systems",
-        "count": 2,
-        "share": 0.021
-      },
-      {
-        "name": "Base Power Company",
-        "count": 2,
-        "share": 0.021
-      },
-      {
-        "name": "dbt Labs",
-        "count": 2,
-        "share": 0.021
-      },
-      {
-        "name": "Grafana Labs",
-        "count": 2,
-        "share": 0.021
-      },
-      {
-        "name": "Housecall Pro",
-        "count": 2,
-        "share": 0.021
+        "name": "Shree Narayani Networking Solutions Pvt Ltd",
+        "count": 3,
+        "share": 0.019
       }
     ],
     "top_titles": [
       {
         "name": "Software Engineer",
         "count": 12,
-        "share": 0.125
+        "share": 0.075
+      },
+      {
+        "name": "Software Developer 2",
+        "count": 4,
+        "share": 0.025
+      },
+      {
+        "name": "Full Stack Engineer",
+        "count": 3,
+        "share": 0.019
       },
       {
         "name": "Full-Stack Software Engineer",
-        "count": 4,
-        "share": 0.042
+        "count": 3,
+        "share": 0.019
       },
       {
-        "name": "Senior Full Stack Software Engineer",
-        "count": 2,
-        "share": 0.021
-      },
-      {
-        "name": "Senior Lead Software Engineer – Java/Backend",
-        "count": 2,
-        "share": 0.021
-      },
-      {
-        "name": "Staff Software Engineer",
-        "count": 2,
-        "share": 0.021
+        "name": "Senior Software Developer",
+        "count": 3,
+        "share": 0.019
       }
     ],
     "salary": {
       "currency": "USD",
       "period": "annual",
-      "disclosed": 17,
-      "share_disclosed": 0.177,
-      "n": 17,
-      "median": 168000.0,
-      "p25": 135000.0,
-      "p75": 200000.0,
-      "predicted_excluded": 79,
-      "converted": {},
+      "disclosed": 35,
+      "share_disclosed": 0.219,
+      "n": 34,
+      "median": 169000.0,
+      "p25": 130000.0,
+      "p75": 185000.0,
+      "predicted_excluded": 125,
+      "converted": {
+        "monthly": 1
+      },
       "inconsistent_excluded": 0,
-      "outliers_excluded": 0
+      "outliers_excluded": 1,
+      "unreadable_excluded": 0,
+      "points": [
+        {
+          "posting_id": "6002045330",
+          "read_as": "annual",
+          "value": 103000.0
+        },
+        {
+          "posting_id": "6001359358",
+          "read_as": "annual",
+          "value": 124550.0
+        },
+        {
+          "posting_id": "6001330260",
+          "read_as": "annual",
+          "value": 197600.0
+        },
+        {
+          "posting_id": "6001190820",
+          "read_as": "annual",
+          "value": 169050.0
+        },
+        {
+          "posting_id": "6001012042",
+          "read_as": "annual",
+          "value": 153000.0
+        },
+        {
+          "posting_id": "6000995570",
+          "read_as": "annual",
+          "value": 174600.0
+        },
+        {
+          "posting_id": "6000935031",
+          "read_as": "annual",
+          "value": 197750.0
+        },
+        {
+          "posting_id": "6000651408",
+          "read_as": "annual",
+          "value": 169050.0
+        },
+        {
+          "posting_id": "5999249878",
+          "read_as": "annual",
+          "value": 197950.0
+        },
+        {
+          "posting_id": "5999247465",
+          "read_as": "annual",
+          "value": 173350.0
+        },
+        {
+          "posting_id": "5999247249",
+          "read_as": "annual",
+          "value": 142750.0
+        },
+        {
+          "posting_id": "5999028462",
+          "read_as": "annual",
+          "value": 520000.0
+        },
+        {
+          "posting_id": "5997954689",
+          "read_as": "annual",
+          "value": 156000.0
+        },
+        {
+          "posting_id": "5997432173",
+          "read_as": "annual",
+          "value": 128950.0
+        },
+        {
+          "posting_id": "5997015107",
+          "read_as": "annual",
+          "value": 167500.0
+        },
+        {
+          "posting_id": "5996272974",
+          "read_as": "annual",
+          "value": 230000.0
+        },
+        {
+          "posting_id": "5996272946",
+          "read_as": "annual",
+          "value": 188000.0
+        },
+        {
+          "posting_id": "5995541984",
+          "read_as": "annual",
+          "value": 165000.0
+        },
+        {
+          "posting_id": "5995393927",
+          "read_as": "annual",
+          "value": 126276.0
+        },
+        {
+          "posting_id": "5994422570",
+          "read_as": "annual",
+          "value": 200000.0
+        },
+        {
+          "posting_id": "5992220861",
+          "read_as": "annual",
+          "value": 169050.0
+        },
+        {
+          "posting_id": "5992068209",
+          "read_as": "annual",
+          "value": 169050.0
+        },
+        {
+          "posting_id": "5991794359",
+          "read_as": "annual",
+          "value": 115000.0
+        },
+        {
+          "posting_id": "5989355920",
+          "read_as": "annual",
+          "value": 200165.0
+        },
+        {
+          "posting_id": "5981197101",
+          "read_as": "annual",
+          "value": 125000.0
+        },
+        {
+          "posting_id": "5977120999",
+          "read_as": "annual",
+          "value": 84240.0
+        },
+        {
+          "posting_id": "5975947797",
+          "read_as": "annual",
+          "value": 135000.0
+        },
+        {
+          "posting_id": "5975852240",
+          "read_as": "annual",
+          "value": 170000.0
+        },
+        {
+          "posting_id": "5974777505",
+          "read_as": "annual",
+          "value": 123500.0
+        },
+        {
+          "posting_id": "5973565856",
+          "read_as": "annual",
+          "value": 169050.0
+        },
+        {
+          "posting_id": "5971557628",
+          "read_as": "annual",
+          "value": 169050.0
+        },
+        {
+          "posting_id": "5971432942",
+          "read_as": "annual",
+          "value": 122700.0
+        },
+        {
+          "posting_id": "5970130327",
+          "read_as": "annual",
+          "value": 202500.0
+        },
+        {
+          "posting_id": "5968756436",
+          "read_as": "annual",
+          "value": 150000.0
+        }
+      ]
     },
     "skills": [
       {
+        "name": "APIs",
+        "count": 189,
+        "share": 0.47
+      },
+      {
         "name": "Python",
-        "count": 149,
-        "share": 0.378
+        "count": 155,
+        "share": 0.386
       },
       {
         "name": "Java",
-        "count": 139,
-        "share": 0.353
-      },
-      {
-        "name": "Distributed systems",
-        "count": 123,
-        "share": 0.312
+        "count": 150,
+        "share": 0.373
       },
       {
         "name": "AWS",
-        "count": 122,
-        "share": 0.31
+        "count": 126,
+        "share": 0.313
+      },
+      {
+        "name": "Kubernetes",
+        "count": 101,
+        "share": 0.251
       },
       {
         "name": "TypeScript",
-        "count": 61,
-        "share": 0.155
+        "count": 68,
+        "share": 0.169
       },
       {
         "name": "React",
-        "count": 60,
-        "share": 0.152
+        "count": 65,
+        "share": 0.162
+      },
+      {
+        "name": "SQL",
+        "count": 65,
+        "share": 0.162
+      },
+      {
+        "name": "Docker",
+        "count": 58,
+        "share": 0.144
       },
       {
         "name": "Linux",
-        "count": 59,
-        "share": 0.15
-      },
-      {
-        "name": "Google Cloud",
-        "count": 30,
-        "share": 0.076
+        "count": 55,
+        "share": 0.137
       },
       {
         "name": "Angular",
-        "count": 20,
-        "share": 0.051
+        "count": 22,
+        "share": 0.055
       }
     ],
-    "skills_basis": "full ad text of the 394 postings titled 'Software Engineer' (jobs API exact-phrase counts, a lower bound)",
+    "skills_basis": "full ad text of the 402 postings titled 'Software Engineer' (jobs API exact-phrase counts, a lower bound)",
     "snippet_skills": [
       {
-        "name": "Python",
-        "count": 8,
-        "share": 0.083
-      },
-      {
         "name": "Java",
-        "count": 7,
-        "share": 0.073
+        "count": 15,
+        "share": 0.094
       },
       {
-        "name": "TypeScript",
-        "count": 6,
+        "name": "Python",
+        "count": 10,
         "share": 0.062
       },
       {
-        "name": "C++",
-        "count": 5,
-        "share": 0.052
-      },
-      {
-        "name": "Angular",
-        "count": 4,
-        "share": 0.042
-      },
-      {
-        "name": "Google Cloud",
-        "count": 3,
-        "share": 0.031
-      },
-      {
-        "name": "Linux",
-        "count": 3,
-        "share": 0.031
+        "name": ".NET",
+        "count": 7,
+        "share": 0.044
       },
       {
         "name": "React",
-        "count": 3,
+        "count": 7,
+        "share": 0.044
+      },
+      {
+        "name": "TypeScript",
+        "count": 7,
+        "share": 0.044
+      },
+      {
+        "name": "Angular",
+        "count": 6,
+        "share": 0.037
+      },
+      {
+        "name": "C++",
+        "count": 6,
+        "share": 0.037
+      },
+      {
+        "name": "AI",
+        "count": 5,
         "share": 0.031
       },
       {
+        "name": "APIs",
+        "count": 4,
+        "share": 0.025
+      },
+      {
         "name": "AWS",
-        "count": 2,
-        "share": 0.021
+        "count": 4,
+        "share": 0.025
+      },
+      {
+        "name": "C",
+        "count": 4,
+        "share": 0.025
+      },
+      {
+        "name": "Linux",
+        "count": 4,
+        "share": 0.025
+      },
+      {
+        "name": "Microservices",
+        "count": 4,
+        "share": 0.025
+      },
+      {
+        "name": "Spring Boot",
+        "count": 4,
+        "share": 0.025
       },
       {
         "name": "C#",
-        "count": 2,
-        "share": 0.021
-      },
-      {
-        "name": "Distributed systems",
-        "count": 2,
-        "share": 0.021
-      },
-      {
-        "name": "Go",
-        "count": 2,
-        "share": 0.021
-      },
-      {
-        "name": "JavaScript",
-        "count": 2,
-        "share": 0.021
-      },
-      {
-        "name": "Lucene",
-        "count": 2,
-        "share": 0.021
-      },
-      {
-        "name": ".NET",
-        "count": 2,
-        "share": 0.021
+        "count": 3,
+        "share": 0.019
       }
     ],
-    "skill_coverage": 33
+    "skill_coverage": 68
   },
   "run_notes": {
     "questions_and_answers": [
       {
         "round": 1,
-        "question": "Which engineering discipline are you targeting? (e.g., Software, Civil, Mechanical, Electrical)",
+        "question": "Which type of engineer are you looking for (e.g., Software, Civil, Mechanical)?",
         "answer": "Software engineer"
       },
       {
         "round": 1,
-        "question": "Which city or region in Texas are you focusing on? (e.g., Austin, Houston, Dallas)",
+        "question": "Which city in Texas are you targeting (e.g., Austin, Houston, Dallas)?",
         "answer": "Austin"
       }
     ],
@@ -687,7 +883,19 @@
         "max_days_old": 30,
         "requested": 50,
         "fetched": 50,
-        "total_available": 1056,
+        "total_available": 1031,
+        "pages": 1,
+        "error": null
+      },
+      {
+        "attempt": 1,
+        "what": "Software Developer",
+        "where": "Austin",
+        "country": "us",
+        "max_days_old": 30,
+        "requested": 50,
+        "fetched": 50,
+        "total_available": 935,
         "pages": 1,
         "error": null
       },
@@ -699,7 +907,7 @@
         "max_days_old": 30,
         "requested": 50,
         "fetched": 50,
-        "total_available": 81,
+        "total_available": 78,
         "pages": 1,
         "error": null
       },
@@ -714,32 +922,159 @@
         "total_available": 69,
         "pages": 1,
         "error": null
-      },
-      {
-        "attempt": 1,
-        "what": "Frontend Engineer",
-        "where": "Austin",
-        "country": "us",
-        "max_days_old": 30,
-        "requested": 50,
-        "fetched": 15,
-        "total_available": 15,
-        "pages": 1,
-        "error": null
       }
     ],
-    "postings_fetched": 157,
-    "duplicates_removed": 3,
-    "postings_relevant": 96,
-    "postings_analysed": 96,
+    "postings_fetched": 194,
+    "duplicates_removed": 11,
+    "postings_relevant": 160,
+    "postings_analysed": 160,
     "assumptions": [
       "Pay is the midpoint of each posting's published range; only employer-published pay is used.",
+      "1 posting quoted monthly pay; converted to annual (x 12 months) before computing.",
+      "Excluded as implausible: 1 posting with pay below a quarter or above 4x the median (e.g. junk or equity-only figures).",
       "The hiring outlook uses demand-side signals only: the jobs API has no candidate-supply data."
     ],
-    "errors": [],
+    "errors": [
+      "intake: LLM unavailable, used a simple 'role, location' parse (HiringRequest: every model failed (quota exhausted (20 requests per day): gemini-3.6-flash (key 1), gemini-3.6-flash (key 2), gemini-3.6-flash (key 3), gemini-3.6-flash (key 4), gemini-3.6-flash (key 5), gemini-3.6-flash (key 6), gemini-3.5-flash (key 1), gemini-3.5-flash (key 2), gemini-3.5-flash (key 3), gemini-3.5-flash (key 4), gemini-3.5-flash (key 5), gemini-3.5-flash (key 6); model temporarily overloaded (503): gemini-3.6-flash (key 7), gemma-4-31b-it (key 1), gemini-3.5-flash (key 7); model overloaded, request timed out (504): gemini-3.5-flash (key 7), gemini-3.6-flash (key 7)))"
+    ],
     "data_source": "Adzuna jobs API (live postings)"
   },
   "sources": [
+    {
+      "id": "6002045330",
+      "title": "Junior Data Scientist/Junior Full-Stack Engineer – Remote",
+      "company": "SynergisticIT",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-12",
+      "pay": "USD 79,000-127,000",
+      "url": "https://www.adzuna.com/details/6002045330"
+    },
+    {
+      "id": "6001443450",
+      "title": "Senior Full Stack Engineer - NBA",
+      "company": "Humana",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-12",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/6001443450"
+    },
+    {
+      "id": "6001359358",
+      "title": "Software Developer 2",
+      "company": "Oracle",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-12",
+      "pay": "USD 83,000-166,100",
+      "url": "https://www.adzuna.com/details/6001359358"
+    },
+    {
+      "id": "6001330260",
+      "title": "Senior Full-Stack AI Product Engineer",
+      "company": "Zipporin",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-12",
+      "pay": "USD 176,800-218,400",
+      "url": "https://www.adzuna.com/details/6001330260"
+    },
+    {
+      "id": "6001209512",
+      "title": "Senior Audio Software Development Engineer",
+      "company": "HP",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-12",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/6001209512"
+    },
+    {
+      "id": "6001190820",
+      "title": "Software Development Engineer, Workshop Studio",
+      "company": "Workshop Studio ",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-12",
+      "pay": "USD 143,700-194,400",
+      "url": "https://www.adzuna.com/land/ad/6001190820?se=XnEv4Mf28RGSCe0hnxOY1A&v=11FE1CA2582CCD1A0BA0B5B869F8FEC3ACF6D129"
+    },
+    {
+      "id": "6001012042",
+      "title": "Software Developer 3",
+      "company": "Oracle",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-12",
+      "pay": "USD 96,500-209,500",
+      "url": "https://www.adzuna.com/details/6001012042"
+    },
+    {
+      "id": "6000995570",
+      "title": "Staff Software Engineer",
+      "company": "Visa",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-12",
+      "pay": "USD 134,500-214,700",
+      "url": "https://www.adzuna.com/details/6000995570"
+    },
+    {
+      "id": "6000935031",
+      "title": "Sr. Software Development Engineer, Agentic AI",
+      "company": "Amazon",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-12",
+      "pay": "USD 168,100-227,400",
+      "url": "https://www.adzuna.com/land/ad/6000935031?se=pi4s3sf28RGek-ag2Zro5Q&v=432A4DE7B4557429B8EC8B24B85150E1E2F8ADB2"
+    },
+    {
+      "id": "6000651408",
+      "title": "Software Development Engineer, Audio Advertising",
+      "company": "Amazon",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-12",
+      "pay": "USD 143,700-194,400",
+      "url": "https://www.adzuna.com/land/ad/6000651408?se=pi4s3sf28RGek-ag2Zro5Q&v=CECCA0110B15ACC4C997B1A44AB068171B5FD9F6"
+    },
+    {
+      "id": "6000390937",
+      "title": "Software Developer 2",
+      "company": "Oracle Corporation",
+      "location": "Bee Cave, Travis County",
+      "posted": "2026-12-11",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/6000390937?se=pi4s3sf28RGek-ag2Zro5Q&v=256CD8673E4C166673B01BEF272151FEAB50131A"
+    },
+    {
+      "id": "6000390895",
+      "title": "Software Developer 3",
+      "company": "Oracle Corporation",
+      "location": "Bee Cave, Travis County",
+      "posted": "2026-12-11",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/6000390895?se=pi4s3sf28RGek-ag2Zro5Q&v=E69EB4DE40DF8ABD1C7D8586F97FF66826FB2321"
+    },
+    {
+      "id": "6000301951",
+      "title": "Principal Java Full Stack Engineer",
+      "company": "QUANTUM TECHNOLOGIES LLC",
+      "location": "Bee Cave, Travis County",
+      "posted": "2026-12-11",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/6000301951?se=2iRl38f28RGek-ag2Zro5Q&v=3D0F65888FE918B9307CBB318F003F8105D2810B"
+    },
+    {
+      "id": "5999928581",
+      "title": "Software Developer 3",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-11",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5999928581"
+    },
+    {
+      "id": "5999928568",
+      "title": "Software Developer 2",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-11",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5999928568"
+    },
     {
       "id": "5999906419",
       "title": "Staff Software Engineer, Data Platform",
@@ -759,13 +1094,85 @@
       "url": "https://www.adzuna.com/details/5999906028"
     },
     {
-      "id": "5999416543",
-      "title": "Software Engineer – Identity Management",
-      "company": "eBay",
+      "id": "5999904180",
+      "title": "Senior Director, Full-stack Engineer (Remote-Eligible) - Global Payment Network",
+      "company": "Capital One",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-11",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5999904180"
+    },
+    {
+      "id": "5999307225",
+      "title": "Software Engineer",
+      "company": "Emerson",
+      "location": "Balcones, Travis County",
+      "posted": "2026-12-11",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5999307225"
+    },
+    {
+      "id": "5999249878",
+      "title": "Software Engineer - Sr. Consultant level",
+      "company": "Visa",
       "location": "Austin, Travis County",
       "posted": "2026-12-11",
-      "pay": "USD 118,800-205,600",
-      "url": "https://www.adzuna.com/land/ad/5999416543?se=nofyFaf18RGSCe0hnxOY1A&v=FFA887A159F754E864425908D17C8ECD3C5E4F2F"
+      "pay": "USD 152,200-243,700",
+      "url": "https://www.adzuna.com/details/5999249878"
+    },
+    {
+      "id": "5999248328",
+      "title": "Software Development Engineer- Product Reliability Engineering",
+      "company": "Visa",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-11",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5999248328"
+    },
+    {
+      "id": "5999247465",
+      "title": "Staff Software Engineer Java/Backend/AI/Dispute Platform",
+      "company": "Visa",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-11",
+      "pay": "USD 133,300-213,400",
+      "url": "https://www.adzuna.com/details/5999247465"
+    },
+    {
+      "id": "5999247249",
+      "title": "Sr. SW Engineer (Full Stack)",
+      "company": "Visa",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-11",
+      "pay": "USD 112,100-173,400",
+      "url": "https://www.adzuna.com/details/5999247249"
+    },
+    {
+      "id": "5999028462",
+      "title": "Remote Software Developer ($200/hr)",
+      "company": "Turing",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-11",
+      "pay": "USD 416,000-624,000",
+      "url": "https://www.adzuna.com/details/5999028462"
+    },
+    {
+      "id": "5998729150",
+      "title": "Senior VoIP Software Developer / Real-Time Communications Engineer",
+      "company": "Systems Integration Solutions, Inc.",
+      "location": "Bee Cave, Travis County",
+      "posted": "2026-12-10",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/5998729150?se=pi4s3sf28RGek-ag2Zro5Q&v=EF1D208AB129F7FBEB8E7687B10BE8231D8E660B"
+    },
+    {
+      "id": "5998727977",
+      "title": "Senior Software Developer",
+      "company": "Oracle Corporation",
+      "location": "Bee Cave, Travis County",
+      "posted": "2026-12-10",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/5998727977?se=pi4s3sf28RGek-ag2Zro5Q&v=D67CC8ED93A8DCA9F58AC234A2D9646715F638A7"
     },
     {
       "id": "5998555187",
@@ -774,7 +1181,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-10",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5998555187?se=-jy2E6f18RGj6o5JssM-ew&v=744AA0AD3B85667B5DBBE1204EB198EB71ECD8BF"
+      "url": "https://www.adzuna.com/land/ad/5998555187?se=cBAnKMP28RGKs5293zvzEg&v=744AA0AD3B85667B5DBBE1204EB198EB71ECD8BF"
     },
     {
       "id": "5998545109",
@@ -783,7 +1190,16 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-10",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5998545109?se=-jy2E6f18RGj6o5JssM-ew&v=9F93169D2C364D520E2ED1E51BEB7B9E462D46C0"
+      "url": "https://www.adzuna.com/land/ad/5998545109?se=cBAnKMP28RGKs5293zvzEg&v=9F93169D2C364D520E2ED1E51BEB7B9E462D46C0"
+    },
+    {
+      "id": "5998116810",
+      "title": "Senior Software Developer",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-10",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5998116810"
     },
     {
       "id": "5998097841",
@@ -793,6 +1209,33 @@
       "posted": "2026-12-10",
       "pay": null,
       "url": "https://www.adzuna.com/details/5998097841"
+    },
+    {
+      "id": "5998078449",
+      "title": "Staff Software Development Engineer",
+      "company": "CVS Health",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-10",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5998078449"
+    },
+    {
+      "id": "5997954689",
+      "title": "Senior Full Stack Java Engineer",
+      "company": "Tektend LLC",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-10",
+      "pay": "USD 135,200-176,800",
+      "url": "https://www.adzuna.com/details/5997954689"
+    },
+    {
+      "id": "5997432173",
+      "title": "Senior Software Developer",
+      "company": "Oracle",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-10",
+      "pay": "USD 79,800-178,100",
+      "url": "https://www.adzuna.com/details/5997432173"
     },
     {
       "id": "5997015107",
@@ -813,6 +1256,15 @@
       "url": "https://www.adzuna.com/details/5996890207"
     },
     {
+      "id": "5996877486",
+      "title": "Software Developer 2",
+      "company": "My3Tech",
+      "location": "Dessau, Travis County",
+      "posted": "2026-12-09",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5996877486"
+    },
+    {
       "id": "5996742186",
       "title": "Senior Full Stack Software Engineer",
       "company": "Thermon",
@@ -828,7 +1280,7 @@
       "location": "Austin, Travis County",
       "posted": "2026-12-09",
       "pay": "USD 161,000-299,000",
-      "url": "https://www.adzuna.com/land/ad/5996272974?se=-jy2E6f18RGj6o5JssM-ew&v=96E9191A544DCEB7979027C4FDFF5A0AE27FFAC3"
+      "url": "https://www.adzuna.com/land/ad/5996272974?se=cBAnKMP28RGKs5293zvzEg&v=96E9191A544DCEB7979027C4FDFF5A0AE27FFAC3"
     },
     {
       "id": "5996272946",
@@ -837,7 +1289,34 @@
       "location": "Austin, Travis County",
       "posted": "2026-12-09",
       "pay": "USD 131,000-245,000",
-      "url": "https://www.adzuna.com/land/ad/5996272946?se=-jy2E6f18RGj6o5JssM-ew&v=94B383DE8325A9C39CCF333A8B7EE119C0489865"
+      "url": "https://www.adzuna.com/land/ad/5996272946?se=cBAnKMP28RGKs5293zvzEg&v=94B383DE8325A9C39CCF333A8B7EE119C0489865"
+    },
+    {
+      "id": "5996249563",
+      "title": "Full Stack Test Automation Engineer_Data-Services-UI",
+      "company": "Charles Schwab",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-09",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5996249563"
+    },
+    {
+      "id": "5996247174",
+      "title": "Staff full- Stack Engineer (Remote Eligible) - Director IC",
+      "company": "Capital One",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-09",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5996247174"
+    },
+    {
+      "id": "5996234539",
+      "title": "Senior Full Stack .NET Engineer, Team Lead Advisor Services Technology",
+      "company": "Charles Schwab",
+      "location": "Bee Cave, Travis County",
+      "posted": "2026-12-09",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/5996234539?se=2iRl38f28RGek-ag2Zro5Q&v=2B096D7D689460EE90E7AC930808FA9C905F96F5"
     },
     {
       "id": "5996234281",
@@ -846,7 +1325,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-09",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5996234281?se=-jy2E6f18RGj6o5JssM-ew&v=6B23EBF7B3E6CA10ED4D4CC0117ACDF812452A3F"
+      "url": "https://www.adzuna.com/land/ad/5996234281?se=cBAnKMP28RGKs5293zvzEg&v=6B23EBF7B3E6CA10ED4D4CC0117ACDF812452A3F"
     },
     {
       "id": "5996233668",
@@ -855,7 +1334,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-09",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5996233668?se=-jy2E6f18RGj6o5JssM-ew&v=3DEFFA7812012CFBA687245655CD15B220ED94EE"
+      "url": "https://www.adzuna.com/land/ad/5996233668?se=cBAnKMP28RGKs5293zvzEg&v=3DEFFA7812012CFBA687245655CD15B220ED94EE"
     },
     {
       "id": "5995633171",
@@ -876,6 +1355,15 @@
       "url": "https://www.adzuna.com/details/5995541984"
     },
     {
+      "id": "5995395252",
+      "title": "Full-Stack Engineer w/ AI",
+      "company": "Shree Narayani Networking Solutions Pvt Ltd",
+      "location": "Dessau, Travis County",
+      "posted": "2026-12-08",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5995395252"
+    },
+    {
       "id": "5995393927",
       "title": "Lead / Staff Full Stack Developer",
       "company": "TekWissen LLC",
@@ -883,6 +1371,15 @@
       "posted": "2026-12-08",
       "pay": "USD 126,276",
       "url": "https://www.adzuna.com/details/5995393927"
+    },
+    {
+      "id": "5994797181",
+      "title": "Senior Software Developer - Healthcare Education Platform",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-08",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5994797181"
     },
     {
       "id": "5994795620",
@@ -909,7 +1406,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-08",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5994772344?se=-jy2E6f18RGj6o5JssM-ew&v=C11A5FAE4B6AAFF39AF06DC56F21F5CA57700F16"
+      "url": "https://www.adzuna.com/land/ad/5994772344?se=cBAnKMP28RGKs5293zvzEg&v=C11A5FAE4B6AAFF39AF06DC56F21F5CA57700F16"
     },
     {
       "id": "5994772126",
@@ -918,16 +1415,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-08",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5994772126?se=-jy2E6f18RGj6o5JssM-ew&v=B14081EA222F3655A8E80195BA2BD0D1AD89608E"
-    },
-    {
-      "id": "5994557025",
-      "title": "Backend Engineer (Python/FastAPI)",
-      "company": "Turing",
-      "location": "Austin, Travis County",
-      "posted": "2026-12-08",
-      "pay": "USD 416,000-624,000",
-      "url": "https://www.adzuna.com/details/5994557025"
+      "url": "https://www.adzuna.com/land/ad/5994772126?se=cBAnKMP28RGKs5293zvzEg&v=B14081EA222F3655A8E80195BA2BD0D1AD89608E"
     },
     {
       "id": "5994422570",
@@ -936,7 +1424,16 @@
       "location": "Austin, Travis County",
       "posted": "2026-12-08",
       "pay": "USD 175,000-225,000",
-      "url": "https://www.adzuna.com/land/ad/5994422570?se=-jy2E6f18RGj6o5JssM-ew&v=63B44792F286656440A774E891C2791392ECF23C"
+      "url": "https://www.adzuna.com/land/ad/5994422570?se=cBAnKMP28RGKs5293zvzEg&v=63B44792F286656440A774E891C2791392ECF23C"
+    },
+    {
+      "id": "5993735106",
+      "title": "Wireless Software Engineer",
+      "company": "SIGNin Solutions Inc.",
+      "location": "Bee Cave, Travis County",
+      "posted": "2026-12-07",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/5993735106?se=cBAnKMP28RGKs5293zvzEg&v=C32B515D653F5867B22031DD6F359542E21D593B"
     },
     {
       "id": "5993502952",
@@ -945,7 +1442,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502952?se=-jy2E6f18RGj6o5JssM-ew&v=93D269F7C53DA35572CB8DA0CDD24A277DA78FBB"
+      "url": "https://www.adzuna.com/land/ad/5993502952?se=cBAnKMP28RGKs5293zvzEg&v=93D269F7C53DA35572CB8DA0CDD24A277DA78FBB"
     },
     {
       "id": "5993502929",
@@ -954,7 +1451,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502929?se=-jy2E6f18RGj6o5JssM-ew&v=CFC48408EA3402BB00CE815EBE30832C75976575"
+      "url": "https://www.adzuna.com/land/ad/5993502929?se=cBAnKMP28RGKs5293zvzEg&v=CFC48408EA3402BB00CE815EBE30832C75976575"
     },
     {
       "id": "5993502930",
@@ -963,7 +1460,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502930?se=-jy2E6f18RGj6o5JssM-ew&v=A1E9C53351C9B56FA4BD63F782B1AAED74743185"
+      "url": "https://www.adzuna.com/land/ad/5993502930?se=cBAnKMP28RGKs5293zvzEg&v=A1E9C53351C9B56FA4BD63F782B1AAED74743185"
     },
     {
       "id": "5993502878",
@@ -972,7 +1469,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502878?se=-jy2E6f18RGj6o5JssM-ew&v=4E3022AD0CD6F3F8250A8D6EFB7F10D65D6557B9"
+      "url": "https://www.adzuna.com/land/ad/5993502878?se=cBAnKMP28RGKs5293zvzEg&v=4E3022AD0CD6F3F8250A8D6EFB7F10D65D6557B9"
     },
     {
       "id": "5993502921",
@@ -981,7 +1478,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502921?se=nofyFaf18RGSCe0hnxOY1A&v=9A7F32B82F8081DB3C7555071562106C78A3BD3D"
+      "url": "https://www.adzuna.com/land/ad/5993502921?se=XnEv4Mf28RGSCe0hnxOY1A&v=9A7F32B82F8081DB3C7555071562106C78A3BD3D"
     },
     {
       "id": "5993502915",
@@ -990,16 +1487,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502915?se=-jy2E6f18RGj6o5JssM-ew&v=1965E74F243C9E5847C4F31B1397E8E4A77B62BD"
-    },
-    {
-      "id": "5993502899",
-      "title": "iOS Developer",
-      "company": "Charles Schwab",
-      "location": "Bee Cave, Travis County",
-      "posted": "2026-12-07",
-      "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502899?se=nofyFaf18RGSCe0hnxOY1A&v=8A2FD8F97EB9D7E9AD6D842A74354B71386E6D76"
+      "url": "https://www.adzuna.com/land/ad/5993502915?se=cBAnKMP28RGKs5293zvzEg&v=1965E74F243C9E5847C4F31B1397E8E4A77B62BD"
     },
     {
       "id": "5993502432",
@@ -1008,7 +1496,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502432?se=-jy2E6f18RGj6o5JssM-ew&v=143F062D15A00E37DEAE033D9EA211AF161881F6"
+      "url": "https://www.adzuna.com/land/ad/5993502432?se=cBAnKMP28RGKs5293zvzEg&v=143F062D15A00E37DEAE033D9EA211AF161881F6"
     },
     {
       "id": "5993502454",
@@ -1017,7 +1505,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502454?se=-jy2E6f18RGj6o5JssM-ew&v=99D2D7FFF21737EECED8FF5FFB35EEFB606A74C4"
+      "url": "https://www.adzuna.com/land/ad/5993502454?se=cBAnKMP28RGKs5293zvzEg&v=99D2D7FFF21737EECED8FF5FFB35EEFB606A74C4"
     },
     {
       "id": "5993502328",
@@ -1026,7 +1514,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502328?se=nofyFaf18RGSCe0hnxOY1A&v=4AC12E959452FCBA8D6283890BF36877E89153B7"
+      "url": "https://www.adzuna.com/land/ad/5993502328?se=XnEv4Mf28RGSCe0hnxOY1A&v=4AC12E959452FCBA8D6283890BF36877E89153B7"
     },
     {
       "id": "5993502319",
@@ -1035,7 +1523,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502319?se=-jy2E6f18RGj6o5JssM-ew&v=DD2824A78F59623A601DCBBF4C72ECB26CFEB662"
+      "url": "https://www.adzuna.com/land/ad/5993502319?se=cBAnKMP28RGKs5293zvzEg&v=DD2824A78F59623A601DCBBF4C72ECB26CFEB662"
     },
     {
       "id": "5993502239",
@@ -1044,7 +1532,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502239?se=-jy2E6f18RGj6o5JssM-ew&v=DE371EC2646B14B89A621D506D840C062346E524"
+      "url": "https://www.adzuna.com/land/ad/5993502239?se=cBAnKMP28RGKs5293zvzEg&v=DE371EC2646B14B89A621D506D840C062346E524"
     },
     {
       "id": "5993502250",
@@ -1053,7 +1541,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502250?se=nofyFaf18RGSCe0hnxOY1A&v=B075FECBF172DF683EFE8580E2ABE7C930079B34"
+      "url": "https://www.adzuna.com/land/ad/5993502250?se=XnEv4Mf28RGSCe0hnxOY1A&v=B075FECBF172DF683EFE8580E2ABE7C930079B34"
     },
     {
       "id": "5993502129",
@@ -1062,16 +1550,16 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-07",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5993502129?se=-jy2E6f18RGj6o5JssM-ew&v=354CB57DB135CD2BED195115F74160853AF67241"
+      "url": "https://www.adzuna.com/land/ad/5993502129?se=cBAnKMP28RGKs5293zvzEg&v=354CB57DB135CD2BED195115F74160853AF67241"
     },
     {
-      "id": "5992715128",
-      "title": "Senior Frontend Engineer",
-      "company": "Ammortal Inc",
-      "location": "Austin, Travis County",
+      "id": "5992551053",
+      "title": "Software Engineer",
+      "company": "Coinbase",
+      "location": "Tarrytown, Travis County",
       "posted": "2026-12-06",
-      "pay": "USD 154,000-186,000",
-      "url": "https://www.adzuna.com/details/5992715128"
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5992551053"
     },
     {
       "id": "5992379691",
@@ -1092,6 +1580,42 @@
       "url": "https://www.adzuna.com/details/5992379177"
     },
     {
+      "id": "5992220861",
+      "title": "Software Development Engineer II, System Health",
+      "company": "Amazon",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-06",
+      "pay": "USD 143,700-194,400",
+      "url": "https://www.adzuna.com/land/ad/5992220861?se=pi4s3sf28RGek-ag2Zro5Q&v=E40624D8F9D4C768A4C59FCEA94067A7F953E63B"
+    },
+    {
+      "id": "5992068209",
+      "title": "Software Development Engineer, Flex Offer Journey",
+      "company": "Amazon Flex",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-06",
+      "pay": "USD 143,700-194,400",
+      "url": "https://www.adzuna.com/land/ad/5992068209?se=pi4s3sf28RGek-ag2Zro5Q&v=479A7B697B39AAD1CE47C4644B2AFC7CE3F3C076"
+    },
+    {
+      "id": "5991794359",
+      "title": "Senior Systems Engineer – Angular / Node.js Full-Stack Developer",
+      "company": "Fathom Management LLC",
+      "location": "Travis Heights, Travis County",
+      "posted": "2026-12-05",
+      "pay": "USD 110,000-120,000",
+      "url": "https://www.adzuna.com/details/5991794359"
+    },
+    {
+      "id": "5991432036",
+      "title": "Principal Platform Software Engineer",
+      "company": "Oracle Corporation",
+      "location": "Bee Cave, Travis County",
+      "posted": "2026-12-05",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/5991432036?se=cBAnKMP28RGKs5293zvzEg&v=591AB016A22C44652C728ECA590E70877C87090B"
+    },
+    {
       "id": "5991331742",
       "title": "Full Stack Software Engineer II - C#, .NET, Angular",
       "company": "Nelnet",
@@ -1101,13 +1625,13 @@
       "url": "https://www.adzuna.com/details/5991331742"
     },
     {
-      "id": "5991316867",
-      "title": "Software Engineer",
-      "company": "Coinbase",
+      "id": "5991317887",
+      "title": "Mid-level Full Stack Java Engineer",
+      "company": "Charles Schwab",
       "location": "Tarrytown, Travis County",
       "posted": "2026-12-05",
       "pay": null,
-      "url": "https://www.adzuna.com/details/5991316867"
+      "url": "https://www.adzuna.com/details/5991317887"
     },
     {
       "id": "5991300544",
@@ -1116,16 +1640,43 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-05",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5991300544?se=-jy2E6f18RGj6o5JssM-ew&v=01EA821FD4F5CDBABC425E8D96E3AE8419576541"
+      "url": "https://www.adzuna.com/land/ad/5991300544?se=cBAnKMP28RGKs5293zvzEg&v=01EA821FD4F5CDBABC425E8D96E3AE8419576541"
     },
     {
-      "id": "5991299887",
-      "title": "Senior Lead Software Engineer – Java/Backend",
+      "id": "5991300344",
+      "title": "Mid-level Full Stack Java Engineer",
       "company": "Charles Schwab",
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-05",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5991299887?se=nofyFaf18RGSCe0hnxOY1A&v=99B7704A9EDC575E3E070025EE5F6BB236B24D54"
+      "url": "https://www.adzuna.com/land/ad/5991300344?se=2iRl38f28RGek-ag2Zro5Q&v=AA58372066E4C85F97059EE63920E0C6F8EC75D3"
+    },
+    {
+      "id": "5991065174",
+      "title": "Autonomy Software Engineer – Software Development",
+      "company": "York Spaces Systems",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-05",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5991065174"
+    },
+    {
+      "id": "5991018647",
+      "title": "Full Stack Engineer",
+      "company": "Sonar",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-05",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5991018647"
+    },
+    {
+      "id": "5990582725",
+      "title": "Strategic Software Development Engineer",
+      "company": "York Spaces Systems",
+      "location": "Austin, Travis County",
+      "posted": "2026-12-05",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5990582725"
     },
     {
       "id": "5990439433",
@@ -1152,7 +1703,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-04",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5990071603?se=nofyFaf18RGSCe0hnxOY1A&v=2AEAAD30E9FA1F690939DD5EEE278EB510BE2E98"
+      "url": "https://www.adzuna.com/land/ad/5990071603?se=XnEv4Mf28RGSCe0hnxOY1A&v=2AEAAD30E9FA1F690939DD5EEE278EB510BE2E98"
     },
     {
       "id": "5990067081",
@@ -1161,7 +1712,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-04",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5990067081?se=-jy2E6f18RGj6o5JssM-ew&v=7018C095B956293E2317F2609264D3D4F4850588"
+      "url": "https://www.adzuna.com/land/ad/5990067081?se=cBAnKMP28RGKs5293zvzEg&v=7018C095B956293E2317F2609264D3D4F4850588"
     },
     {
       "id": "5989978241",
@@ -1170,7 +1721,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-04",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5989978241?se=-jy2E6f18RGj6o5JssM-ew&v=C4BF270DDF0C38184876F591398B439EE3CED0D8"
+      "url": "https://www.adzuna.com/land/ad/5989978241?se=cBAnKMP28RGKs5293zvzEg&v=C4BF270DDF0C38184876F591398B439EE3CED0D8"
     },
     {
       "id": "5989975507",
@@ -1179,16 +1730,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-04",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5989975507?se=-jy2E6f18RGj6o5JssM-ew&v=91BA12CB8BF56908C76BBE14509DDDABC0A4688E"
-    },
-    {
-      "id": "5989973342",
-      "title": "Principal Platform Software Engineer",
-      "company": "Oracle Corporation",
-      "location": "Bee Cave, Travis County",
-      "posted": "2026-12-04",
-      "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5989973342?se=-jy2E6f18RGj6o5JssM-ew&v=EFC2A2323786B7266FDF7ED056E9DC8A0D0A0D77"
+      "url": "https://www.adzuna.com/land/ad/5989975507?se=cBAnKMP28RGKs5293zvzEg&v=91BA12CB8BF56908C76BBE14509DDDABC0A4688E"
     },
     {
       "id": "5989972318",
@@ -1197,7 +1739,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-04",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5989972318?se=NCpRFaf18RG9NM55dANeqw&v=0EE534083602471584BA0E3749A6D2D221F8DBAE"
+      "url": "https://www.adzuna.com/land/ad/5989972318?se=2iRl38f28RGek-ag2Zro5Q&v=0EE534083602471584BA0E3749A6D2D221F8DBAE"
     },
     {
       "id": "5989968957",
@@ -1206,7 +1748,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-04",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5989968957?se=-jy2E6f18RGj6o5JssM-ew&v=BCC51DB4623F7DD90C0A02749FF6A381B305C918"
+      "url": "https://www.adzuna.com/land/ad/5989968957?se=cBAnKMP28RGKs5293zvzEg&v=BCC51DB4623F7DD90C0A02749FF6A381B305C918"
     },
     {
       "id": "5989786559",
@@ -1218,13 +1760,22 @@
       "url": "https://www.adzuna.com/details/5989786559"
     },
     {
-      "id": "5989359674",
-      "title": "Frontend Engineer",
-      "company": "Seekr",
+      "id": "5989718421",
+      "title": "Full‑Stack Software Developer (FC-50024371)",
+      "company": "Cirrus Logic",
       "location": "Austin, Travis County",
       "posted": "2026-12-04",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5989359674?se=urbJFqf18RG9NM55dANeqw&v=3EE7968219B7DBF0A1CF36499554C9A53A5D2F94"
+      "url": "https://www.adzuna.com/details/5989718421"
+    },
+    {
+      "id": "5989598975",
+      "title": "Software Developer",
+      "company": "Craftbridge Digital",
+      "location": "Balcones, Travis County",
+      "posted": "2026-12-04",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5989598975"
     },
     {
       "id": "5989355920",
@@ -1236,22 +1787,22 @@
       "url": "https://www.adzuna.com/details/5989355920"
     },
     {
-      "id": "5989350206",
-      "title": "Lead Frontend Engineer",
-      "company": "Esper",
-      "location": "Austin, Travis County",
-      "posted": "2026-12-04",
+      "id": "5988282721",
+      "title": "Principal Software Development Engineer",
+      "company": "Oracle",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-03",
       "pay": null,
-      "url": "https://www.adzuna.com/details/5989350206"
+      "url": "https://www.adzuna.com/details/5988282721"
     },
     {
-      "id": "5989004465",
-      "title": "Software Engineer",
-      "company": "Tek Ninjas",
-      "location": "Dessau, Travis County",
+      "id": "5988264055",
+      "title": "Full Stack Software Developer - Java & .NET",
+      "company": "Cognizant",
+      "location": "Tarrytown, Travis County",
       "posted": "2026-12-03",
-      "pay": "USD 109,428-116,209",
-      "url": "https://www.adzuna.com/details/5989004465"
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5988264055"
     },
     {
       "id": "5988225894",
@@ -1260,7 +1811,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-03",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5988225894?se=-jy2E6f18RGj6o5JssM-ew&v=40AC158D593C42797A60AA3CA9BF05CACFA93097"
+      "url": "https://www.adzuna.com/land/ad/5988225894?se=cBAnKMP28RGKs5293zvzEg&v=40AC158D593C42797A60AA3CA9BF05CACFA93097"
     },
     {
       "id": "5988076392",
@@ -1269,7 +1820,25 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-12-03",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5988076392?se=-jy2E6f18RGj6o5JssM-ew&v=A47EFB34E7079FFAE32AF0BA36331256885018D6"
+      "url": "https://www.adzuna.com/land/ad/5988076392?se=cBAnKMP28RGKs5293zvzEg&v=A47EFB34E7079FFAE32AF0BA36331256885018D6"
+    },
+    {
+      "id": "5986462558",
+      "title": "Full-stack Engineer 4, Shopping Tech (Remote - Eligible)",
+      "company": "Capital One",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-02",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5986462558"
+    },
+    {
+      "id": "5986462430",
+      "title": "Full-stack Engineer 5 - Shopping (Remote-Eligible)",
+      "company": "Capital One",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-12-02",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5986462430"
     },
     {
       "id": "5985324344",
@@ -1305,7 +1874,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-11-30",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5983862005?se=-jy2E6f18RGj6o5JssM-ew&v=C275CC30AA5BAD6F0F8A3EC4C749C433DE1E0F87"
+      "url": "https://www.adzuna.com/land/ad/5983862005?se=cBAnKMP28RGKs5293zvzEg&v=C275CC30AA5BAD6F0F8A3EC4C749C433DE1E0F87"
     },
     {
       "id": "5983861431",
@@ -1314,7 +1883,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-11-30",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5983861431?se=-jy2E6f18RGj6o5JssM-ew&v=526FDBD496880D831B4C5DF210C01FD9B3377E0A"
+      "url": "https://www.adzuna.com/land/ad/5983861431?se=cBAnKMP28RGKs5293zvzEg&v=526FDBD496880D831B4C5DF210C01FD9B3377E0A"
     },
     {
       "id": "5983861465",
@@ -1323,7 +1892,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-11-30",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5983861465?se=nofyFaf18RGSCe0hnxOY1A&v=CD3D75330FCD7769A24F86D28B73E60E2E035730"
+      "url": "https://www.adzuna.com/land/ad/5983861465?se=XnEv4Mf28RGSCe0hnxOY1A&v=CD3D75330FCD7769A24F86D28B73E60E2E035730"
     },
     {
       "id": "5983861164",
@@ -1332,7 +1901,7 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-11-30",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5983861164?se=-jy2E6f18RGj6o5JssM-ew&v=0E915A38469B2F13FCC57070AB52C9D2EE30B7DF"
+      "url": "https://www.adzuna.com/land/ad/5983861164?se=cBAnKMP28RGKs5293zvzEg&v=0E915A38469B2F13FCC57070AB52C9D2EE30B7DF"
     },
     {
       "id": "5983861150",
@@ -1341,7 +1910,25 @@
       "location": "Bee Cave, Travis County",
       "posted": "2026-11-30",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5983861150?se=nofyFaf18RGSCe0hnxOY1A&v=6567C0031DA4BC4D656C7040EFB983D27F853A42"
+      "url": "https://www.adzuna.com/land/ad/5983861150?se=XnEv4Mf28RGSCe0hnxOY1A&v=6567C0031DA4BC4D656C7040EFB983D27F853A42"
+    },
+    {
+      "id": "5981925193",
+      "title": "Junior Full Stack Java Engineer",
+      "company": "Charles Schwab",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-11-28",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5981925193"
+    },
+    {
+      "id": "5981891270",
+      "title": "Jr Software Developer",
+      "company": "webAI",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-28",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/5981891270?se=pi4s3sf28RGek-ag2Zro5Q&v=546043B4E2B6F553EA451A0F80A17B222A65AA9A"
     },
     {
       "id": "5981247370",
@@ -1353,6 +1940,24 @@
       "url": "https://www.adzuna.com/details/5981247370"
     },
     {
+      "id": "5981247310",
+      "title": "Full Stack Platform Engineer",
+      "company": "eBay",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-27",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5981247310"
+    },
+    {
+      "id": "5981247295",
+      "title": "Lead Full Stack Platform Engineer",
+      "company": "eBay",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-27",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5981247295"
+    },
+    {
       "id": "5981197101",
       "title": "Senior Software Engineer – Oracle Application Developer",
       "company": "Fathom Management LLC",
@@ -1362,13 +1967,22 @@
       "url": "https://www.adzuna.com/details/5981197101"
     },
     {
-      "id": "5981041998",
-      "title": "Frontend Engineer (AI Experiences), Retail and Marcom Engineering",
-      "company": "Apple",
+      "id": "5981041986",
+      "title": "Software Developer",
+      "company": "Experis",
       "location": "Austin, Travis County",
       "posted": "2026-11-27",
       "pay": null,
-      "url": "https://www.adzuna.com/details/5981041998"
+      "url": "https://www.adzuna.com/details/5981041986"
+    },
+    {
+      "id": "5981041302",
+      "title": "Software Engineer",
+      "company": "SolarWinds",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-27",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5981041302"
     },
     {
       "id": "5981041105",
@@ -1378,6 +1992,15 @@
       "posted": "2026-11-27",
       "pay": null,
       "url": "https://www.adzuna.com/details/5981041105"
+    },
+    {
+      "id": "5981040699",
+      "title": "Senior Principal Software Developer - IC5",
+      "company": "Oracle Corporation",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-27",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5981040699"
     },
     {
       "id": "5981040697",
@@ -1395,7 +2018,7 @@
       "location": "Austin, Travis County",
       "posted": "2026-11-27",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5980531765?se=-jy2E6f18RGj6o5JssM-ew&v=41BE5AE8429D2FADFF5FFF3B0A20B4A2B2F328F9"
+      "url": "https://www.adzuna.com/land/ad/5980531765?se=cBAnKMP28RGKs5293zvzEg&v=41BE5AE8429D2FADFF5FFF3B0A20B4A2B2F328F9"
     },
     {
       "id": "5980497397",
@@ -1416,13 +2039,40 @@
       "url": "https://www.adzuna.com/details/5980421498"
     },
     {
-      "id": "5979973245",
-      "title": "Senior Software Engineer, Frontend",
-      "company": "Circle",
+      "id": "5979959432",
+      "title": "Senior Full-Stack Java Engineer (CX domain)",
+      "company": "Miratech",
       "location": "Austin, Travis County",
       "posted": "2026-11-26",
       "pay": null,
-      "url": "https://www.adzuna.com/details/5979973245"
+      "url": "https://www.adzuna.com/details/5979959432"
+    },
+    {
+      "id": "5979847430",
+      "title": "Sr. Full Stack .NET Engineer, Team Lead_Advisor Services Technology",
+      "company": "Charles Schwab",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-11-26",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5979847430"
+    },
+    {
+      "id": "5979846744",
+      "title": "Full - Stack Engineer 5 (Remote - Eligible)",
+      "company": "Capital One",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-11-26",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5979846744"
+    },
+    {
+      "id": "5978996928",
+      "title": "SDET- Software Developer Engineer Test - Mid-Level",
+      "company": "Judge Group, Inc.",
+      "location": "Bee Cave, Travis County",
+      "posted": "2026-11-25",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/5978996928?se=pi4s3sf28RGek-ag2Zro5Q&v=0CACCF685E3C3DAEDCA8AC0F1ED1638FC249CB21"
     },
     {
       "id": "5978026926",
@@ -1434,13 +2084,40 @@
       "url": "https://www.adzuna.com/details/5978026926"
     },
     {
+      "id": "5977328600",
+      "title": "Software Developer - Mid-Level",
+      "company": "ManpowerGroup",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-11-24",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5977328600"
+    },
+    {
+      "id": "5977120999",
+      "title": ".Net Full-stack Engineer",
+      "company": "ZipStaff",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-24",
+      "pay": "USD 83,200-85,280",
+      "url": "https://www.adzuna.com/details/5977120999"
+    },
+    {
+      "id": "5976263790",
+      "title": "Actimize Full-stack Engineer",
+      "company": "Huntington National Bank",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-11-23",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5976263790"
+    },
+    {
       "id": "5975947797",
       "title": "Software Engineer",
       "company": "Jobot",
       "location": "Austin, Travis County",
       "posted": "2026-11-23",
       "pay": "USD 120,000-150,000",
-      "url": "https://www.adzuna.com/land/ad/5975947797?se=-jy2E6f18RGj6o5JssM-ew&v=552896D87FD9D60CFF2150A35E2C623E5F495EBB"
+      "url": "https://www.adzuna.com/land/ad/5975947797?se=cBAnKMP28RGKs5293zvzEg&v=552896D87FD9D60CFF2150A35E2C623E5F495EBB"
     },
     {
       "id": "5975852240",
@@ -1452,6 +2129,15 @@
       "url": "https://www.adzuna.com/details/5975852240"
     },
     {
+      "id": "5975255766",
+      "title": "Principal Software Development Engineer",
+      "company": "Lumen",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-11-22",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5975255766"
+    },
+    {
       "id": "5974777505",
       "title": "Software Engineer 3",
       "company": "Truecar",
@@ -1461,22 +2147,49 @@
       "url": "https://www.adzuna.com/details/5974777505"
     },
     {
+      "id": "5974703648",
+      "title": "Software Developer",
+      "company": "Goodwill Industries of Central Texas",
+      "location": "Dessau, Travis County",
+      "posted": "2026-11-22",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5974703648"
+    },
+    {
+      "id": "5973565856",
+      "title": "Software Development Engineer - Silicon Development Infrastructure",
+      "company": "Amazon",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-21",
+      "pay": "USD 143,700-194,400",
+      "url": "https://www.adzuna.com/land/ad/5973565856?se=pi4s3sf28RGek-ag2Zro5Q&v=E81871C1935CC00C387E1E0C6D2BA85B0C2523B5"
+    },
+    {
       "id": "5973283151",
       "title": "Senior Platform Software Engineer",
       "company": "Oracle Corporation",
       "location": "Bee Cave, Travis County",
       "posted": "2026-11-20",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5973283151?se=-jy2E6f18RGj6o5JssM-ew&v=57C5002DEFA5F7C2E6857BECFF919DC50276F9E4"
+      "url": "https://www.adzuna.com/land/ad/5973283151?se=cBAnKMP28RGKs5293zvzEg&v=57C5002DEFA5F7C2E6857BECFF919DC50276F9E4"
     },
     {
-      "id": "5972945866",
-      "title": "Senior AI Frontend Engineer",
-      "company": "TeamViewer Germany GmbH",
-      "location": "Travis Heights, Travis County",
+      "id": "5973087451",
+      "title": "AI Full stack Engineer",
+      "company": "Cognizant",
+      "location": "Tarrytown, Travis County",
       "posted": "2026-11-20",
       "pay": null,
-      "url": "https://www.adzuna.com/details/5972945866"
+      "url": "https://www.adzuna.com/details/5973087451"
+    },
+    {
+      "id": "5972690965",
+      "title": "Founding Engineer - Full-Stack",
+      "company": "Vantheon",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-20",
+      "pay": "USD 2,000",
+      "url": "https://www.adzuna.com/details/5972690965"
     },
     {
       "id": "5971847751",
@@ -1488,6 +2201,33 @@
       "url": "https://www.adzuna.com/details/5971847751"
     },
     {
+      "id": "5971557628",
+      "title": "Software Development Engineer, Workshop Studio",
+      "company": "Amazon",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-19",
+      "pay": "USD 143,700-194,400",
+      "url": "https://www.adzuna.com/land/ad/5971557628?se=pi4s3sf28RGek-ag2Zro5Q&v=D1322B8629CB5CBC2B8079CBE6DB116B0E21EC41"
+    },
+    {
+      "id": "5971432942",
+      "title": "Software Development Engineer, ROBOTICS - 2027",
+      "company": "Amazon",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-19",
+      "pay": "USD 122,700",
+      "url": "https://www.adzuna.com/land/ad/5971432942?se=pi4s3sf28RGek-ag2Zro5Q&v=A91104E9D584B0C75292DF4083CE030E5D110174"
+    },
+    {
+      "id": "5971350147",
+      "title": "Senior .Net Software Developer",
+      "company": "Raag Solutions",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-19",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5971350147"
+    },
+    {
       "id": "5971200532",
       "title": "Forward-Deployed Engineer, Full-Stack Software",
       "company": "Noda Ai",
@@ -1495,6 +2235,33 @@
       "posted": "2026-11-19",
       "pay": null,
       "url": "https://www.adzuna.com/details/5971200532"
+    },
+    {
+      "id": "5970712375",
+      "title": "Full Stack Forward Deployed Engineering Manager",
+      "company": "Accenture",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-18",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5970712375"
+    },
+    {
+      "id": "5970617214",
+      "title": "Wireless Software Developer",
+      "company": "Cinntra Inc",
+      "location": "Bee Cave, Travis County",
+      "posted": "2026-11-18",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/5970617214?se=pi4s3sf28RGek-ag2Zro5Q&v=83D42A3AD8D2E51A35A14F478FB4EE23DFF084A0"
+    },
+    {
+      "id": "5970531389",
+      "title": "Software Engineer III - AI SDLC Engineer (Remote)",
+      "company": "CrowdStrike",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-11-18",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5970531389"
     },
     {
       "id": "5970529134",
@@ -1524,6 +2291,15 @@
       "url": "https://www.adzuna.com/details/5970066571"
     },
     {
+      "id": "5969669082",
+      "title": "Engineer, Software - Graduate Development Program",
+      "company": "Celestica International LP",
+      "location": "Bee Cave, Travis County",
+      "posted": "2026-11-17",
+      "pay": null,
+      "url": "https://www.adzuna.com/land/ad/5969669082?se=pi4s3sf28RGek-ag2Zro5Q&v=7A3F61395DE75352D1C1214D5FB6AC3D57CB140A"
+    },
+    {
       "id": "5968756436",
       "title": "Software Engineer",
       "company": "Legible Policy",
@@ -1542,6 +2318,24 @@
       "url": "https://www.adzuna.com/details/5967861420"
     },
     {
+      "id": "5967726757",
+      "title": "Full Stack Engineer",
+      "company": "Co-Intelligence Labs",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-16",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5967726757"
+    },
+    {
+      "id": "5967656834",
+      "title": "Junior Full Stack Engineer",
+      "company": "Co-Intelligence Labs",
+      "location": "Austin, Travis County",
+      "posted": "2026-11-16",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5967656834"
+    },
+    {
       "id": "5966895741",
       "title": "Software Engineer",
       "company": "Sustainment",
@@ -1549,6 +2343,15 @@
       "posted": "2026-11-15",
       "pay": null,
       "url": "https://www.adzuna.com/details/5966895741"
+    },
+    {
+      "id": "5966080666",
+      "title": "Staff Full-stack Engineer",
+      "company": "Capital One",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-11-14",
+      "pay": null,
+      "url": "https://www.adzuna.com/details/5966080666"
     },
     {
       "id": "5964988857",
@@ -1560,49 +2363,22 @@
       "url": "https://www.adzuna.com/details/5964988857"
     },
     {
-      "id": "5963697715",
-      "title": "Software Engineer(C,C++)",
-      "company": "CompNova",
-      "location": "Bee Cave, Travis County",
-      "posted": "2026-11-12",
+      "id": "5964771397",
+      "title": "Entry Level Software Developer-Different locations",
+      "company": "IBM",
+      "location": "Tarrytown, Travis County",
+      "posted": "2026-11-13",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5963697715?se=-jy2E6f18RGj6o5JssM-ew&v=3CEE7D215AF35BAFF565650B88900B280D97993A"
+      "url": "https://www.adzuna.com/details/5964771397"
     },
     {
-      "id": "5963355421",
-      "title": "Senior Staff Software Engineer, Browser (New Products)",
-      "company": "Mozilla",
-      "location": "Bee Cave, Travis County",
-      "posted": "2026-11-12",
+      "id": "5964588260",
+      "title": "Full Stack Engineer",
+      "company": "Hire Tomorrow",
+      "location": "Travis Heights, Travis County",
+      "posted": "2026-11-13",
       "pay": null,
-      "url": "https://www.adzuna.com/land/ad/5963355421?se=-jy2E6f18RGj6o5JssM-ew&v=3CD0B1012C0D686C1496976E884B3673BA11EAC8"
-    },
-    {
-      "id": "5962559172",
-      "title": "Software Engineer",
-      "company": "SolarWinds",
-      "location": "Austin, Travis County",
-      "posted": "2026-11-12",
-      "pay": null,
-      "url": "https://www.adzuna.com/details/5962559172"
-    },
-    {
-      "id": "5961656835",
-      "title": "Software Engineer, Product - Deployments",
-      "company": "Base Power Company",
-      "location": "Austin, Travis County",
-      "posted": "2026-11-11",
-      "pay": null,
-      "url": "https://www.adzuna.com/details/5961656835"
-    },
-    {
-      "id": "5961368783",
-      "title": "Full-Stack Software Engineer",
-      "company": "Resurgent Industries",
-      "location": "Austin, Travis County",
-      "posted": "2026-11-11",
-      "pay": null,
-      "url": "https://www.adzuna.com/details/5961368783"
+      "url": "https://www.adzuna.com/details/5964588260"
     }
   ]
 }

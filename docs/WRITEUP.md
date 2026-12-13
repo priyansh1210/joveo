@@ -11,7 +11,7 @@ The analysis fans out with `Send`, one branch per 50 postings, and a reducer mer
 
 **The central design choice: the LLM never produces a number.** Its jobs are reading (parsing the request, extracting skills), planning, and writing. `aggregate` computes every statistic in plain Python and emits numbered facts, each with its posting count and evidence. The brief writer must cite fact ids, and a validator rejects any number not found in the cited facts. A rejected draft is retried with the errors fed back. If that fails, each part of the brief falls back to text built from the facts. In a live run the model wrote "USD 168,000" because F5 says 168,000, not because it believed it.
 
-**A second choice came from measuring the data.** Adzuna returns only the first 500 characters of each ad, so skill counts taken from snippets were weak. Instead, 12 candidate skills are chosen (half the ones seen most in the snippets, half proposed by the LLM), and the jobs API counts each one as an exact phrase across the full ad text of every posting with that title. For Software Engineer in Austin, Python appears in 149 of 394 ads.
+**A second choice came from measuring the data.** Adzuna returns only the first 500 characters of each ad, so skill counts taken from snippets were weak. Instead, 12 candidate skills are chosen (half the ones seen most in the snippets, half proposed by the LLM), and the jobs API counts each one as an exact phrase across the full ad text of every posting with that title. For Software Engineer in Austin, Python appears in 155 of 402 ads.
 
 ## Human in the loop
 
@@ -24,7 +24,7 @@ The interrupted node is re-run on resume, so it has no side effects. The questio
 
 ## Failure modes (honest)
 
-- **The outlook is a demand proxy.** Adzuna has no candidate data, so "Hard to fill" for Austin means 394 postings a month from at least 64 employers, not proven scarcity. Its confidence is therefore capped at Medium, and the brief says why.
+- **The outlook is a demand proxy.** Adzuna has no candidate data, so "Competitive" for Austin means 402 postings a month from at least 88 employers, not a measured talent pool. Its confidence is therefore capped at Medium, and the brief says why.
 - **Thin pay data in some markets.** Only 6 of 54 Bangalore postings published usable pay, so its band carries a Low tag. 79 of 96 Austin postings showed only Adzuna's *estimate*. These are excluded, which is correct but leaves 17 salaries.
 - **Skill counts are a lower bound.** Exact-phrase matching misses synonyms, and only the 12 candidates are measured. The exact-phrase and AND modes disagree, and Adzuna doesn't document why. We use the conservative one.
 - **The relevance filter is keyword-based.** It can keep an odd title or drop one with unusual wording. The brief lists the most common titles so a reader can judge.
