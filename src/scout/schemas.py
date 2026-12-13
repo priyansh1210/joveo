@@ -290,7 +290,6 @@ class BriefDraft(BaseModel):
         description="1-7 insights, never more than the number of facts, most decision-relevant first."
     )
     recommended_title: str = Field(description="The job title to advertise, chosen from TOP TITLES or the role.")
-    title_reason: str = Field(description="One short sentence on why this title.")
     outlook_reason: str = Field(description="One line explaining the given hiring outlook using the FACTS.")
 
 

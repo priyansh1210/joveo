@@ -39,7 +39,6 @@ def good_draft(messages) -> BriefDraft:
         summary="Demand for data analysts in Bangalore is steady. Hiring outlook is as stated.",
         insights=[DraftInsight(fact_ids=["F1"], statement="There is broad demand across many employers.")],
         recommended_title="Data Analyst",
-        title_reason="Most common title.",
         outlook_reason="Many employers are hiring.",
     )
 
@@ -194,7 +193,6 @@ def test_invented_numbers_are_rejected_then_replaced_from_facts(make_context):
         summary="Salaries will rise 17% next year.",
         insights=[DraftInsight(fact_ids=["F1"], statement="Roughly 999 openings exist.")],
         recommended_title="Data Analyst",
-        title_reason="x",
         outlook_reason="x",
     )
     llm = FakeLLM(responses({BriefDraft: [bad]}))
@@ -310,3 +308,27 @@ def test_preferences_carry_over_to_the_next_run(make_context):
     assert out["preferences"] == {"pay_period": "monthly"}
     assert out["brief"].stats.salary.period == "monthly"
     assert any("saved preference" in a for a in out["brief"].run_notes.assumptions)
+
+
+def test_advertised_title_must_be_the_role_or_a_title_seen_in_the_postings():
+    from scout.nodes.analyse import _advertised_title
+    from scout.schemas import Count, MarketStats
+
+    stats = MarketStats.model_construct(
+        relevant=40,
+        top_titles=[Count(name="Data Analyst", count=25, share=0.62), Count(name="BI Analyst", count=6, share=0.15)],
+    )
+    # an invented title falls back to the most common one, and the reason is its own count
+    assert _advertised_title("Data Ninja", "Data Analyst", stats) == (
+        "Data Analyst",
+        "Used by 25 of the 40 relevant postings (the most common title).",
+    )
+    assert _advertised_title("bi analyst", "Data Analyst", stats) == (
+        "BI Analyst",
+        "Used by 6 of the 40 relevant postings.",
+    )
+    assert _advertised_title("Analytics Lead", "Analytics Lead", stats)[1].startswith(
+        "The requested role, kept as asked"
+    )
+    empty = MarketStats.model_construct(relevant=0, top_titles=[])
+    assert _advertised_title("Data Ninja", "Data Analyst", empty)[0] == "Data Analyst"

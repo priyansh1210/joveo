@@ -36,6 +36,7 @@ from scout.schemas import (
     Insight,
     MarketBrief,
     MarketCounts,
+    MarketStats,
     Posting,
     Recommendations,
     RunNotes,
@@ -269,6 +270,25 @@ def _insight(statement: str, fact_ids: list[str], facts: dict[str, Fact]) -> Ins
     )
 
 
+def _advertised_title(proposed: str, role: str, stats: MarketStats) -> tuple[str, str]:
+    """'Advertise as': the model may pick only the requested role or a title seen in the postings, and the
+    reason is built from that title's own count, so this card can't carry an unsupported claim."""
+    seen = {name_key(t.name): t for t in stats.top_titles}
+    key = name_key(proposed)
+    if key in seen:
+        title = seen[key].name  # the spelling the postings use
+    elif key and key == name_key(role):
+        title = role
+    else:  # empty or invented: the most common title, else the role
+        title = stats.top_titles[0].name if stats.top_titles else role
+    if hit := seen.get(name_key(title)):
+        most = " (the most common title)" if hit is stats.top_titles[0] else ""
+        return title, f"Used by {hit.count:,} of the {stats.relevant:,} relevant postings{most}."
+    if stats.top_titles:
+        return title, "The requested role, kept as asked; it is not among the most common titles in the postings."
+    return title, "The requested role: there were no relevant postings to compare titles against."
+
+
 def _source(p: Posting, currency: str) -> Source:
     bounds = sorted({b for b in (p.salary_min, p.salary_max) if b})
     pay = None
@@ -336,9 +356,7 @@ def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
     if not reason:
         reason = "; ".join(factors)
         reason = reason[:1].upper() + reason[1:]  # built from the scored factors when the model's line failed
-    title = draft.recommended_title.strip() if draft else ""
-    title_reason = draft.title_reason if title else "The most common title among the relevant postings."
-    title = title or (titles[0] if titles else request.role or "")
+    title, title_reason = _advertised_title(draft.recommended_title if draft else "", request.role or "", stats)
 
     s = stats.salary
     band = None
