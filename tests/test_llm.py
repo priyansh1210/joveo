@@ -9,7 +9,7 @@ from langchain_core.runnables import RunnableLambda
 from pydantic import SecretStr
 
 from scout import llm as llm_module
-from scout.llm import QUOTA_PAUSE_S, LLMError, ScoutLLM, SQLiteLLMCache, short_error
+from scout.llm import OVERLOAD_PAUSE_S, QUOTA_PAUSE_S, LLMError, ScoutLLM, SQLiteLLMCache, short_error
 
 # Trimmed from a real free-tier response seen during development.
 QUOTA_ERROR = (
@@ -22,6 +22,7 @@ QUOTA_ERROR = (
 def test_short_error_summarises_a_daily_quota_error():
     assert short_error(RuntimeError(QUOTA_ERROR)) == "quota exhausted (20 requests per day), resets in 11h24m48s"
     assert short_error(RuntimeError("503 UNAVAILABLE high demand")) == "model temporarily overloaded (503)"
+    assert "overloaded" in short_error(RuntimeError("504 DEADLINE_EXCEEDED. Deadline expired"))
 
 
 def test_chain_tries_every_model_on_every_key_in_order(settings):
@@ -30,10 +31,11 @@ def test_chain_tries_every_model_on_every_key_in_order(settings):
     assert llm.labels == ["m1 (key 1)", "m1 (key 2)", "m2 (key 1)", "m2 (key 2)"]
 
 
-def _llm_with(settings, *behaviours) -> ScoutLLM:
+def _llm_with(settings, *behaviours, slots=None) -> ScoutLLM:
     llm = ScoutLLM(settings)
+    llm.slots = slots or [(f"model {i}", 0) for i in range(len(behaviours))]
+    llm.labels = [f"{m} (key {k + 1})" if slots else m for m, k in llm.slots]
     llm._clients = {i: RunnableLambda(b) for i, b in enumerate(behaviours)}
-    llm.labels = [f"model {i}" for i in range(len(behaviours))]
     return llm
 
 
@@ -53,6 +55,64 @@ def test_all_models_failing_raises_one_readable_error(settings):
     # identical failures are grouped into one readable line, not repeated per model
     assert str(err.value).count("quota exhausted (20 requests per day)") == 1
     assert "model 0, model 1" in str(err.value)
+
+
+def _recorder(calls, name, error=None):
+    def run(_):
+        calls.append(name)
+        if error:
+            raise RuntimeError(error)
+        return AIMessage(content=name)
+
+    return run
+
+
+OVERLOADED = "503 UNAVAILABLE. The model is overloaded. Please try again later."
+TWO_MODELS_TWO_KEYS = [("m1", 0), ("m1", 1), ("m2", 0), ("m2", 1)]
+
+
+def test_an_overloaded_model_skips_its_other_keys(settings):
+    calls = []
+    llm = _llm_with(
+        settings,
+        _recorder(calls, "m1k1", OVERLOADED),
+        _recorder(calls, "m1k2", OVERLOADED),
+        _recorder(calls, "m2k1"),
+        _recorder(calls, "m2k2"),
+        slots=TWO_MODELS_TWO_KEYS,
+    )
+    assert llm._invoke(lambda m: m, [HumanMessage("hi")], "test").content == "m2k1"
+    assert calls == ["m1k1", "m2k1"]  # a 503 is about the model's capacity, so key 2 of m1 was not tried
+
+
+def test_an_overloaded_model_goes_last_then_returns_to_first(settings, monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr(llm_module.time, "monotonic", lambda: now[0])
+    calls, m1_down = [], [True]
+
+    def m1(_):
+        calls.append("m1")
+        if m1_down[0]:
+            raise RuntimeError(OVERLOADED)
+        return AIMessage(content="m1")
+
+    llm = _llm_with(settings, m1, _recorder(calls, "m2"), slots=[("m1", 0), ("m2", 0)])
+    llm._invoke(lambda m: m, [HumanMessage("hi")], "test")
+    llm._invoke(lambda m: m, [HumanMessage("hi")], "test")
+    assert calls == ["m1", "m2", "m2"]  # the second call went straight to m2
+    m1_down[0] = False
+    now[0] += OVERLOAD_PAUSE_S + 1
+    assert llm._invoke(lambda m: m, [HumanMessage("hi")], "test").content == "m1"
+
+
+def test_overloaded_models_are_still_tried_when_nothing_else_is_left(settings):
+    calls = []
+    llm = _llm_with(settings, _recorder(calls, "m1", OVERLOADED), slots=[("m1", 0)])
+    with pytest.raises(LLMError):
+        llm._invoke(lambda m: m, [HumanMessage("hi")], "test")
+    with pytest.raises(LLMError, match="overloaded"):
+        llm._invoke(lambda m: m, [HumanMessage("hi")], "test")
+    assert calls == ["m1", "m1"]  # demoted, never skipped: a busy model may still answer
 
 
 def test_daily_quota_failures_are_skipped_on_later_calls(settings):

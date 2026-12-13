@@ -40,6 +40,10 @@ T = TypeVar("T", bound=BaseModel)
 # A model out of daily quota is skipped this long, then tried again: quotas reset daily, and the server can
 # run for weeks, so a skip that never expired would leave the best model unused long after its reset.
 QUOTA_PAUSE_S = 3600
+# A 503 means the provider is short of capacity for that model, whichever key is used. Seen live: four 503s in a
+# row (one per key) cost about a minute before the fallback model was reached. So a 503 skips the model's other
+# keys for that call, and the model goes to the back of the chain for this long.
+OVERLOAD_PAUSE_S = 300
 
 
 class LLMError(RuntimeError):
@@ -63,6 +67,8 @@ def short_error(exc: BaseException) -> str:
         return f"quota exhausted ({detail})" + (f", resets in {wait[1]}s" if wait else "")
     if "503" in msg or "UNAVAILABLE" in msg:
         return "model temporarily overloaded (503)"
+    if "504" in msg or "DEADLINE_EXCEEDED" in msg:  # the provider gave up on the request: also a capacity problem
+        return "model overloaded, request timed out (504)"
     return f"{type(exc).__name__}: {msg[:200]}"
 
 
@@ -134,6 +140,7 @@ class ScoutLLM:
         self.cache = SQLiteLLMCache(PROJECT_ROOT / ".cache" / "llm.sqlite") if settings.llm_cache else None
         self._clients: dict[int, Runnable] = {}  # built on first use: most runs only ever need the first one
         self.exhausted: dict[int, float] = {}  # slot -> time.monotonic() until which it is skipped (daily quota)
+        self.overloaded: dict[str, float] = {}  # model -> time.monotonic() until which it is tried last (503)
         self._build_lock = threading.Lock()  # parallel branches must not each build (and pace) the same client
 
     def _client(self, i: int) -> Runnable:
@@ -146,8 +153,13 @@ class ScoutLLM:
     def _invoke(self, build: Any, messages: list[BaseMessage], what: str) -> Any:
         """Try each model/key in order; return the first success, or raise one readable LLMError."""
         failures: dict[str, list[str]] = {}  # reason -> labels, so 12 identical quota errors read as one line
-        for i, label in enumerate(self.labels):
-            if self.exhausted.get(i, 0.0) > time.monotonic():
+        now = time.monotonic()
+        busy: set[str] = set()  # models that answered 503 in this call: their other keys would only 503 too
+        # Recently overloaded models move to the back (stable sort), but are never skipped: they may be all we have.
+        order = sorted(range(len(self.slots)), key=lambda i: self.overloaded.get(self.slots[i][0], 0.0) > now)
+        for i in order:
+            model, label = self.slots[i][0], self.labels[i]
+            if self.exhausted.get(i, 0.0) > now or model in busy:
                 continue
             try:
                 return build(self._client(i)).invoke(messages)
@@ -155,6 +167,9 @@ class ScoutLLM:
                 reason = short_error(exc)
                 if "per day" in reason:
                     self.exhausted[i] = time.monotonic() + QUOTA_PAUSE_S
+                elif "overloaded" in reason:
+                    busy.add(model)
+                    self.overloaded[model] = time.monotonic() + OVERLOAD_PAUSE_S
                 failures.setdefault(reason.split(", resets")[0], []).append(label)
                 log.warning("%s failed on %s: %s", what, label, reason)
         detail = "; ".join(f"{reason}: {', '.join(labels)}" for reason, labels in failures.items())

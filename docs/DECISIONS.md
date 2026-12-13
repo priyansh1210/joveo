@@ -48,7 +48,7 @@ Each entry gives the decision, the reason, and what was rejected. They're groupe
 
 ## LLM
 
-**Gemini only, on free keys, in a chain that runs every model on every key.** Free quotas are counted per project per model per day. So `GOOGLE_API_KEY` takes several keys, and the chain is `[3.6-flash, 3.5-flash, gemma]` × keys. A pair that reports a daily quota error is skipped for the rest of the process. The provider and models are set in configuration (`init_chat_model`), so a paid provider needs no code change.
+**Gemini only, on free keys, in a chain that runs every model on every key.** Free quotas are counted per project per model per day. So `GOOGLE_API_KEY` takes several keys, and the chain is `[3.6-flash, 3.5-flash, gemma]` × keys. A pair that reports a daily quota error is skipped for an hour, then tried again, because quotas reset daily and the server runs for weeks. An overloaded model (503, or a 504 timeout) is different: that is the provider's capacity, so another key would fail the same way. It skips the model's other keys for that call and sends the model to the back of the chain for 5 minutes, without skipping it. In a rehearsal run, four 503/504s in a row on one model (one per key) had cost over a minute before the fallback model was tried. The provider and models are set in configuration (`init_chat_model`), so a paid provider needs no code change.
 
 **Structured output uses JSON schema everywhere.** Every LLM output is a Pydantic model (`with_structured_output(method="json_schema")`). There is no free-text parsing.
 
