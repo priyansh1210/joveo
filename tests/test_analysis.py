@@ -11,6 +11,7 @@ from scout.analysis import (
     build_stats_and_facts,
     confidence,
     count_by,
+    demand_and_evidence,
     numbers_in,
     outlook,
     recency,
@@ -189,6 +190,23 @@ def test_recency_is_not_scored_in_a_window_shorter_than_30_days():
     _, factors, _ = _stats(100, 60, window=7)[0]
     assert "recency not scored: the search covers only 7 days (+0)" in factors
     assert not any("active hiring" in f for f in factors)
+
+
+def _readings(n, employers, broadened=False):
+    postings = [post(i, company=f"Co {i % employers}") for i in range(n)]
+    stats, _ = build_stats_and_facts(
+        postings, {}, today=TODAY, window_days=30, currency="INR", period="annual", place="Pune", total_available=n
+    )
+    return demand_and_evidence(stats, broadened)
+
+
+def test_demand_and_evidence_are_read_separately_from_the_label():
+    # the reviewer's case: "Hard to fill" from 4 ads after broadening reads as low demand on limited evidence
+    assert _readings(4, 4, broadened=True) == ("Low", "Limited")
+    assert _readings(200, 150) == ("High", "Strong")
+    assert _readings(60, 40) == ("Moderate", "Strong")
+    assert _readings(60, 40, broadened=True) == ("Moderate", "Moderate")  # a wider search isn't the market asked
+    assert _readings(12, 3) == ("Low", "Moderate")
 
 
 def test_outlook_confidence_never_high_without_supply_data():

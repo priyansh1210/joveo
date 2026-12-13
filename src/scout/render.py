@@ -22,12 +22,14 @@ def _table(header: list[str], rows: list[list[object]]) -> list[str]:
 
 def render_markdown(b: MarketBrief) -> str:
     st, s, rn = b.stats, b.stats.salary, b.run_notes
+    o = b.outlook
+    readings = f" *Employer demand: {o.demand}. Evidence: {o.evidence}.*" if o.demand else ""
     out = [
         f"# Talent market brief: {b.role}, {b.location}",
         "",
         f"*Generated {b.generated_on} from {st.relevant} relevant live job postings (Adzuna jobs API).*",
         "",
-        f"**Hiring outlook: {b.outlook.label}** ({b.outlook.confidence} confidence). {b.outlook.reason}",
+        f"**Hiring outlook: {b.outlook.label}** ({b.outlook.confidence} confidence). {b.outlook.reason}{readings}",
         "",
         "## Summary",
         "",

@@ -16,6 +16,8 @@ from scout.markets import HOURS_PER_YEAR, UNREADABLE_PAY, period_limits
 from scout.schemas import (
     Confidence,
     Count,
+    DemandLevel,
+    EvidenceLevel,
     Fact,
     MarketCounts,
     MarketStats,
@@ -245,6 +247,21 @@ def recency(postings: list[Posting], today: date) -> dict[str, int]:
 # --------------------------------------------------------------------------- outlook
 
 
+def postings_per_30_days(stats: MarketStats) -> int:
+    return round(stats.market_postings * 30 / max(stats.window_days, 1))
+
+
+def demand_and_evidence(stats: MarketStats, broadened: bool) -> tuple[DemandLevel, EvidenceLevel]:
+    """Two plain readings beside the outlook label: how many employers are hiring, and how much data says so."""
+    per_30 = postings_per_30_days(stats)
+    demand: DemandLevel = "High" if per_30 >= 150 else "Moderate" if per_30 >= 40 else "Low"
+    n = stats.relevant
+    evidence: EvidenceLevel = "Strong" if n >= HIGH_N else "Moderate" if n >= MEDIUM_N else "Limited"
+    if broadened and evidence == "Strong":  # a wider search is not the market that was asked about
+        evidence = "Moderate"
+    return demand, evidence
+
+
 def outlook(stats: MarketStats, broadened: bool) -> tuple[OutlookLabel, list[str], Confidence]:
     """A transparent, demand-side rubric. Adzuna has no candidate (supply) data, so this is a proxy:
     confidence is capped at Medium and the brief says so."""
@@ -255,7 +272,7 @@ def outlook(stats: MarketStats, broadened: bool) -> tuple[OutlookLabel, list[str
             [f"niche role: {only(market)} postings found even after broadening the search"],
             "Low",
         )
-    per_30 = round(market * 30 / max(stats.window_days, 1))
+    per_30 = postings_per_30_days(stats)
     factors, score = [], 0
     if per_30 >= 150:
         score += 2

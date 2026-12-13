@@ -358,6 +358,8 @@ A transparent points rubric in `analysis.outlook`, with the scored factors print
 
 **0–1 = 🟪 Favourable &nbsp; 2–3 = 🟧 Competitive &nbsp; 4 = 🟥 Hard to fill.** A role with fewer than 10 postings even after broadening is **Hard to fill** (niche).
 
+Beside the label the brief prints two plain readings, so the label is never read as more than the data supports: **Employer demand** (High / Moderate / Low, from postings per 30 days on the same thresholds) and **Evidence** (Strong at 30+ relevant postings, Moderate at 10+, otherwise Limited; never Strong after broadening, since a wider search is not the market asked about). A niche "Hard to fill" from 4 postings therefore reads "Employer demand: Low. Evidence: Limited".
+
 Adzuna has **no candidate data**, so this is a demand-side proxy. Its confidence is never above Medium, and the brief says so.
 
 ---

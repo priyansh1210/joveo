@@ -17,7 +17,10 @@ export interface Brief {
   role: string; location: string; generated_on: string; summary: string
   insights: Insight[]
   recommendations: { job_title: string; title_reason: string; salary_band: string | null; top_skills: string[] }
-  outlook: { label: Outlook; reason: string; confidence: Confidence; factors: string[] }
+  outlook: {
+    label: Outlook; reason: string; confidence: Confidence; factors: string[]
+    demand?: 'High' | 'Moderate' | 'Low'; evidence?: 'Strong' | 'Moderate' | 'Limited' // absent in older briefs
+  }
   facts: Fact[]
   stats: {
     market_postings: number; relevant: number; analysed: number; window_days: number

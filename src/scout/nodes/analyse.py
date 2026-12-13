@@ -10,6 +10,7 @@ from langgraph.runtime import Runtime
 from scout import prompts
 from scout.analysis import (
     build_stats_and_facts,
+    demand_and_evidence,
     money,
     name_key,
     numbers_in,
@@ -275,7 +276,9 @@ def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
     request, plan, stats = state["request"], state["plan"], state["stats"]
     facts = {f.id: f for f in state["facts"]}
     place = plan.location or SUPPORTED_COUNTRIES[plan.country_code][0]
-    label, factors, out_conf = outlook(stats, broadened=state.get("fetch_attempts", 1) > 1)
+    broadened = state.get("fetch_attempts", 1) > 1
+    label, factors, out_conf = outlook(stats, broadened)
+    demand, evidence = demand_and_evidence(stats, broadened)
     titles = [t.name for t in stats.top_titles]
     # numbers that may appear without a fact: those in the role, titles, outlook factors and today's date
     always_ok = numbers_in(" ".join([request.role or "", place, *titles, *factors, ctx.today.isoformat()]))
@@ -347,7 +350,9 @@ def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
             salary_band=band,
             top_skills=[sk.name for sk in stats.skills[:5]],
         ),
-        outlook=HiringOutlook(label=label, reason=reason, confidence=out_conf, factors=factors),
+        outlook=HiringOutlook(
+            label=label, reason=reason, confidence=out_conf, factors=factors, demand=demand, evidence=evidence
+        ),
         facts=list(facts.values()),
         stats=stats,
         run_notes=RunNotes(

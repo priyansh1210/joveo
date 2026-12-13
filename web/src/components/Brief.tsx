@@ -73,6 +73,12 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
             <p className="text-sm font-semibold text-ink-soft">Hiring outlook</p>
             <p className="display inked mt-2 text-5xl sm:text-6xl">{b.outlook.label}</p>
             <p className="mt-3 max-w-[60ch] text-lg">{b.outlook.reason}</p>
+            {b.outlook.demand && (
+              <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2">
+                <div><dt className="text-sm font-semibold text-ink-soft">Employer demand</dt><dd className="text-xl font-bold">{b.outlook.demand}</dd></div>
+                <div><dt className="text-sm font-semibold text-ink-soft">Evidence</dt><dd className="text-xl font-bold">{b.outlook.evidence}</dd></div>
+              </dl>
+            )}
             <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-ink-soft">
               <Gauge level={b.outlook.confidence} />
               <span>Demand signals only: the jobs data has no candidate counts.</span>
@@ -85,7 +91,7 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
           <section className="grid gap-5 md:grid-cols-3" aria-label="Recommendations">
             <Rec card={CARDS[0]} label="Advertise as" value={rec.job_title} note={rec.title_reason} />
             <Rec card={CARDS[1]} label="Pay band" value={rec.salary_band ? rec.salary_band.replace(/ \(middle.*$/, '') : 'Not enough data'}
-              note={rec.salary_band ? `Middle 50% of ${s.n} published salaries.` : `Only ${s.n} postings publish usable pay, so no band is suggested.`} />
+              note={rec.salary_band ? `Middle 50% of ${s.n} published salaries.` : `${s.n ? `Only ${s.n}` : 'No'} postings publish usable pay, so no band is suggested.`} />
             <Rec card={CARDS[2]} label="Lead the ad with" value={rec.top_skills.join(', ') || 'No skills found'} note={`Most-asked skills, from ${st.skills_basis}.`} />
           </section>
 

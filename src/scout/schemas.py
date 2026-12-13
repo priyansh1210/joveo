@@ -198,6 +198,8 @@ class SkillCandidates(BaseModel):
 
 Confidence = Literal["High", "Medium", "Low"]
 OutlookLabel = Literal["Favourable", "Competitive", "Hard to fill"]
+DemandLevel = Literal["High", "Moderate", "Low"]
+EvidenceLevel = Literal["Strong", "Moderate", "Limited"]
 
 
 class Count(BaseModel):
@@ -311,6 +313,10 @@ class HiringOutlook(BaseModel):
     reason: str
     confidence: Confidence
     factors: list[str]  # the scored signals behind the label
+    # Shown beside the label, so "Hard to fill" from 5 ads reads as "Low demand, Limited evidence", not a verdict.
+    # None only in briefs saved before these fields existed.
+    demand: DemandLevel | None = None  # employer demand: postings per 30 days, same thresholds as the rubric
+    evidence: EvidenceLevel | None = None  # how much the label rests on: relevant postings, and whether broadened
 
 
 class RunNotes(BaseModel):
