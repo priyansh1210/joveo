@@ -15,7 +15,7 @@
 <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-SSE-1e1e1e?style=for-the-badge&logo=fastapi&logoColor=fffaf3">
 <img alt="React" src="https://img.shields.io/badge/React-19-1e1e1e?style=for-the-badge&logo=react&logoColor=fffaf3">
 <img alt="three.js" src="https://img.shields.io/badge/three.js-live%20graph-1e1e1e?style=for-the-badge&logo=threedotjs&logoColor=fffaf3">
-<img alt="100 tests passing" src="https://img.shields.io/badge/tests-100%20passing-1e1e1e?style=for-the-badge&logo=pytest&logoColor=fffaf3">
+<a href="https://github.com/priyansh1210/roleradar/actions/workflows/ci.yml"><img alt="CI: ruff and pytest" src="https://img.shields.io/github/actions/workflow/status/priyansh1210/roleradar/ci.yml?branch=main&style=for-the-badge&logo=pytest&logoColor=fffaf3&label=tests&labelColor=1e1e1e"></a>
 <img alt="Ruff" src="https://img.shields.io/badge/lint-ruff-1e1e1e?style=for-the-badge&logo=ruff&logoColor=fffaf3">
 </p>
 
@@ -191,11 +191,11 @@ docker run -p 7860:7860 -e GOOGLE_API_KEY=... \
 </td>
 <td width="50%" valign="top">
 
-**🧪 Tests** use fake LLM and jobs clients: no keys, no network.
+**🧪 Tests** use fake LLM and jobs clients: no keys, no network. [CI](.github/workflows/ci.yml) runs the same checks, plus the web build, on every push.
 
 ```bash
-pytest                 # 100 tests, about 4 seconds
-ruff check src tests
+pytest                 # about 7 seconds
+ruff check . && ruff format --check .
 ```
 
 </td>
