@@ -219,11 +219,16 @@ def salary_stats(postings: list[Posting], currency: str, period: PayPeriod = "an
         mid = statistics.median(pt.value for pt in points)
         kept = [pt for pt in points if mid / 4 <= pt.value <= mid * 4]
         stats.outliers_excluded, stats.n, stats.points = len(points) - len(kept), len(kept), kept
-    values = [pt.value for pt in stats.points]
-    if values:
-        q = statistics.quantiles(values, n=4, method="inclusive") if len(values) > 1 else [values[0]] * 3
-        stats.median, stats.p25, stats.p75 = (_round(v, period) for v in (statistics.median(values), q[0], q[2]))
+    if stats.points:
+        stats.median, stats.p25, stats.p75 = pay_summary([pt.value for pt in stats.points], period)
     return stats
+
+
+def pay_summary(values: list[float], period: PayPeriod) -> tuple[float, float, float]:
+    """Median, 25th and 75th percentile of pay values, rounded for the period. Shared with `scout.verify`."""
+    q = statistics.quantiles(values, n=4, method="inclusive") if len(values) > 1 else [values[0]] * 3
+    median, p25, p75 = (_round(v, period) for v in (statistics.median(values), q[0], q[2]))
+    return median, p25, p75
 
 
 def salary_is_mixed(s: SalaryStats) -> bool:
@@ -236,12 +241,17 @@ def salary_is_mixed(s: SalaryStats) -> bool:
 
 def recency(postings: list[Posting], today: date) -> dict[str, int]:
     """Cumulative counts: postings published in the last 7 / 14 / 30 days, plus undated ones."""
-    ages = [(today - p.created.date()).days for p in postings if p.created]
+    return recency_of([p.created.date() if p.created else None for p in postings], today)
+
+
+def recency_of(posted: list[date | None], today: date) -> dict[str, int]:
+    """`recency` on publication dates alone (a saved brief keeps only these). Shared with `scout.verify`."""
+    ages = [(today - d).days for d in posted if d]
     return {
         "last_7_days": sum(a <= 7 for a in ages),
         "last_14_days": sum(a <= 14 for a in ages),
         "last_30_days": sum(a <= 30 for a in ages),
-        "undated": len(postings) - len(ages),
+        "undated": len(posted) - len(ages),
     }
 
 

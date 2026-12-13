@@ -40,6 +40,8 @@ Each entry gives the decision, the reason, and what was rejected. They're groupe
 
 **Duplicates are removed by id, then by normalised title + company + location, keeping the newest copy.** Reposts get new ids. Duplicates across agencies are a known gap (see the README limitations).
 
+**A saved brief can be checked without re-running it** (`scout.verify`). A brief already carries its evidence: every relevant posting with its link, every salary value with its posting id, and the numbered facts. The checker recomputes the pay median and quartiles, counts, employers, recency and the outlook with the same functions the agent used, and re-applies the number check to the prose. It found on its first run that the full-text skill facts cite Adzuna ids outside the fetched sample. That is by design (the counts cover the whole index, and the brief says so beside them), so the checker exempts exactly those facts. Limit: the jobs-API counts and the relevance judgements are not stored in a brief, so they are checked for consistency, not recomputed.
+
 **Broadening never narrows.** If the model proposes a broadened plan that drops a title or shortens the window, the code restores the wider value. Only a wider search counts as a retry.
 
 **Tracking parameters are stripped from posting links at parse time** (`clean_url`). Adzuna's `utm_source` carries our app ID, and links reach briefs, checkpoints and every visitor of the web UI. A key scan of the first samples caught it before any commit.

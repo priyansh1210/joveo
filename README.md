@@ -204,6 +204,12 @@ ruff check . && ruff format --check .
 python evals/clarity_eval.py
 ```
 
+**Check a brief yourself** (no keys, no calls): recompute a saved brief from the evidence it carries. It checks that the pay median and middle 50% recompute from the listed salaries, that counts, employers, recency and the outlook recompute, and that every number in the prose is in a cited fact. CI runs it on both samples, and a test tampers with each figure to prove it is caught.
+
+```bash
+python -m scout.verify samples/*/*.json
+```
+
 </td>
 </tr>
 </table>
@@ -442,7 +448,8 @@ src/scout/
   llm.py              model chain, retries, throttling, dev cache
   render.py           brief -> Markdown
   cli.py              terminal interface
-  server.py           FastAPI: run workers, SSE, resume, reattach, serves the UI
+  server.py           FastAPI: run workers, SSE, resume, reattach, serves the UI and the example briefs
+  verify.py           recompute a saved brief from its own evidence
 web/                  React + TypeScript + Tailwind UI, three.js graph view
 tests/                pytest suite with fake model and jobs clients
 evals/                live eval of the clarity check (results in docs/EVAL_CLARITY.md)
