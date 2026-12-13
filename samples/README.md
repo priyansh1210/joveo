@@ -1,10 +1,10 @@
 # Sample runs
 
-Two real runs from 2026-12-12, made with the CLI using live Gemini and Adzuna calls (the LLM cache was off). Each folder holds the brief as JSON and Markdown, plus `transcript.txt`, the console output of the run, including any questions asked and the answers given.
+Two real runs (the clear one from 2026-12-13, the ambiguous one from 2026-12-12), made with the CLI using live Gemini and Adzuna calls (the LLM cache was off). Each folder holds the brief as JSON and Markdown, plus `transcript.txt`, the console output of the run, including any questions asked and the answers given.
 
 | Folder | Request | What it shows |
 |---|---|---|
-| [`clear-data-analyst-bangalore/`](clear-data-analyst-bangalore/) | `scout "Data Analyst, Bangalore" --yes` | A clear request goes straight through without a clarifying pause. **Competitive**: about 63 postings a month from 47 employers in the 54 analysed. Only 6 postings publish pay, so the INR band carries a **Low** tag. |
+| [`clear-data-analyst-bangalore/`](clear-data-analyst-bangalore/) | `scout "Data Analyst, Bangalore" --yes` | A clear request goes straight through without a clarifying pause. **Competitive**: about 63 postings a month, from 51 employers in the 57 analysed. Only 5 postings publish pay, so the INR band carries a **Low** tag. Shows the newer fields: Employer demand and Evidence beside the outlook, and an "Advertise as" reason built from the title's own count. |
 | [`ambiguous-engineer-texas/`](ambiguous-engineer-texas/) | `scout "Engineer, Texas" --yes`, answering *Software engineer* and *Austin* | An ambiguous request pauses with two targeted questions (which discipline, which metro) and resumes with the answers. **Hard to fill**: 394 postings titled Software Engineer in 30 days; Python is in 149 of them. |
 
 `--yes` approves the search plan automatically, so these runs show only the clarifying pause. The plan-review pause is shown in the web UI and covered by `tests/test_brief.py` and `tests/test_cli.py`.

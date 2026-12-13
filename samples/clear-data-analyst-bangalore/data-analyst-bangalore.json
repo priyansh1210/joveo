@@ -1,37 +1,37 @@
 {
   "role": "Data Analyst",
   "location": "Bangalore",
-  "generated_on": "2026-12-12",
-  "summary": "The job market for Data Analyst roles in Bangalore shows active hiring with 63 postings listed in the last 30 days across 47 employers. Early signs suggest a median disclosed pay of INR 1,275,000 per year based on a small sample of 6 postings. Overall, the hiring outlook is Competitive due to strong recent publishing activity and multiple competing employers.",
+  "generated_on": "2026-12-13",
+  "summary": "The Bangalore market for Data Analysts has 63 postings in the last 30 days, with 33% published in the last 7 days. Early signs suggest a median disclosed pay of INR 1,450,000 per year, though only 5 of 57 postings disclose pay.",
   "insights": [
     {
-      "statement": "Early signs suggest median disclosed pay is INR 1,275,000 per year, with the middle 50% earning INR 1,100,000 per year to INR 1,562,000 per year based on 6 postings.",
+      "statement": "There are 63 postings for Data Analysts in Bangalore from 51 different employers.",
+      "confidence": "High",
+      "postings": 63,
+      "fact_ids": [
+        "F1"
+      ]
+    },
+    {
+      "statement": "Early signs suggest the median disclosed pay is INR 1,450,000 per year, with a middle 50% range of INR 1,100,000 per year to INR 1,600,000 per year.",
       "confidence": "Low",
-      "postings": 6,
+      "postings": 5,
       "fact_ids": [
         "F5"
       ]
     },
     {
-      "statement": "SQL is the most sought-after skill appearing in 32 of 63 postings (51%), followed by Python in 23 of 63 postings (36%).",
+      "statement": "The most requested skills are Analytics (52%), SQL (48%), and Reporting (46%).",
       "confidence": "High",
       "postings": 63,
       "fact_ids": [
         "F6",
-        "F7"
+        "F7",
+        "F8"
       ]
     },
     {
-      "statement": "Power BI is featured in 21 of 63 postings (33%), while Excel appears in 16 of 63 postings (25%).",
-      "confidence": "High",
-      "postings": 63,
-      "fact_ids": [
-        "F8",
-        "F11"
-      ]
-    },
-    {
-      "statement": "Data Analysis is specified in 19 of 63 postings (30%), and Data Quality is mentioned in 18 of 63 postings (29%).",
+      "statement": "Power BI (35%) and Python (33%) are also frequently requested technical skills.",
       "confidence": "High",
       "postings": 63,
       "fact_ids": [
@@ -40,175 +40,203 @@
       ]
     },
     {
-      "statement": "Hiring momentum is strong, as 27 (43%) of postings were published in the last 7 days and 41 (65%) in the last 14 days.",
+      "statement": "Data Quality is mentioned in 29% of the analyzed postings.",
       "confidence": "High",
       "postings": 63,
       "fact_ids": [
-        "F2"
+        "F11"
       ]
     },
     {
-      "statement": "Top hiring employers include Eurofins GSC IT DC (4), Euromonitor (2), HyrHub (2), Labcorp (2), and Smiths Detection (2).",
+      "statement": "Common job titles in the market include 'Data Analyst' (13), 'Senior Data Analyst' (8), and 'BI Analyst' (2).",
       "confidence": "High",
-      "postings": 54,
+      "postings": 57,
       "fact_ids": [
-        "F3"
+        "F12"
       ]
     }
   ],
   "recommendations": {
     "job_title": "Data Analyst",
-    "title_reason": "It is the requested role title and the most frequently used title among sampled postings.",
-    "salary_band": "INR 1,100,000 per year to INR 1,562,000 per year (middle 50% of 6 disclosed salaries)",
+    "title_reason": "Used by 13 of the 57 relevant postings (the most common title).",
+    "salary_band": "INR 1,100,000 per year to INR 1,600,000 per year (middle 50% of 5 disclosed salaries)",
     "top_skills": [
+      "Analytics",
       "SQL",
-      "Python",
+      "Reporting",
       "Power BI",
-      "Data Analysis",
-      "Data Quality"
+      "Python"
     ]
   },
   "outlook": {
     "label": "Competitive",
-    "reason": "The hiring outlook is Competitive due to moderate demand of about 63 postings per 30 days, 47 distinct employers competing, and 43% of postings published in the last 7 days.",
+    "reason": "The market is competitive due to moderate demand with 63 postings per 30 days and 51 distinct employers competing for talent.",
     "confidence": "Medium",
     "factors": [
       "moderate demand: about 63 postings per 30 days (+1)",
-      "many employers competing: 47 distinct employers (+1)",
-      "active hiring: 43% posted in the last 7 days (+1)"
-    ]
+      "many employers competing: 51 distinct employers (+1)",
+      "steady hiring: 33% posted in the last 7 days (+0)"
+    ],
+    "demand": "Moderate",
+    "evidence": "Strong"
   },
   "facts": [
     {
       "id": "F1",
-      "text": "The jobs API lists 63 postings titled 'Data Analyst' in Bangalore in the last 30 days; this brief analyses a sample of 54 relevant postings from 47 employers.",
+      "text": "The jobs API lists 63 postings titled 'Data Analyst' in Bangalore in the last 30 days; this brief analyses a sample of 57 relevant postings from 51 employers.",
       "postings": 63,
       "confidence": "High",
       "evidence": [
+        "6001461608",
+        "6001429083",
+        "6000814523",
+        "6000805333",
+        "6000805227",
+        "6000804540",
         "5997996462",
-        "5997131553",
         "5996926719",
         "5996767200",
         "5996255177",
         "5996252513",
-        "5995667225",
         "5995666089",
         "5994548741",
         "5993596793",
         "5993508417",
         "5993356835",
-        "5992087736",
         "5991319463",
         "5990723811",
-        "5990446853",
         "5989815714",
         "5989786317",
         "5989783492",
         "5989225267",
         "5988869393",
         "5988869388",
-        "5988271203",
-        "5987835937",
-        "5987462482"
+        "5988271203"
       ]
     },
     {
       "id": "F2",
-      "text": "Of the 63 postings titled 'Data Analyst', 27 (43%) were published in the last 7 days and 41 (65%) in the last 14 days.",
+      "text": "Of the 63 postings titled 'Data Analyst', 21 (33%) were published in the last 7 days and 44 (70%) in the last 14 days.",
       "postings": 63,
       "confidence": "High",
       "evidence": [
+        "6001461608",
+        "6001429083",
+        "6000814523",
+        "6000805333",
+        "6000805227",
+        "6000804540",
         "5997996462",
-        "5997131553",
         "5996926719",
         "5996767200",
         "5996255177",
         "5996252513",
-        "5995667225",
         "5995666089",
         "5994548741",
         "5993596793",
         "5993508417",
         "5993356835",
-        "5992087736",
         "5991319463",
         "5990723811",
-        "5990446853",
         "5989815714",
         "5989786317",
         "5989783492",
         "5989225267",
         "5988869393",
         "5988869388",
-        "5988271203",
-        "5987835937",
-        "5987462482"
+        "5988271203"
       ]
     },
     {
       "id": "F3",
-      "text": "Top hiring employers by number of postings: Eurofins GSC IT DC (4), Euromonitor (2), HyrHub (2), Labcorp (2), Smiths Detection (2).",
-      "postings": 54,
+      "text": "Top hiring employers by number of postings: Eurofins GSC IT DC (4), Euromonitor (2), Smiths Detection (2), Stanley Black and Decker (2), 3M (1).",
+      "postings": 57,
       "confidence": "High",
       "evidence": [
+        "6001461608",
+        "6001429083",
+        "6000814523",
+        "6000805333",
+        "6000805227",
+        "6000804540",
         "5997996462",
-        "5997131553",
         "5996926719",
         "5996767200",
         "5996255177",
         "5996252513",
-        "5995667225",
         "5995666089",
         "5994548741",
         "5993596793",
         "5993508417",
         "5993356835",
-        "5992087736",
         "5991319463",
         "5990723811",
-        "5990446853",
         "5989815714",
         "5989786317",
         "5989783492",
         "5989225267",
         "5988869393",
         "5988869388",
-        "5988271203",
-        "5987835937",
-        "5987462482"
+        "5988271203"
       ]
     },
     {
       "id": "F4",
-      "text": "6 of 54 postings (11%) disclose pay.",
-      "postings": 54,
+      "text": "5 of 57 postings (9%) disclose pay.",
+      "postings": 57,
       "confidence": "High",
       "evidence": [
         "5997996462",
         "5993596793",
         "5987233012",
         "5967974292",
-        "5964494066",
-        "5963084588"
+        "5964494066"
       ]
     },
     {
       "id": "F5",
-      "text": "Median disclosed pay is INR 1,275,000 per year; the middle 50% earn INR 1,100,000 per year to INR 1,562,000 per year (based on 6 postings).",
-      "postings": 6,
+      "text": "Median disclosed pay is INR 1,450,000 per year; the middle 50% earn INR 1,100,000 per year to INR 1,600,000 per year (based on 5 postings).",
+      "postings": 5,
       "confidence": "Low",
       "evidence": [
         "5997996462",
         "5993596793",
         "5987233012",
         "5967974292",
-        "5964494066",
-        "5963084588"
+        "5964494066"
       ]
     },
     {
       "id": "F6",
-      "text": "SQL appears in the full ad text of 32 of 63 postings titled 'Data Analyst' (51%).",
+      "text": "Analytics appears in the full ad text of 33 of 63 postings titled 'Data Analyst' (52%).",
+      "postings": 63,
+      "confidence": "High",
+      "evidence": [
+        "5969568911",
+        "5996767200",
+        "5988869393",
+        "5983734064",
+        "6000805227",
+        "6001461608",
+        "5973111570",
+        "5994548741",
+        "5987233012",
+        "5982300432",
+        "5964774530",
+        "5988869388",
+        "5987239980",
+        "5987462482",
+        "5964494066",
+        "5982438950",
+        "5972370915",
+        "5986177203",
+        "5995666089",
+        "5990723811"
+      ]
+    },
+    {
+      "id": "F7",
+      "text": "SQL appears in the full ad text of 30 of 63 postings titled 'Data Analyst' (48%).",
       "postings": 63,
       "confidence": "High",
       "evidence": [
@@ -221,50 +249,50 @@
         "5987239980",
         "5964494066",
         "5989783492",
-        "5963066900",
+        "6000805227",
         "5987233012",
-        "5963084588",
         "5982300432",
-        "5963463980",
         "5994548741",
+        "6001461608",
         "5988869393",
         "5975254354",
         "5982438950",
         "5964774530",
-        "5986177203"
-      ]
-    },
-    {
-      "id": "F7",
-      "text": "Python appears in the full ad text of 23 of 63 postings titled 'Data Analyst' (36%).",
-      "postings": 63,
-      "confidence": "High",
-      "evidence": [
-        "5969568911",
-        "5972408749",
-        "5987239980",
-        "5997996462",
-        "5963066900",
-        "5987233012",
-        "5994548741",
-        "5989783492",
-        "5991319463",
-        "5995666089",
-        "5975254354",
-        "5964774530",
         "5986177203",
-        "5973111570",
-        "5970531286",
-        "5990723811",
-        "5963463980",
-        "5987462482",
-        "5996252513",
-        "5993508417"
+        "5973111570"
       ]
     },
     {
       "id": "F8",
-      "text": "Power BI appears in the full ad text of 21 of 63 postings titled 'Data Analyst' (33%).",
+      "text": "Reporting appears in the full ad text of 29 of 63 postings titled 'Data Analyst' (46%).",
+      "postings": 63,
+      "confidence": "High",
+      "evidence": [
+        "5984919007",
+        "5969568911",
+        "5983734064",
+        "5996767200",
+        "5982300432",
+        "5982438950",
+        "5987233012",
+        "5988869393",
+        "5972408749",
+        "6001461608",
+        "6000805227",
+        "5972370915",
+        "5994548741",
+        "5983333533",
+        "5991319463",
+        "5997996462",
+        "5988869388",
+        "5987462482",
+        "5987239980",
+        "5970531286"
+      ]
+    },
+    {
+      "id": "F9",
+      "text": "Power BI appears in the full ad text of 22 of 63 postings titled 'Data Analyst' (35%).",
       "postings": 63,
       "confidence": "High",
       "evidence": [
@@ -274,270 +302,275 @@
         "5987239980",
         "5991319463",
         "5979238099",
-        "5963463980",
         "5994548741",
-        "5987233012",
         "5982300432",
+        "5987233012",
         "5987462482",
         "5989783492",
-        "5963066900",
         "5988869393",
         "5982438950",
         "5988869388",
+        "6001461608",
+        "6000805227",
+        "6001429083",
         "5993356835",
         "5975254354",
-        "5996926719",
-        "5993508417"
-      ]
-    },
-    {
-      "id": "F9",
-      "text": "Data Analysis appears in the full ad text of 19 of 63 postings titled 'Data Analyst' (30%).",
-      "postings": 63,
-      "confidence": "High",
-      "evidence": [
-        "5964494066",
-        "5987239980",
-        "5995666089",
-        "5997996462",
-        "5963084588",
-        "5963463980",
-        "5991319463",
-        "5993508417",
-        "5963066900",
-        "5988869393",
-        "5975254354",
-        "5986177203",
-        "5988869388",
-        "5970531286",
-        "5987462482",
-        "5996252513",
-        "5997131553",
-        "5972595057",
-        "5984919007"
+        "5996926719"
       ]
     },
     {
       "id": "F10",
+      "text": "Python appears in the full ad text of 21 of 63 postings titled 'Data Analyst' (33%).",
+      "postings": 63,
+      "confidence": "High",
+      "evidence": [
+        "5969568911",
+        "5972408749",
+        "5987239980",
+        "5997996462",
+        "5987233012",
+        "5994548741",
+        "6001461608",
+        "5989783492",
+        "6000805227",
+        "5991319463",
+        "5995666089",
+        "5975254354",
+        "5964774530",
+        "5986177203",
+        "5973111570",
+        "5970531286",
+        "5990723811",
+        "5987462482",
+        "5996252513",
+        "5993508417"
+      ]
+    },
+    {
+      "id": "F11",
       "text": "Data Quality appears in the full ad text of 18 of 63 postings titled 'Data Analyst' (29%).",
       "postings": 63,
       "confidence": "High",
       "evidence": [
         "5972408749",
         "5982300432",
+        "6001461608",
         "5982438950",
         "5996767200",
-        "5963066900",
         "5987233012",
         "5997996462",
-        "5969568911",
         "5964494066",
         "5975254354",
-        "5963084588",
+        "5969568911",
         "5989783492",
-        "5995667225",
+        "6000805333",
+        "6000805227",
+        "6001429083",
         "5973111570",
         "5970531286",
-        "5997131553",
         "5984919007",
         "5996926719"
       ]
     },
     {
-      "id": "F11",
-      "text": "Excel appears in the full ad text of 16 of 63 postings titled 'Data Analyst' (25%).",
-      "postings": 63,
-      "confidence": "High",
-      "evidence": [
-        "5987233012",
-        "5987239980",
-        "5989783492",
-        "5991319463",
-        "5982300432",
-        "5988869393",
-        "5996252513",
-        "5993508417",
-        "5982438950",
-        "5964774530",
-        "5995667225",
-        "5988869388",
-        "5967974292",
-        "5996926719",
-        "5993356835",
-        "5972595057"
-      ]
-    },
-    {
       "id": "F12",
-      "text": "Most common job titles: 'Data Analyst' (11), 'Senior Data Analyst' (8), 'Senior Analyst, Data Automation' (3).",
-      "postings": 54,
+      "text": "Most common job titles: 'Data Analyst' (13), 'Senior Data Analyst' (8), 'BI Analyst' (2).",
+      "postings": 57,
       "confidence": "High",
       "evidence": [
+        "6001461608",
+        "6001429083",
+        "6000814523",
+        "6000805333",
+        "6000805227",
+        "6000804540",
         "5997996462",
-        "5997131553",
         "5996926719",
         "5996767200",
         "5996255177",
         "5996252513",
-        "5995667225",
         "5995666089",
         "5994548741",
         "5993596793",
         "5993508417",
         "5993356835",
-        "5992087736",
         "5991319463",
         "5990723811",
-        "5990446853",
         "5989815714",
         "5989786317",
         "5989783492",
         "5989225267",
         "5988869393",
         "5988869388",
-        "5988271203",
-        "5987835937",
-        "5987462482"
+        "5988271203"
       ]
     }
   ],
   "stats": {
     "market_postings": 63,
-    "relevant": 54,
-    "analysed": 54,
-    "total_available": 212,
+    "relevant": 57,
+    "analysed": 57,
+    "total_available": 201,
     "window_days": 30,
     "recency": {
       "last_7_days": 16,
-      "last_14_days": 36,
-      "last_30_days": 54,
+      "last_14_days": 39,
+      "last_30_days": 57,
       "undated": 0
     },
-    "share_last_7_days": 0.429,
-    "distinct_employers": 47,
+    "share_last_7_days": 0.333,
+    "distinct_employers": 51,
     "top_employers": [
       {
         "name": "Eurofins GSC IT DC",
         "count": 4,
-        "share": 0.074
+        "share": 0.07
       },
       {
         "name": "Euromonitor",
         "count": 2,
-        "share": 0.037
-      },
-      {
-        "name": "HyrHub",
-        "count": 2,
-        "share": 0.037
-      },
-      {
-        "name": "Labcorp",
-        "count": 2,
-        "share": 0.037
+        "share": 0.035
       },
       {
         "name": "Smiths Detection",
         "count": 2,
-        "share": 0.037
+        "share": 0.035
+      },
+      {
+        "name": "Stanley Black and Decker",
+        "count": 2,
+        "share": 0.035
       },
       {
         "name": "3M",
         "count": 1,
-        "share": 0.019
+        "share": 0.018
       },
       {
         "name": "7-Eleven Global Solution Center – India",
         "count": 1,
-        "share": 0.019
+        "share": 0.018
       },
       {
         "name": "Acme Services Private Limited",
         "count": 1,
-        "share": 0.019
+        "share": 0.018
       },
       {
         "name": "Aditi Tech Consulting Private Limited",
         "count": 1,
-        "share": 0.019
+        "share": 0.018
       },
       {
         "name": "ascendion",
         "count": 1,
-        "share": 0.019
+        "share": 0.018
+      },
+      {
+        "name": "Cisco",
+        "count": 1,
+        "share": 0.018
       }
     ],
     "top_titles": [
       {
         "name": "Data Analyst",
-        "count": 11,
-        "share": 0.204
+        "count": 13,
+        "share": 0.228
       },
       {
         "name": "Senior Data Analyst",
         "count": 8,
-        "share": 0.148
-      },
-      {
-        "name": "Senior Analyst, Data Automation",
-        "count": 3,
-        "share": 0.056
+        "share": 0.14
       },
       {
         "name": "BI Analyst",
         "count": 2,
-        "share": 0.037
+        "share": 0.035
       },
       {
         "name": "Data Management Analyst",
         "count": 2,
-        "share": 0.037
+        "share": 0.035
+      },
+      {
+        "name": "Senior Analyst, Data Automation",
+        "count": 2,
+        "share": 0.035
       }
     ],
     "salary": {
       "currency": "INR",
       "period": "annual",
-      "disclosed": 6,
-      "share_disclosed": 0.111,
-      "n": 6,
-      "median": 1275000.0,
+      "disclosed": 5,
+      "share_disclosed": 0.088,
+      "n": 5,
+      "median": 1450000.0,
       "p25": 1100000.0,
-      "p75": 1562000.0,
+      "p75": 1600000.0,
       "predicted_excluded": 0,
       "converted": {},
       "inconsistent_excluded": 0,
-      "outliers_excluded": 0
+      "outliers_excluded": 0,
+      "unreadable_excluded": 0,
+      "points": [
+        {
+          "posting_id": "5997996462",
+          "read_as": "annual",
+          "value": 1450000.0
+        },
+        {
+          "posting_id": "5993596793",
+          "read_as": "annual",
+          "value": 1950000.0
+        },
+        {
+          "posting_id": "5987233012",
+          "read_as": "annual",
+          "value": 1600000.0
+        },
+        {
+          "posting_id": "5967974292",
+          "read_as": "annual",
+          "value": 600000.0
+        },
+        {
+          "posting_id": "5964494066",
+          "read_as": "annual",
+          "value": 1100000.0
+        }
+      ]
     },
     "skills": [
       {
-        "name": "SQL",
-        "count": 32,
-        "share": 0.508
+        "name": "Analytics",
+        "count": 33,
+        "share": 0.524
       },
       {
-        "name": "Python",
-        "count": 23,
-        "share": 0.365
+        "name": "SQL",
+        "count": 30,
+        "share": 0.476
+      },
+      {
+        "name": "Reporting",
+        "count": 29,
+        "share": 0.46
       },
       {
         "name": "Power BI",
-        "count": 21,
-        "share": 0.333
+        "count": 22,
+        "share": 0.349
       },
       {
-        "name": "Data Analysis",
-        "count": 19,
-        "share": 0.302
+        "name": "Python",
+        "count": 21,
+        "share": 0.333
       },
       {
         "name": "Data Quality",
         "count": 18,
         "share": 0.286
-      },
-      {
-        "name": "Excel",
-        "count": 16,
-        "share": 0.254
       },
       {
         "name": "Data Modeling",
@@ -550,105 +583,105 @@
         "share": 0.206
       },
       {
-        "name": "ETL",
-        "count": 10,
-        "share": 0.159
-      },
-      {
-        "name": "Stakeholder Management",
+        "name": "Business Intelligence",
         "count": 9,
         "share": 0.143
       },
       {
-        "name": "Business Intelligence",
+        "name": "Data Science",
+        "count": 9,
+        "share": 0.143
+      },
+      {
+        "name": "Data Validation",
         "count": 8,
         "share": 0.127
       },
       {
-        "name": "Data Visualization",
-        "count": 7,
-        "share": 0.111
+        "name": "Artificial Intelligence",
+        "count": 5,
+        "share": 0.079
       }
     ],
     "skills_basis": "full ad text of the 63 postings titled 'Data Analyst' (jobs API exact-phrase counts, a lower bound)",
     "snippet_skills": [
       {
-        "name": "analytics",
+        "name": "Reporting",
+        "count": 8,
+        "share": 0.14
+      },
+      {
+        "name": "Analytics",
         "count": 7,
-        "share": 0.13
+        "share": 0.123
       },
       {
-        "name": "reporting",
-        "count": 7,
-        "share": 0.13
-      },
-      {
-        "name": "business intelligence",
+        "name": "Data Modeling",
         "count": 5,
-        "share": 0.093
+        "share": 0.088
       },
       {
-        "name": "data quality",
+        "name": "Data Science",
         "count": 5,
-        "share": 0.093
+        "share": 0.088
       },
       {
-        "name": "stakeholder management",
-        "count": 5,
-        "share": 0.093
-      },
-      {
-        "name": "artificial intelligence",
+        "name": "Artificial Intelligence",
         "count": 4,
-        "share": 0.074
+        "share": 0.07
       },
       {
-        "name": "data modeling",
+        "name": "Business Intelligence",
         "count": 4,
-        "share": 0.074
+        "share": 0.07
       },
       {
-        "name": "data science",
+        "name": "Dashboards",
         "count": 4,
-        "share": 0.074
+        "share": 0.07
+      },
+      {
+        "name": "Data Quality",
+        "count": 4,
+        "share": 0.07
+      },
+      {
+        "name": "Data Validation",
+        "count": 4,
+        "share": 0.07
+      },
+      {
+        "name": "SQL",
+        "count": 4,
+        "share": 0.07
+      },
+      {
+        "name": "Stakeholder Management",
+        "count": 4,
+        "share": 0.07
       },
       {
         "name": "Data Analysis",
         "count": 3,
-        "share": 0.056
+        "share": 0.053
       },
       {
-        "name": "data analytics",
+        "name": "Data Analytics",
         "count": 3,
-        "share": 0.056
+        "share": 0.053
       },
       {
-        "name": "data validation",
+        "name": "Data Visualization",
         "count": 3,
-        "share": 0.056
+        "share": 0.053
       },
       {
-        "name": "data visualization",
+        "name": "Power BI",
         "count": 3,
-        "share": 0.056
-      },
-      {
-        "name": "SQL",
-        "count": 3,
-        "share": 0.056
-      },
-      {
-        "name": "application development",
-        "count": 2,
-        "share": 0.037
-      },
-      {
-        "name": "Business Analysis",
-        "count": 2,
-        "share": 0.037
+        "share": 0.053
       }
     ],
-    "skill_coverage": 29
+    "skill_coverage": 31
   },
   "run_notes": {
     "questions_and_answers": [],
@@ -662,7 +695,7 @@
         "max_days_old": 30,
         "requested": 50,
         "fetched": 50,
-        "total_available": 212,
+        "total_available": 201,
         "pages": 1,
         "error": null
       },
@@ -673,20 +706,8 @@
         "country": "in",
         "max_days_old": 30,
         "requested": 50,
-        "fetched": 19,
-        "total_available": 19,
-        "pages": 1,
-        "error": null
-      },
-      {
-        "attempt": 1,
-        "what": "BI Analyst",
-        "where": "Bangalore",
-        "country": "in",
-        "max_days_old": 30,
-        "requested": 50,
-        "fetched": 28,
-        "total_available": 28,
+        "fetched": 17,
+        "total_available": 17,
         "pages": 1,
         "error": null
       },
@@ -697,16 +718,28 @@
         "country": "in",
         "max_days_old": 30,
         "requested": 50,
-        "fetched": 21,
-        "total_available": 21,
+        "fetched": 18,
+        "total_available": 18,
+        "pages": 1,
+        "error": null
+      },
+      {
+        "attempt": 1,
+        "what": "BI Analyst",
+        "where": "Bangalore",
+        "country": "in",
+        "max_days_old": 30,
+        "requested": 50,
+        "fetched": 31,
+        "total_available": 31,
         "pages": 1,
         "error": null
       }
     ],
-    "postings_fetched": 101,
+    "postings_fetched": 99,
     "duplicates_removed": 4,
-    "postings_relevant": 54,
-    "postings_analysed": 54,
+    "postings_relevant": 57,
+    "postings_analysed": 57,
     "assumptions": [
       "Pay is the midpoint of each posting's published range; only employer-published pay is used.",
       "The hiring outlook uses demand-side signals only: the jobs API has no candidate-supply data."
@@ -716,6 +749,60 @@
   },
   "sources": [
     {
+      "id": "6001461608",
+      "title": "Data Analyst",
+      "company": "Cisco",
+      "location": "Bangalore, Karnataka",
+      "posted": "2026-12-12",
+      "pay": null,
+      "url": "https://www.adzuna.in/details/6001461608"
+    },
+    {
+      "id": "6001429083",
+      "title": "Senior Analyst/Associate - Data Analyst",
+      "company": "Future Standard",
+      "location": "Bangalore, Karnataka",
+      "posted": "2026-12-12",
+      "pay": null,
+      "url": "https://www.adzuna.in/details/6001429083"
+    },
+    {
+      "id": "6000814523",
+      "title": "Sr. Data Analyst",
+      "company": "Stanley Black and Decker",
+      "location": "Koramangala, Bangalore",
+      "posted": "2026-12-12",
+      "pay": null,
+      "url": "https://www.adzuna.in/details/6000814523"
+    },
+    {
+      "id": "6000805333",
+      "title": "Clinical Data Analyst II",
+      "company": "Labcorp",
+      "location": "Bangalore, Karnataka",
+      "posted": "2026-12-12",
+      "pay": null,
+      "url": "https://www.adzuna.in/details/6000805333"
+    },
+    {
+      "id": "6000805227",
+      "title": "Data Analyst",
+      "company": "Kyndryl",
+      "location": "Bangalore, Karnataka",
+      "posted": "2026-12-12",
+      "pay": null,
+      "url": "https://www.adzuna.in/details/6000805227"
+    },
+    {
+      "id": "6000804540",
+      "title": "Data Analyst",
+      "company": "Insight Global",
+      "location": "Bangalore, Karnataka",
+      "posted": "2026-12-12",
+      "pay": null,
+      "url": "https://www.adzuna.in/details/6000804540"
+    },
+    {
       "id": "5997996462",
       "title": "Senior Data Analyst",
       "company": "Scripbox",
@@ -723,15 +810,6 @@
       "posted": "2026-12-10",
       "pay": "INR 1,100,000-1,800,000",
       "url": "https://www.adzuna.in/details/5997996462"
-    },
-    {
-      "id": "5997131553",
-      "title": "Data Analyst- MIS and Tableau specialist",
-      "company": "Citigroup",
-      "location": "Bangalore, Karnataka",
-      "posted": "2026-12-10",
-      "pay": null,
-      "url": "https://www.adzuna.in/details/5997131553"
     },
     {
       "id": "5996926719",
@@ -768,15 +846,6 @@
       "posted": "2026-12-09",
       "pay": null,
       "url": "https://www.adzuna.in/details/5996252513"
-    },
-    {
-      "id": "5995667225",
-      "title": "Clinical Data Analyst II",
-      "company": "Labcorp",
-      "location": "Bangalore, Karnataka",
-      "posted": "2026-12-09",
-      "pay": null,
-      "url": "https://www.adzuna.in/details/5995667225"
     },
     {
       "id": "5995666089",
@@ -824,15 +893,6 @@
       "url": "https://www.adzuna.in/details/5993356835"
     },
     {
-      "id": "5992087736",
-      "title": "Intern - Associate Data Analyst",
-      "company": "Labcorp",
-      "location": "Bangalore, Karnataka",
-      "posted": "2026-12-06",
-      "pay": null,
-      "url": "https://www.adzuna.in/details/5992087736"
-    },
-    {
       "id": "5991319463",
       "title": "Data Analyst- Finance",
       "company": "Paytm",
@@ -849,15 +909,6 @@
       "posted": "2026-12-05",
       "pay": null,
       "url": "https://www.adzuna.in/details/5990723811"
-    },
-    {
-      "id": "5990446853",
-      "title": "Senior Analyst, Data Automation",
-      "company": "Johnson and Johnson",
-      "location": "Bangalore, Karnataka",
-      "posted": "2026-12-05",
-      "pay": null,
-      "url": "https://www.adzuna.in/details/5990446853"
     },
     {
       "id": "5989815714",
@@ -941,6 +992,15 @@
       "url": "https://www.adzuna.in/details/5987462482"
     },
     {
+      "id": "5987462458",
+      "title": "Data Analytics Lead",
+      "company": "Stanley Black and Decker",
+      "location": "Koramangala, Bangalore",
+      "posted": "2026-12-03",
+      "pay": null,
+      "url": "https://www.adzuna.in/details/5987462458"
+    },
+    {
       "id": "5987239980",
       "title": "Data Analyst",
       "company": "ascendion",
@@ -1022,6 +1082,15 @@
       "url": "https://www.adzuna.in/details/5983333533"
     },
     {
+      "id": "5982606006",
+      "title": "Staff Analytics Engineer",
+      "company": "N-able",
+      "location": "Bangalore, Karnataka",
+      "posted": "2026-11-29",
+      "pay": null,
+      "url": "https://www.adzuna.in/details/5982606006"
+    },
+    {
       "id": "5982438950",
       "title": "Data Analyst",
       "company": "IBM",
@@ -1058,6 +1127,15 @@
       "url": "https://www.adzuna.in/details/5975254354"
     },
     {
+      "id": "5974351528",
+      "title": "Manager - Reporting and Analytics",
+      "company": "Wesco",
+      "location": "Bangalore, Karnataka",
+      "posted": "2026-11-21",
+      "pay": null,
+      "url": "https://www.adzuna.in/details/5974351528"
+    },
+    {
       "id": "5973111570",
       "title": "AI Data Analyst",
       "company": "Rockwell Automation",
@@ -1092,6 +1170,15 @@
       "posted": "2026-11-20",
       "pay": null,
       "url": "https://www.adzuna.in/details/5972370915"
+    },
+    {
+      "id": "5970565507",
+      "title": "Manager Analytics",
+      "company": "Sigmoid",
+      "location": "Bangalore, Karnataka",
+      "posted": "2026-11-18",
+      "pay": null,
+      "url": "https://www.adzuna.in/details/5970565507"
     },
     {
       "id": "5970562569",
@@ -1173,33 +1260,6 @@
       "posted": "2026-11-13",
       "pay": "INR 700,000-1,500,000",
       "url": "https://www.adzuna.in/details/5964494066"
-    },
-    {
-      "id": "5963463980",
-      "title": "Data Analyst -Technical Lead",
-      "company": "RGBSI",
-      "location": "Bangalore, Karnataka",
-      "posted": "2026-11-12",
-      "pay": null,
-      "url": "https://www.adzuna.in/details/5963463980"
-    },
-    {
-      "id": "5963084588",
-      "title": "Senior Clinical Data Analyst",
-      "company": "HyrHub",
-      "location": "Bangalore, Karnataka",
-      "posted": "2026-11-12",
-      "pay": "INR 700,000-1,500,000",
-      "url": "https://www.adzuna.in/details/5963084588"
-    },
-    {
-      "id": "5963066900",
-      "title": "Data Analyst",
-      "company": "CertifyOS",
-      "location": "Bangalore, Karnataka",
-      "posted": "2026-11-12",
-      "pay": null,
-      "url": "https://www.adzuna.in/details/5963066900"
     }
   ]
 }
