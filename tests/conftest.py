@@ -75,6 +75,7 @@ class FakeJobs:
                 location=kwargs["where"] or "Anywhere",
                 created=now - timedelta(days=i),
                 query=kwargs["what"],
+                url=f"https://example.org/job/{len(self.calls)}-{i}",
                 salary_min=self.pay[0] + 1_000 * i if self.pay else None,
                 salary_max=self.pay[1] + 1_000 * i if self.pay else None,
             )

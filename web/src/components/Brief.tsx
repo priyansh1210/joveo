@@ -154,12 +154,21 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
                   <details className="mt-3 text-sm">
                     <summary className="cursor-pointer font-medium underline underline-offset-4">The {points.length} salaries behind these figures</summary>
                     <ul className="mt-2">
-                      {points.map((pt) => (
-                        <li key={pt.posting_id} className="grid grid-cols-[1fr_auto] gap-x-3 border-b border-rule/60 py-1.5 last:border-0">
-                          <span>{byId.get(pt.posting_id)?.title ?? pt.posting_id}<span className="block text-ink-soft">published {byId.get(pt.posting_id)?.pay ?? 'n/a'}{pt.read_as !== 'annual' ? `, read as ${pt.read_as}` : ''}</span></span>
-                          <span className="tabular-nums">{Math.round(pt.value).toLocaleString()}</span>
-                        </li>
-                      ))}
+                      {points.map((pt) => {
+                        const src = byId.get(pt.posting_id)
+                        const title = src?.title ?? pt.posting_id
+                        return (
+                          <li key={pt.posting_id} className="grid grid-cols-[1fr_auto] gap-x-3 border-b border-rule/60 py-1.5 last:border-0">
+                            <span>
+                              {src?.url ? <a href={src.url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{title}</a> : title}
+                              {src?.company ? `, ${src.company}` : ''}
+                              <span className="block text-ink-soft">published {src?.pay ?? 'n/a'}{pt.read_as !== 'annual' ? `, read as ${pt.read_as}` : ''}</span>
+                            </span>
+                            {/* hourly pay keeps its cents: $22.50 must not show as 23 */}
+                            <span className="tabular-nums">{pt.value.toLocaleString(undefined, { maximumFractionDigits: s.period === 'hourly' ? 2 : 0 })}</span>
+                          </li>
+                        )
+                      })}
                     </ul>
                   </details>
                 )}

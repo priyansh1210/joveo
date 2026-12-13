@@ -87,7 +87,11 @@ def test_salary_evidence_links_to_exactly_the_salaries_used(make_context):
     assert len(used) == s.n == brief.stats.relevant and set(used) <= {src.id for src in brief.sources}
     median = next(f for f in brief.facts if f.text.startswith("Median disclosed pay"))
     assert median.evidence == used[:25]  # a fact lists its first 25 ids; salary.points holds every one
-    assert f"Salaries behind these figures ({s.n})" in render_markdown(brief)
+    md = render_markdown(brief)
+    assert f"Salaries behind these figures ({s.n})" in md
+    # each salary row names its employer and opens its ad, so a reviewer can check any figure at the source
+    first = next(src for src in brief.sources if src.id == used[0])
+    assert f"| {first.title}, {first.company} |" in md and f"[open]({first.url})" in md
 
 
 def test_a_broadened_brief_opens_with_the_market_asked_about(make_context):

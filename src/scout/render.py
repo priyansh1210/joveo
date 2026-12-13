@@ -82,19 +82,16 @@ def render_markdown(b: MarketBrief) -> str:
     out.append("")
     if s.points:
         by_id = {src.id: src for src in b.sources}
-        rows = [
-            [
-                by_id[pt.posting_id].title if pt.posting_id in by_id else pt.posting_id,
-                by_id[pt.posting_id].pay if pt.posting_id in by_id else "-",
-                pt.read_as,
-                money(pt.value, s),
-            ]
-            for pt in s.points
-        ]
+        rows = []
+        for pt in s.points:
+            src = by_id.get(pt.posting_id)
+            posting = f"{src.title}, {src.company}" if src and src.company else src.title if src else pt.posting_id
+            link = f"[open]({src.url})" if src and src.url else "-"
+            rows.append([posting, src.pay if src else "-", pt.read_as, money(pt.value, s), link])
         out += [
             f"Salaries behind these figures ({len(rows)}):",
             "",
-            *_table(["Posting", "Published", "Read as", "Used"], rows),
+            *_table(["Posting", "Published", "Read as", "Used", "Link"], rows),
             "",
         ]
     if st.skills:
