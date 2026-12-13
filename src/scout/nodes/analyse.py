@@ -18,6 +18,7 @@ from scout.analysis import (
     outlook,
     parse_skill,
     plural,
+    requested_scope_fact,
     skill_counts,
     unsupported_numbers,
 )
@@ -192,6 +193,21 @@ def aggregate(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, An
         total_available=max(totals) if totals else None,
         counts=state.get("market_counts"),
     )
+    first_calls = [c for c in state.get("search_log", []) if c.attempt == 1]
+    if state.get("fetch_attempts", 1) > 1 and first_calls:  # broadened: report the market asked about first
+        first_ids = set(state.get("first_search_ids", []))
+        titles = ", ".join(f"'{t}'" for t in plan.title_variants)
+        f0 = requested_scope_fact(
+            [p for p in relevant if p.id in first_ids],
+            first_calls,
+            country=country,
+            needed=runtime.context.settings.min_relevant_postings,
+            wider=f"{titles} in {place}, last {plan.max_days_old} days",
+            currency=currency,
+            period=period,
+            min_band=MIN_BAND_POSTINGS,
+        )
+        facts = [f0, *facts]
     s = stats.salary
     for kind, k in s.converted.items():
         factor = "x 2,080 hours" if kind == "hourly" else "x 12 months"

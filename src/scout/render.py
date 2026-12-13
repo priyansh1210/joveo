@@ -29,6 +29,7 @@ def render_markdown(b: MarketBrief) -> str:
         "",
         f"*Generated {b.generated_on} from {st.relevant} relevant live job postings (Adzuna jobs API).*",
         "",
+        *([f"> **Search widened.** {b.facts[0].text} (F0)", ""] if b.facts and b.facts[0].id == "F0" else []),
         f"**Hiring outlook: {b.outlook.label}** ({b.outlook.confidence} confidence). {b.outlook.reason}{readings}",
         "",
         "## Summary",

@@ -26,6 +26,7 @@ from scout.schemas import (
     PayPoint,
     Posting,
     SalaryStats,
+    SearchCall,
 )
 
 
@@ -452,6 +453,41 @@ def build_stats_and_facts(
         top_t = ", ".join(f"'{t.name}' ({t.count})" for t in titles[:3])
         add(f"Most common job titles: {top_t}.", n, confidence(n), ids)
     return stats, facts
+
+
+def requested_scope_fact(
+    first: list[Posting],
+    first_calls: list[SearchCall],
+    *,
+    country: str,
+    needed: int,
+    wider: str,
+    currency: str,
+    period: PayPeriod,
+    min_band: int,
+) -> Fact:
+    """F0, for a broadened run: what the search as requested showed, before the brief moves to a wider one.
+    A national salary band answers a different question from a city one, so the requested market comes first."""
+    call = first_calls[0]
+    scope = f"'{call.what}' in {call.where or country}, last {call.max_days_old} days"
+    listed = max((c.total_available for c in first_calls if c.total_available is not None), default=None)
+    relevant = f"{len(first)} relevant" if first else "none relevant"
+    if listed == 0:
+        found = "the jobs API listed no postings"
+    elif listed:
+        found = f"the jobs API listed {listed:,} postings, {relevant}"
+    else:
+        found = f"the search found {relevant}"
+    text = (
+        f"As requested ({scope}), {found}: below the {needed} needed, "
+        f"so the rest of this brief uses a wider search: {wider}."
+    )
+    pay = salary_stats(first, currency, period)
+    if pay.n >= min_band and pay.median is not None:
+        text += f" In the requested area, median disclosed pay was {money(pay.median, pay)} ({pay.n} postings)."
+    return Fact(
+        id="F0", text=text, postings=len(first), confidence=confidence(len(first)), evidence=[p.id for p in first]
+    )
 
 
 # --------------------------------------------------------------------------- number check

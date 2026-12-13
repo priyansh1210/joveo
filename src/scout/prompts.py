@@ -184,7 +184,9 @@ def brief_messages(
             "nothing was found plainly.\n"
             "- recommended_title: the title to advertise, chosen from TOP TITLES or the requested role.\n"
             f"- outlook_reason: one line explaining why the hiring outlook is '{outlook}', using the factors.\n"
-            "- If FACTS show few or no postings, say plainly that the evidence is limited."
+            "- If FACTS show few or no postings, say plainly that the evidence is limited.\n"
+            "- If FACTS include F0, the search was widened: the summary must open with what F0 says about the "
+            "area and window that were asked for, and the first insight must cite F0."
         ),
         HumanMessage(
             f"Requested role: {request.role!r} in {place!r}"

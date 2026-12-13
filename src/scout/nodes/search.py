@@ -223,6 +223,8 @@ def fetch_postings(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
         "postings": found,
         "search_log": search_log,
         "fetch_attempts": attempt,
+        # Kept so a broadened brief can still report the market that was asked about (fact F0).
+        **({"first_search_ids": list(found)} if attempt == 1 else {}),
         "errors": errors,
         "assumptions": assumptions,
     }

@@ -56,6 +56,12 @@ export default function Brief({ brief: b, markdown, tab, focus }: { brief: Brief
           <p className="mt-4 text-ink-soft">
             From {st.relevant} live job postings analysed{st.market_postings > st.relevant ? `, out of about ${st.market_postings} listed` : ''}, last {st.window_days} days.
           </p>
+          {b.facts[0]?.id === 'F0' && (
+            <p className="mt-5 max-w-[70ch] border-l-[5px] border-marigold bg-paper p-4">
+              <strong>Search widened.</strong> {b.facts[0].text}{' '}
+              <a href="#/brief/evidence/F0" className="underline underline-offset-2">F0</a>
+            </p>
+          )}
         </header>
 
         <nav aria-label="Brief sections" className="no-print mt-8 flex flex-wrap gap-2">

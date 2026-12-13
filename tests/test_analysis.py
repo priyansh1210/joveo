@@ -15,11 +15,12 @@ from scout.analysis import (
     numbers_in,
     outlook,
     recency,
+    requested_scope_fact,
     salary_stats,
     skill_counts,
     unsupported_numbers,
 )
-from scout.schemas import Posting
+from scout.schemas import Posting, SearchCall
 
 TODAY = date(2026, 12, 12)
 
@@ -115,6 +116,37 @@ def test_salary_evidence_is_exactly_the_salaries_used():
     assert median_fact.evidence == ["a", "b", "c"]  # not d, e or f, which also show pay
     disclosure_fact = next(f for f in facts if "disclose pay" in f.text)
     assert set(disclosure_fact.evidence) == {"a", "b", "c", "d", "e"}  # disclosure is about every published figure
+
+
+def test_requested_scope_fact_reports_the_market_asked_about():
+    first = [post(i, 800_000 + 100_000 * i, 900_000 + 100_000 * i) for i in range(4)]
+    call = SearchCall(
+        attempt=1,
+        what="Data Analyst",
+        where="Bengaluru",
+        country="in",
+        max_days_old=30,
+        requested=50,
+        fetched=4,
+        total_available=12,
+    )
+    f0 = requested_scope_fact(
+        first,
+        [call],
+        country="India",
+        needed=30,
+        wider="'Data Analyst' in India, last 90 days",
+        currency="INR",
+        period="annual",
+        min_band=3,
+    )
+    assert f0.id == "F0" and f0.postings == 4 and f0.evidence == ["0", "1", "2", "3"]
+    assert f0.text.startswith(
+        "As requested ('Data Analyst' in Bengaluru, last 30 days), the jobs API listed 12 "
+        "postings, 4 relevant: below the 30 needed"
+    )
+    assert "In the requested area, median disclosed pay was INR 1,000,000 per year (4 postings)." in f0.text
+    assert numbers_in(f0.text) >= {"12", "4", "30", "90", "1000000"}  # every number can be cited by the brief
 
 
 def test_unreadable_feed_reports_no_pay_rather_than_a_wrong_band():
