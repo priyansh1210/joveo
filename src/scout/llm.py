@@ -31,7 +31,7 @@ from langchain_core.runnables import Runnable
 from langchain_core.tools import BaseTool
 from pydantic import BaseModel, ValidationError
 
-from scout.config import PROJECT_ROOT, Settings
+from scout.config import PROJECT_ROOT, Settings, split_model
 
 log = logging.getLogger(__name__)
 
@@ -68,6 +68,8 @@ def short_error(exc: BaseException) -> str:
         return f"quota exhausted ({detail})" + (f", resets in {wait[1]}s" if wait else "")
     if "503" in msg or "UNAVAILABLE" in msg:
         return "model temporarily overloaded (503)"
+    if "529" in msg or "overloaded_error" in msg:  # the paid provider's overload status
+        return "model temporarily overloaded (529)"
     if "504" in msg or "DEADLINE_EXCEEDED" in msg:  # the provider gave up on the request: also a capacity problem
         return "model overloaded, request timed out (504)"
     return f"{type(exc).__name__}: {msg[:200]}"
@@ -106,18 +108,21 @@ class SQLiteLLMCache(BaseCache):
             self.db.commit()
 
 
-def _chat_model(settings: Settings, model: str, api_key: str, cache: BaseCache | None) -> BaseChatModel:
-    rpm = max(settings.llm_requests_per_minute, 1.0)
+def _chat_model(settings: Settings, spec: str, api_key: str, cache: BaseCache | None) -> BaseChatModel:
+    provider, model = split_model(spec, settings.llm_provider)
     kwargs: dict[str, Any] = {
-        "model_provider": settings.llm_provider,
+        "model_provider": provider,
         "timeout": 90,
         "max_retries": 1,  # one quick SDK retry for a blip; the model/key chain handles the rest
-        # Client-side throttle: free-tier quotas are per minute, so we pace requests instead of hitting 429s.
-        "rate_limiter": InMemoryRateLimiter(requests_per_second=rpm / 60, max_bucket_size=3),
         "cache": cache,
-    }
-    if settings.llm_provider == "google_genai":
-        kwargs["google_api_key"] = api_key  # other providers read their own key from the environment
+    }  # no temperature anywhere: newer models reject sampling parameters
+    if provider == "google_genai":
+        kwargs["google_api_key"] = api_key
+        # Client-side throttle: free-tier quotas are per minute, so we pace requests instead of hitting 429s.
+        rpm = max(settings.llm_requests_per_minute, 1.0)
+        kwargs["rate_limiter"] = InMemoryRateLimiter(requests_per_second=rpm / 60, max_bucket_size=3)
+    elif provider == "anthropic":
+        kwargs["api_key"] = api_key  # a paid key: no pacing; a 429 just moves the call to the next model
     return init_chat_model(model, **kwargs)
 
 
@@ -134,9 +139,12 @@ class ScoutLLM:
 
     def __init__(self, settings: Settings):
         self.settings = settings
-        self.keys = _split(settings.google_api_key.get_secret_value()) or [""]
-        models = [settings.llm_model, *_split(settings.llm_fallback_model)]
-        self.slots = [(m, k) for m in models for k in range(len(self.keys))]  # model order first, then keys
+        # Keys per provider: each Gemini key is its own free quota, so Gemini models run on every key.
+        self.keys = {
+            "google_genai": _split(settings.google_api_key.get_secret_value()) or [""],
+            "anthropic": [settings.anthropic_api_key.get_secret_value()],
+        }
+        self.slots = [(m, k) for m in settings.models() for k in range(len(self._keys(m)))]  # model order, then keys
         self.labels = [f"{m} (key {k + 1})" for m, k in self.slots]
         self.cache = SQLiteLLMCache(PROJECT_ROOT / ".cache" / "llm.sqlite") if settings.llm_cache else None
         self._clients: dict[int, Runnable] = {}  # built on first use: most runs only ever need the first one
@@ -144,11 +152,14 @@ class ScoutLLM:
         self.overloaded: dict[str, float] = {}  # model -> time.monotonic() until which it is tried last (503)
         self._build_lock = threading.Lock()  # parallel branches must not each build (and pace) the same client
 
+    def _keys(self, spec: str) -> list[str]:
+        return self.keys.get(split_model(spec, self.settings.llm_provider)[0], [""])
+
     def _client(self, i: int) -> Runnable:
         with self._build_lock:
             if i not in self._clients:
                 model, key = self.slots[i]
-                self._clients[i] = _chat_model(self.settings, model, self.keys[key], self.cache)
+                self._clients[i] = _chat_model(self.settings, model, self._keys(model)[key], self.cache)
             return self._clients[i]
 
     def _invoke(self, build: Any, messages: list[BaseMessage], what: str) -> Any:

@@ -3,6 +3,7 @@
 aiosqlite==0.22.1
 annotated-doc==0.0.7
 annotated-types==0.8.0
+anthropic==2.20.0
 anyio==4.16.0
 certifi==2026.11.20
 cffi==2.1.1
@@ -11,6 +12,7 @@ click==8.5.1
 colorama==0.4.6
 cryptography==51.0.1
 distro==1.9.0
+docstring_parser==0.18.0
 fastapi==0.167.0
 filetype==1.2.0
 google-auth==2.63.5
@@ -23,9 +25,11 @@ httpx==0.29.0
 httpx2==2.18.1
 idna==3.22
 iniconfig==2.3.1
+jiter==0.19.0
 jsonpatch==1.48
 jsonpointer==3.12
 langchain==1.6.0
+langchain-anthropic==1.9.1
 langchain-core==1.9.4
 langchain-google-genai==4.6.0
 langchain-protocol==0.0.22

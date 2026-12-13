@@ -11,6 +11,12 @@ from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, Settings
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
+def split_model(spec: str, default_provider: str) -> tuple[str, str]:
+    """'provider:model-id' -> ('provider', 'model-id'); a bare id uses LLM_PROVIDER."""
+    provider, _, model = spec.strip().rpartition(":")
+    return provider or default_provider, model
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=PROJECT_ROOT / ".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -18,7 +24,8 @@ class Settings(BaseSettings):
     llm_provider: str = "google_genai"
     llm_model: str = "gemini-3.6-flash"
     llm_fallback_model: str = ""
-    google_api_key: SecretStr = SecretStr("")
+    google_api_key: SecretStr = SecretStr("")  # one or more, comma-separated: each is a separate free quota
+    anthropic_api_key: SecretStr = SecretStr("")  # for the paid provider's models (see .env.example)
     llm_requests_per_minute: float = 12.0  # client-side throttle; keeps us under free-tier quotas
     llm_cache: bool = False  # development only: answer repeated identical prompts from .cache/llm.sqlite
 
@@ -46,10 +53,17 @@ class Settings(BaseSettings):
         # Deployments have no .env file, so they fall through to real environment variables.
         return init_settings, dotenv_settings, env_settings, file_secret_settings
 
+    def models(self) -> list[str]:
+        """The model chain in order: LLM_MODEL, then each LLM_FALLBACK_MODEL (comma-separated)."""
+        return [self.llm_model, *(m.strip() for m in self.llm_fallback_model.split(",") if m.strip())]
+
     def missing_credentials(self) -> list[str]:
         missing = []
-        if self.llm_provider == "google_genai" and not self.google_api_key.get_secret_value():
+        providers = {split_model(m, self.llm_provider)[0] for m in self.models()}
+        if "google_genai" in providers and not self.google_api_key.get_secret_value():
             missing.append("GOOGLE_API_KEY")
+        if "anthropic" in providers and not self.anthropic_api_key.get_secret_value():
+            missing.append("ANTHROPIC_API_KEY")
         if not self.adzuna_app_id.get_secret_value():
             missing.append("ADZUNA_APP_ID")
         if not self.adzuna_app_key.get_secret_value():

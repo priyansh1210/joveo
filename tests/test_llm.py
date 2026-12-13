@@ -23,12 +23,40 @@ def test_short_error_summarises_a_daily_quota_error():
     assert short_error(RuntimeError(QUOTA_ERROR)) == "quota exhausted (20 requests per day), resets in 11h24m48s"
     assert short_error(RuntimeError("503 UNAVAILABLE high demand")) == "model temporarily overloaded (503)"
     assert "overloaded" in short_error(RuntimeError("504 DEADLINE_EXCEEDED. Deadline expired"))
+    paid_provider_busy = "Error code: 529 - {'type': 'error', 'error': {'type': 'overloaded_error'}}"
+    assert short_error(RuntimeError(paid_provider_busy)) == "model temporarily overloaded (529)"
 
 
 def test_chain_tries_every_model_on_every_key_in_order(settings):
     s = settings.model_copy(update={"google_api_key": SecretStr("k1,k2"), "llm_fallback_model": "m2"})
     llm = ScoutLLM(s.model_copy(update={"llm_model": "m1"}))
     assert llm.labels == ["m1 (key 1)", "m1 (key 2)", "m2 (key 1)", "m2 (key 2)"]
+
+
+def test_a_paid_main_model_runs_once_then_gemini_on_every_key(settings):
+    s = settings.model_copy(
+        update={
+            "google_api_key": SecretStr("k1,k2"),
+            "anthropic_api_key": SecretStr("a1"),
+            "llm_model": "anthropic:claude-haiku-5-5",
+            "llm_fallback_model": "gemini-3.6-flash",
+        }
+    )
+    llm = ScoutLLM(s)
+    # one paid key (no per-key quota), then the free Gemini keys
+    assert llm.labels == ["anthropic:claude-haiku-5-5 (key 1)", "gemini-3.6-flash (key 1)", "gemini-3.6-flash (key 2)"]
+    assert [llm._keys(m)[k] for m, k in llm.slots] == ["a1", "k1", "k2"]
+    assert s.missing_credentials() == []
+    assert s.model_copy(update={"anthropic_api_key": SecretStr("")}).missing_credentials() == ["ANTHROPIC_API_KEY"]
+
+
+def test_a_paid_model_is_built_with_its_own_key_and_no_sampling_parameters(settings, monkeypatch):
+    seen = {}
+    monkeypatch.setattr(llm_module, "init_chat_model", lambda model, **kw: seen.update(model=model, **kw))
+    s = settings.model_copy(update={"anthropic_api_key": SecretStr("a1")})
+    llm_module._chat_model(s, "anthropic:claude-haiku-5-5", "a1", None)
+    assert seen["model"] == "claude-haiku-5-5" and seen["model_provider"] == "anthropic" and seen["api_key"] == "a1"
+    assert not {"temperature", "top_p", "top_k", "rate_limiter", "google_api_key"} & seen.keys()
 
 
 def _llm_with(settings, *behaviours, slots=None) -> ScoutLLM:
