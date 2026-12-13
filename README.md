@@ -397,6 +397,7 @@ Every row is covered by an offline test. The agent was also run live on inputs c
 | Page reloaded or closed mid-run | The run carries on in a server worker; the page reattaches and replays the steps it missed. The run's slot is always freed | `test_a_run_outlives_its_viewer_and_a_reload_can_reattach` |
 | Server restarted mid-run | The page keeps reconnecting for about a minute, then continues the run from its last checkpoint | `test_reattaching_to_a_run_this_process_never_saw` |
 | Double-click, or two answers to one pause | Only one start goes out; a second driver of the same run is refused | `test_guards` |
+| A crowd on the public demo | At most 2 runs at once and 30 new runs a day; over the cap, a clear message points to the example briefs, and paused runs can still finish | `test_new_runs_stop_at_the_daily_cap_but_paused_runs_can_still_finish` |
 
 **Gemini's free tier** allows only a few requests per model per day. The model layer ([`llm.py`](src/scout/llm.py)) throttles requests and tries every model on every key in order (`GOOGLE_API_KEY` may hold several comma-separated keys from different projects). It also skips a model and key pair once its daily quota is gone.
 
@@ -413,6 +414,7 @@ All settings are read from `.env`; see [`.env.example`](.env.example).
 | `LLM_FALLBACK_MODEL` | | Comma-separated list, tried in order. |
 | `ADZUNA_APP_ID` / `ADZUNA_APP_KEY` | | Jobs API credentials. |
 | `MAX_CLARIFY_ROUNDS`, `MAX_FETCH_RETRIES`, `MIN_RELEVANT_POSTINGS` | 2, 2, 30 | The limits behind the two routing decisions. |
+| `MAX_RUNS_PER_DAY` | 30 | New runs a day on the web server (0 = no limit), kept in SQLite so a sleeping host doesn't reset it. Protects the free model quota; the example briefs stay open. |
 | `LLM_CACHE` | false | Development only: reuses answers to identical prompts. |
 
 ---

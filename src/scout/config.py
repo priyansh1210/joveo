@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     # --- Agent behaviour ---
     max_clarify_rounds: int = 2  # pause at most this many times before proceeding on stated assumptions
     max_fetch_retries: int = 2  # "broaden and fetch again, at most twice"
+    max_runs_per_day: int = 30  # new runs a day on the web server (0 = no limit): visitors can't drain the free quota
     min_relevant_postings: int = 30  # below this, evidence is too thin -> broaden the search
 
     @classmethod

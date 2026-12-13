@@ -17,6 +17,8 @@ import threading
 import time
 import uuid
 from collections.abc import Iterator
+from contextlib import closing
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import Any
 
@@ -40,6 +42,7 @@ log = logging.getLogger(__name__)
 DATA_DIR = PROJECT_ROOT / ".data"
 WEB_DIST = PROJECT_ROOT / "web" / "dist"
 SAMPLES_DIR = PROJECT_ROOT / "samples"
+USAGE_DB = DATA_DIR / "usage.sqlite"  # runs started per day
 MAX_PARALLEL_BATCHES = 3  # Send fan-out width: stays under free-tier per-minute LLM limits
 MAX_ACTIVE_RUNS = 2  # a public demo must not let a crowd burn the free LLM quota at once
 KEEPALIVE_SECONDS = 15  # a comment line while a slow model thinks, so proxies don't close an idle stream
@@ -47,6 +50,7 @@ MAX_KEPT_LOGS = 100  # event logs kept in memory for re-attaching; older runs st
 
 app = FastAPI(title="RoleRadar")
 _active = threading.BoundedSemaphore(MAX_ACTIVE_RUNS)
+_usage_lock = threading.Lock()
 
 
 class RunLog:
@@ -247,10 +251,32 @@ def health() -> dict[str, Any]:
     return {"ok": not missing, "missing_credentials": missing}
 
 
+def _take_daily_slot(limit: int) -> bool:
+    """Count one new run against today's cap (UTC day). Kept in SQLite, not memory: the free host sleeps when
+    idle and wakes as a fresh process, which would reset an in-memory count."""
+    if limit <= 0:
+        return True
+    day = datetime.now(UTC).date().isoformat()
+    USAGE_DB.parent.mkdir(parents=True, exist_ok=True)
+    with _usage_lock, closing(sqlite3.connect(USAGE_DB)) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS runs_per_day (day TEXT PRIMARY KEY, n INTEGER NOT NULL)")
+        row = db.execute("SELECT n FROM runs_per_day WHERE day = ?", (day,)).fetchone()
+        if row and row[0] >= limit:
+            return False
+        db.execute("INSERT INTO runs_per_day (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1", (day,))
+        return True
+
+
 @app.post("/api/runs")
 def start_run(body: StartRun, x_user_id: str | None = Header(None, max_length=64)) -> StreamingResponse:
     if missing := get_settings().missing_credentials():
         raise HTTPException(503, f"Server is missing credentials: {', '.join(missing)}")
+    if not _take_daily_slot(limit := get_settings().max_runs_per_day):
+        raise HTTPException(
+            429,
+            f"This demo has used its {limit} new runs for today, to protect its free model quota. "
+            "Open one of the example briefs instead, or try again tomorrow (the count resets at midnight UTC).",
+        )
     thread_id = str(uuid.uuid4())
     ctx = _context(thread_id, x_user_id, body.review_plan)
     return _stream(_drive(thread_id, {"raw_request": body.request.strip()}, ctx))

@@ -20,7 +20,7 @@ from test_graph import CLEAR, UNCLEAR, plan
 
 
 @pytest.fixture
-def client(monkeypatch, settings):
+def client(monkeypatch, settings, tmp_path):
     llm = FakeLLM(
         {
             HiringRequest: [
@@ -37,6 +37,7 @@ def client(monkeypatch, settings):
     )
     store = InMemoryStore()
     services = (settings, build_graph(InMemorySaver(serde=SERDE), store=store), store, llm, FakeJobs())
+    monkeypatch.setattr(server, "USAGE_DB", tmp_path / "usage.sqlite")  # never the developer's own .data
     monkeypatch.setattr(server, "services", lambda: services)
     monkeypatch.setattr(server, "get_settings", lambda: settings)
     return TestClient(server.app)
@@ -147,3 +148,12 @@ def test_saved_samples_are_served_as_example_briefs_without_a_run(client):
         MarketBrief.model_validate(ex["brief"])  # the UI renders it like a fresh brief, so it must still fit the schema
         assert ex["markdown"].startswith("#")
     assert client.get("/api/examples/nope").status_code == 404
+
+
+def test_new_runs_stop_at_the_daily_cap_but_paused_runs_can_still_finish(client, monkeypatch, settings):
+    monkeypatch.setattr(server, "get_settings", lambda: settings.model_copy(update={"max_runs_per_day": 1}))
+    tid = events(client.post("/api/runs", json={"request": "Engineer, Texas"}))[0]["thread_id"]
+    refused = client.post("/api/runs", json={"request": "Data Analyst, Pune"})
+    assert refused.status_code == 429 and "example briefs" in refused.json()["detail"]
+    wait_until_idle(client, tid)
+    assert client.post(f"/api/runs/{tid}/resume", json={"answer": ["Software", "Austin"]}).status_code == 200
