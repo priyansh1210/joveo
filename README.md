@@ -355,7 +355,7 @@ A transparent points rubric in `analysis.outlook`, with the scored factors print
 | About 150 or more postings per 30 days | +2 |
 | About 40 or more postings per 30 days | +1 |
 | 10 or more distinct employers, and at least half as many employers as postings | +1 |
-| 40% or more posted in the last 7 days | +1 |
+| 40% or more posted in the last 7 days (scored only for searches of 30 days or more: in a shorter window the share is high by construction) | +1 |
 
 **0–1 = 🟪 Favourable &nbsp; 2–3 = 🟧 Competitive &nbsp; 4 = 🟥 Hard to fill.** A role with fewer than 10 postings even after broadening is **Hard to fill** (niche).
 

@@ -486,7 +486,7 @@ def requested_scope_fact(
     if pay.n >= min_band and pay.median is not None:
         text += f" In the requested area, median disclosed pay was {money(pay.median, pay)} ({pay.n} postings)."
     return Fact(
-        id="F0", text=text, postings=len(first), confidence=confidence(len(first)), evidence=[p.id for p in first]
+        id="F0", text=text, postings=len(first), confidence=confidence(len(first)), evidence=[p.id for p in first][:25]
     )
 
 

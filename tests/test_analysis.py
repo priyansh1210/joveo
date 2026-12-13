@@ -149,6 +149,33 @@ def test_requested_scope_fact_reports_the_market_asked_about():
     assert numbers_in(f0.text) >= {"12", "4", "30", "90", "1000000"}  # every number can be cited by the brief
 
 
+def test_requested_scope_fact_when_the_first_search_failed():
+    # an Adzuna timeout on the first attempt: no count to report, and nothing relevant from it
+    call = SearchCall(
+        attempt=1,
+        what="Nurse",
+        where="Leeds",
+        country="gb",
+        max_days_old=30,
+        requested=50,
+        fetched=0,
+        total_available=None,
+        error="timeout",
+    )
+    f0 = requested_scope_fact(
+        [],
+        [call],
+        country="United Kingdom",
+        needed=30,
+        wider="'Nurse' in United Kingdom, last 90 days",
+        currency="GBP",
+        period="annual",
+        min_band=3,
+    )
+    assert f0.text.startswith("As requested ('Nurse' in Leeds, last 30 days), the search found none relevant:")
+    assert f0.postings == 0 and f0.evidence == [] and "median" not in f0.text
+
+
 def test_unreadable_feed_reports_no_pay_rather_than_a_wrong_band():
     # seen live: Singapore software engineers at 960 .. 1,440; read as monthly that is SGD 17,000 a year
     s = salary_stats([post(i, 960 + 120 * i, 1_440 + 120 * i) for i in range(5)], "SGD")
