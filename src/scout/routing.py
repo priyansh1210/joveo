@@ -5,6 +5,7 @@ from __future__ import annotations
 from langgraph.runtime import Runtime
 from langgraph.types import Send
 
+from scout.cleaning import no_data_arrived
 from scout.context import ScoutContext
 from scout.markets import is_supported
 from scout.nodes.analyse import BATCH_SIZE, MAX_ANALYSED
@@ -37,12 +38,15 @@ def after_review(state: ScoutState, runtime: Runtime[ScoutContext]) -> str:
 
 def after_clean(state: ScoutState, runtime: Runtime[ScoutContext]) -> str | list[Send]:
     """Decision 2, 'Enough postings?': broaden and fetch again at most `max_fetch_retries` times,
-    then analyse whatever we have (the brief says when data is limited)."""
+    then analyse whatever we have (the brief says when data is limited). If no search ever returned data,
+    the jobs API was down: stop instead of writing a brief about a market nobody measured."""
     settings = runtime.context.settings
     enough = len(state.get("relevant_ids", [])) >= settings.min_relevant_postings
     retries_left = state.get("fetch_attempts", 0) <= settings.max_fetch_retries  # 1 first fetch + N retries
     if not enough and retries_left:
         return "broaden_search"
+    if no_data_arrived(state.get("search_log", [])):
+        return "done"  # an outage, not an empty market: no brief rather than one that misleads (errors say why)
     return dispatch_batches(state)
 
 

@@ -179,7 +179,10 @@ def test_jobs_api_outage_ends_gracefully(make_context, settings):
     )
     assert out["fetch_attempts"] == 1 + settings.max_fetch_retries
     assert out.get("relevant_ids") == []
-    assert any("Adzuna unavailable" in e for e in out["errors"])
+    # what the recruiter is told: no brief (never a "Hard to fill" verdict on a market nobody measured), and why
+    assert out.get("brief") is None
+    assert out["errors"][-1].startswith("The jobs API returned no data in any of")
+    assert "Adzuna unavailable" in out["errors"][-1] and "no brief was written" in out["errors"][-1]
 
 
 def test_no_role_after_max_rounds_stops_instead_of_guessing(make_context):

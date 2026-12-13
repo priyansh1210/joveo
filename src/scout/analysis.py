@@ -268,11 +268,12 @@ def outlook(stats: MarketStats, broadened: bool) -> tuple[OutlookLabel, list[str
     confidence is capped at Medium and the brief says so."""
     n, market = stats.relevant, stats.market_postings
     if broadened and market < MEDIUM_N:
-        return (
-            "Hard to fill",
-            [f"niche role: {only(market)} postings found even after broadening the search"],
-            "Low",
+        found = (
+            "no matching postings found in this search, even after broadening, so this label is directional only"
+            if market == 0
+            else f"{only(market)} postings found even after broadening the search"
         )
+        return "Hard to fill", [f"niche role: {found}"], "Low"
     per_30 = postings_per_30_days(stats)
     factors, score = [], 0
     if per_30 >= 150:
@@ -469,28 +470,29 @@ def requested_scope_fact(
     """F0, for a broadened run: what the search as requested showed, before the brief moves to a wider one.
     A national salary band answers a different question from a city one, so the requested market comes first."""
     call = first_calls[0]
-    scope = f"'{call.what}' in {call.where or country}, last {call.max_days_old} days"
-    failed = [c for c in first_calls if c.error]
-    if len(failed) == len(first_calls):  # no data at all: never let a failure read as an empty market
+    scope = f"As requested ({call.where or country}, last {call.max_days_old} days)"
+    lost = [c for c in first_calls if c.error and not c.fetched]  # failed before any page arrived
+    if len(lost) == len(first_calls):  # no data at all: never let a failure read as an empty market
         text = (
-            f"As requested ({scope}), the search failed ({failed[0].error}), so the requested market could not "
-            f"be measured; this brief uses a wider search: {wider}."
+            f"{scope}, the search failed ({lost[0].error}), so the requested market could not be measured; "
+            f"this brief uses a wider search: {wider}."
         )
         return Fact(id="F0", text=text, postings=0, confidence="Low", evidence=[])
-    listed = max((c.total_available for c in first_calls if c.total_available is not None), default=None)
-    relevant = f"{len(first)} relevant" if first else "none relevant"
-    if listed == 0:
-        found = "the jobs API listed no postings"
-    elif listed:
-        found = f"the jobs API listed {listed:,} postings, {relevant}"
-    else:
-        found = f"the search found {relevant}"
-    if failed:
-        found += f" ({len(failed)} of {len(first_calls)} searches failed, so this may be an undercount)"
-    text = (
-        f"As requested ({scope}), {found}: below the {needed} needed, "
-        f"so the rest of this brief uses a wider search: {wider}."
-    )
+
+    def outcome(c: SearchCall) -> str:  # each count stays with its own title: they overlap, so never add them
+        if c.error and not c.fetched:
+            return f"'{c.what}' search failed"
+        if c.total_available == 0:
+            return f"'{c.what}' none listed"
+        listed = f"{c.total_available:,} listed" if c.total_available is not None else f"{c.fetched:,} fetched"
+        return f"'{c.what}' {listed}" + (", ended early" if c.error else "")
+
+    per_query = "; ".join(outcome(c) for c in first_calls)
+    together = f"{len(first):,} unique relevant postings" if first else "no relevant postings"
+    text = f"{scope}: {per_query}. Together {together}"
+    if any(c.error for c in first_calls):
+        text += " confirmed; some searches failed or ended early, so there may be more"
+    text += f". That is below the {needed} needed, so the rest of this brief uses a wider search: {wider}."
     pay = salary_stats(first, currency, period)
     if pay.n >= min_band and pay.median is not None:
         text += f" In the requested area, median disclosed pay was {money(pay.median, pay)} ({pay.n} postings)."

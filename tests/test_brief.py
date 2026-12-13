@@ -102,7 +102,7 @@ def test_a_broadened_brief_opens_with_the_market_asked_about(make_context):
     assert out["fetch_attempts"] == 3
     f0 = brief.facts[0]
     assert f0.id == "F0" and f0.evidence == out["first_relevant_ids"]
-    assert "As requested ('Data Analyst' in Bangalore, last 30 days)" in f0.text
+    assert "As requested (Bangalore, last 30 days): 'Data Analyst'" in f0.text
     assert "median disclosed pay" in f0.text  # the first search alone had enough salaries for its own figure
     assert "> **Search widened.** As requested" in render_markdown(brief)
 
@@ -231,13 +231,13 @@ def test_no_relevant_postings_gives_an_honest_empty_brief(make_context):
     brief = out["brief"]
     assert out["fetch_attempts"] == 3  # broadened twice first
     assert brief.facts[0].id == "F0"  # broadened: the market asked about comes first
-    assert "As requested ('Data Analyst' in Bangalore, last 30 days), the jobs API listed no postings" in (
-        brief.facts[0].text
-    )
+    assert "As requested (Bangalore, last 30 days): 'Data Analyst' none listed" in brief.facts[0].text
     assert "No relevant postings" in brief.facts[1].text
     assert brief.recommendations.salary_band is None and brief.outlook.confidence == "Low"
     assert len(brief.insights) == len(brief.facts) == 2  # padding cut: never more insights than facts
-    assert "no postings found" in brief.outlook.factors[0] and "only 0" not in render_markdown(brief)
+    # the searches worked and found nothing: a brief, worded as an empty result rather than a measured verdict
+    assert "no matching postings found in this search, even after broadening" in brief.outlook.factors[0]
+    assert "only 0" not in render_markdown(brief)
 
 
 # ---------------------------------------------------------------- plan review (pause #2)

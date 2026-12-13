@@ -60,7 +60,11 @@ def build_graph(checkpointer: BaseCheckpointSaver | None = None, store: BaseStor
     )
     g.add_conditional_edges("review_plan", routing.after_review, {"fetch_postings": "fetch_postings", "done": END})
     g.add_edge("fetch_postings", "clean_postings")
-    g.add_conditional_edges("clean_postings", routing.after_clean, ["broaden_search", "analyse_batch", "aggregate"])
+    g.add_conditional_edges(
+        "clean_postings",
+        routing.after_clean,
+        {"broaden_search": "broaden_search", "analyse_batch": "analyse_batch", "aggregate": "aggregate", "done": END},
+    )
     g.add_edge("broaden_search", "fetch_postings")
     g.add_edge("analyse_batch", "measure_market")  # fan-in: runs once, after every batch has finished
     g.add_edge("measure_market", "aggregate")

@@ -20,7 +20,7 @@ from scout.analysis import (
     skill_counts,
     unsupported_numbers,
 )
-from scout.schemas import Posting, SearchCall
+from scout.schemas import Fact, Posting, SearchCall
 
 TODAY = date(2026, 12, 12)
 
@@ -142,8 +142,8 @@ def test_requested_scope_fact_reports_the_market_asked_about():
     )
     assert f0.id == "F0" and f0.postings == 4 and f0.evidence == ["0", "1", "2", "3"]
     assert f0.text.startswith(
-        "As requested ('Data Analyst' in Bengaluru, last 30 days), the jobs API listed 12 "
-        "postings, 4 relevant: below the 30 needed"
+        "As requested (Bengaluru, last 30 days): 'Data Analyst' 12 listed. Together 4 unique relevant postings. "
+        "That is below the 30 needed"
     )
     assert "In the requested area, median disclosed pay was INR 1,000,000 per year (4 postings)." in f0.text
     assert numbers_in(f0.text) >= {"12", "4", "30", "90", "1000000"}  # every number can be cited by the brief
@@ -174,8 +174,7 @@ def test_requested_scope_fact_when_the_first_search_failed():
     )
     # a failure must never read as an empty local market
     assert f0.text.startswith(
-        "As requested ('Nurse' in Leeds, last 30 days), the search failed (timeout), so the requested market "
-        "could not be measured"
+        "As requested (Leeds, last 30 days), the search failed (timeout), so the requested market could not be measured"
     )
     assert "none relevant" not in f0.text and f0.postings == 0 and f0.confidence == "Low"
 
@@ -202,7 +201,41 @@ def test_requested_scope_fact_flags_a_partly_failed_search():
         period="annual",
         min_band=3,
     )
-    assert "listed 3 postings, 3 relevant (1 of 2 searches failed, so this may be an undercount)" in f0.text
+    assert "'Nurse' 3 listed; 'RN' search failed. Together 3 unique relevant postings confirmed" in f0.text
+    assert "there may be more" in f0.text
+
+
+def _first_call(what: str, fetched: int, listed: int | None, error: str | None = None) -> SearchCall:
+    return SearchCall(
+        attempt=1,
+        what=what,
+        where="Bengaluru",
+        country="in",
+        max_days_old=30,
+        requested=100,
+        fetched=fetched,
+        total_available=listed,
+        error=error,
+    )
+
+
+def _f0(first: list[Posting], calls: list[SearchCall]) -> Fact:
+    kw = {"country": "India", "needed": 30, "wider": "x", "currency": "INR", "period": "annual", "min_band": 3}
+    return requested_scope_fact(first, calls, **kw)
+
+
+def test_requested_scope_fact_keeps_each_count_with_its_own_title():
+    # seen in review: 'Data Analyst' listed 5 and 'BI Analyst' 56, and F0 said 56 Data Analyst postings
+    f0 = _f0([post(i) for i in range(8)], [_first_call("Data Analyst", 5, 5), _first_call("BI Analyst", 50, 56)])
+    assert "'Data Analyst' 5 listed; 'BI Analyst' 56 listed. Together 8 unique relevant postings." in f0.text
+    assert "there may be more" not in f0.text and f0.postings == 8
+
+
+def test_a_later_page_timeout_keeps_the_postings_that_arrived():
+    # page 1 brought 50 postings (8 relevant), then page 2 timed out: a partial result, not a failure
+    f0 = _f0([post(i) for i in range(8)], [_first_call("Data Analyst", 50, 120, error="timeout")])
+    assert "'Data Analyst' 120 listed, ended early. Together 8 unique relevant postings confirmed" in f0.text
+    assert "could not be measured" not in f0.text and f0.postings == 8 and len(f0.evidence) == 8
 
 
 def test_unreadable_feed_reports_no_pay_rather_than_a_wrong_band():

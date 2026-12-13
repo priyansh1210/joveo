@@ -12,7 +12,7 @@ from pydantic import ValidationError
 
 from scout import prompts
 from scout.analysis import only
-from scout.cleaning import is_relevant, remove_near_duplicates
+from scout.cleaning import is_relevant, no_data_arrived, remove_near_duplicates
 from scout.context import ScoutContext
 from scout.llm import LLMError
 from scout.markets import SUPPORTED_COUNTRIES, is_supported
@@ -243,8 +243,16 @@ def clean_postings(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
     ids = [p.id for p in relevant]
     # Frozen after the first pass, for fact F0: later passes may swap a posting for a newer repost of it, and
     # judge relevance with a broadened plan, so the market as requested must be counted now.
-    first = {"first_relevant_ids": ids} if state.get("fetch_attempts", 1) == 1 else {}
-    return {"relevant_ids": ids, "duplicates_removed": removed, **first}
+    attempt = state.get("fetch_attempts", 1)
+    first = {"first_relevant_ids": ids} if attempt == 1 else {}
+    errors = []
+    calls = state.get("search_log", [])
+    if attempt > runtime.context.settings.max_fetch_retries and no_data_arrived(calls):  # after_clean stops here
+        errors.append(
+            f"The jobs API returned no data in any of {len(calls)} searches over {attempt} attempts "
+            f"(last error: {calls[-1].error}), so no brief was written: try again in a few minutes."
+        )
+    return {"relevant_ids": ids, "duplicates_removed": removed, "errors": errors, **first}
 
 
 # --------------------------------------------------------------------------- broaden

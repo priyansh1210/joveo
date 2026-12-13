@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from datetime import UTC, datetime
 
-from scout.schemas import Posting, SearchPlan
+from scout.schemas import Posting, SearchCall, SearchPlan
 
 _NON_WORD = re.compile(r"[^a-z0-9+#]+")
 _OLDEST = datetime.min.replace(tzinfo=UTC)
@@ -13,6 +13,12 @@ _OLDEST = datetime.min.replace(tzinfo=UTC)
 
 def _norm(text: str | None) -> str:
     return " ".join(_NON_WORD.sub(" ", (text or "").lower()).split())
+
+
+def no_data_arrived(search_log: list[SearchCall]) -> bool:
+    """Every search of the run failed before any page arrived: the jobs API was down, not the market empty.
+    A search that worked and found nothing has no error, so it never counts here."""
+    return bool(search_log) and all(c.error and not c.fetched for c in search_log)
 
 
 def dedupe_key(p: Posting) -> tuple[str, str, str]:

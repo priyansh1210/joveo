@@ -226,6 +226,7 @@ graph TD
     CP -. too few, retries left .-> BS[Broaden search<br>broaden_search]
     CP -. Send, one per batch .-> AB[Read skills, in batches<br>analyse_batch]
     CP -. no postings .-> AG[Compute figures<br>aggregate]
+    CP -. jobs API down .-> E
     BS --> FP
     AB --> MM[Measure market<br>measure_market]
     MM --> AG
@@ -256,7 +257,7 @@ graph TD
 | 🟪 | `plan_search` | Title variants, location, country, date range, target count, relevance keywords. |
 | 🟧 | `review_plan` | **Pause 2.** Approve, edit fields, or describe a change in words (applied by the model). |
 | 🟥 | `fetch_postings` | The model is bound to the `search_jobs` tool and chooses its calls. Arguments are validated, then run, and every call is logged. |
-| ⬜ | `clean_postings` | Removes duplicates (by id, then by title + company + location) and filters for relevance. |
+| ⬜ | `clean_postings` | Removes duplicates (by id, then by title + company + location) and filters for relevance. If no search returned any data after the last retry, the jobs API was down: the run stops with that message instead of writing a brief about a market nobody measured. |
 | 🟪 | `broaden_search` | Wider titles, a wider area, then a longer window, never narrower. At most 2 retries. |
 | 🟪 | `analyse_batch` | Runs in parallel through `Send`, one per 50 postings: extracts skills per posting. |
 | 🟥 | `measure_market` | Uses the jobs API's own counts: market volume, recency, and each skill across full ad texts. |
@@ -376,7 +377,7 @@ Every row is covered by an offline test. The agent was also run live on inputs c
 | Vague request | Pauses with 1–3 questions | `test_ambiguous_request_pauses_then_resumes_on_same_thread` |
 | Vague answer | Asks once more, then proceeds on stated assumptions | `test_vague_answers_stop_after_max_rounds_and_proceed_on_assumptions` |
 | Hourly, monthly or mixed pay; no pay at all | Normalised and recorded; no band when there is too little data | `test_hourly_pay_is_annualised_and_recorded`, `test_min_and_max_in_different_periods_are_excluded_not_averaged`, `test_facts_with_no_postings_say_so_and_never_invent_pay` |
-| Jobs API 429, 5xx or timeouts | Exponential backoff; partial results kept; errors in the run notes | `test_retries_rate_limit_then_succeeds`, `test_keeps_partial_results_when_a_later_page_keeps_failing`, `test_jobs_api_outage_ends_gracefully` |
+| Jobs API 429, 5xx or timeouts | Exponential backoff; partial results kept (a search cut off after page 1 still counts what arrived); errors in the run notes. If no search returns any data, the run stops with a clear message rather than a brief | `test_retries_rate_limit_then_succeeds`, `test_keeps_partial_results_when_a_later_page_keeps_failing`, `test_a_later_page_timeout_keeps_the_postings_that_arrived`, `test_jobs_api_outage_ends_gracefully` |
 | Malformed or invented model output | Retries with the error, then the next model (every model on every key), then a fallback built from the facts | `test_invented_numbers_are_rejected_then_replaced_from_facts`, `test_chain_tries_every_model_on_every_key_in_order`, `test_llm_outage_during_analysis_still_yields_a_brief` |
 | Unsupported country | Stops before searching, with a clear message | `test_unsupported_country_stops_before_searching` |
 | The model makes no tool calls | Runs the plan's searches directly and notes it | `test_model_making_no_tool_calls_is_noted_in_run_notes` |
