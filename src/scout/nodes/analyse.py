@@ -312,7 +312,9 @@ def write_brief(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[str, 
     else:
         summary = " ".join(f.text for f in list(facts.values())[:2]) + f" Hiring outlook: {label}."
     reason = draft.outlook_reason if draft and not unsupported_numbers(draft.outlook_reason, allowed) else None
-    reason = reason or "; ".join(factors)
+    if not reason:
+        reason = "; ".join(factors)
+        reason = reason[:1].upper() + reason[1:]  # built from the scored factors when the model's line failed
     title = draft.recommended_title.strip() if draft else ""
     title_reason = draft.title_reason if title else "The most common title among the relevant postings."
     title = title or (titles[0] if titles else request.role or "")

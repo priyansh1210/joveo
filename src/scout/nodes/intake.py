@@ -57,7 +57,9 @@ def assess_clarity(state: ScoutState, runtime: Runtime[ScoutContext]) -> dict[st
     if missing and rounds >= runtime.context.settings.max_clarify_rounds:
         # Out of questions and still no role/location: researching a guessed job would be garbage, so stop.
         errors.append(f"Stopped: no {' or '.join(missing)} after {rounds} clarification round(s); nothing to research.")
-    if missing:
+    if missing and (clarity.is_clear or not clarity.questions):
+        # The model missed it: ask for the missing fields ourselves. When the model already asks, keep its
+        # questions, which also cover the role (seen live: "Engineer" was asked only "Which location?").
         clarity = ClarityAssessment(
             is_clear=False,
             ambiguities=[f"no {m} given" for m in missing],

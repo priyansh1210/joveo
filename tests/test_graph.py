@@ -182,6 +182,21 @@ def test_no_role_after_max_rounds_stops_instead_of_guessing(make_context):
     assert any(e.startswith("Stopped: no role") for e in out["errors"])
 
 
+def test_missing_location_keeps_the_models_own_questions(make_context):
+    # seen live: for "Engineer" the guard replaced the model's questions and only "Which location?" was asked
+    asks = ["Which kind of engineer: software, civil or mechanical?", "Which city or region?"]
+    unclear = ClarityAssessment(is_clear=False, ambiguities=["role", "location"], questions=asks)
+    llm = FakeLLM({HiringRequest: [HiringRequest(role="Engineer")], ClarityAssessment: [unclear]})
+    out = run(build_graph(InMemorySaver(serde=SERDE)), make_context(llm, FakeJobs()), {"raw_request": "Engineer"}, "e")
+    assert out["__interrupt__"][0].value["questions"] == asks
+
+
+def test_missing_location_the_model_missed_is_asked_anyway(make_context):
+    llm = FakeLLM({HiringRequest: [HiringRequest(role="Data Analyst")], ClarityAssessment: [CLEAR]})
+    out = run(build_graph(InMemorySaver(serde=SERDE)), make_context(llm, FakeJobs()), {"raw_request": "x"}, "e2")
+    assert out["__interrupt__"][0].value["questions"] == ["Which location should I research?"]
+
+
 def test_model_making_no_tool_calls_is_noted_in_run_notes(make_context):
     llm = FakeLLM(
         {

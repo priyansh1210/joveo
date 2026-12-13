@@ -50,6 +50,7 @@ def clarity_messages(
             "mechanical and electrical engineers are different markets).\n"
             "2. The location is one searchable area whose scope is obvious (e.g. 'Bangalore' yes; 'Texas' is "
             "ambiguous: the whole state, or one city such as Austin, Houston or Dallas?).\n"
+            "A missing role or location is always unclear: ask for it.\n"
             "Seniority, work mode and currency are optional: never ask about them unless the user raised them.\n"
             "If it is not clear: write 1-3 short, specific questions, one per ambiguity, each offering "
             "concrete options. Do not re-ask anything already answered. "

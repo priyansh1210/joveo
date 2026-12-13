@@ -257,17 +257,17 @@ def outlook(stats: MarketStats, broadened: bool) -> tuple[OutlookLabel, list[str
     factors, score = [], 0
     if per_30 >= 150:
         score += 2
-        factors.append(f"high demand: about {per_30} postings per 30 days (+2)")
+        factors.append(f"high demand: about {per_30:,} postings per 30 days (+2)")
     elif per_30 >= 40:
         score += 1
-        factors.append(f"moderate demand: about {per_30} postings per 30 days (+1)")
+        factors.append(f"moderate demand: about {per_30:,} postings per 30 days (+1)")
     else:
-        factors.append(f"low demand: about {per_30} postings per 30 days (+0)")
+        factors.append(f"low demand: about {per_30:,} postings per 30 days (+0)")
     if stats.distinct_employers >= 10 and stats.distinct_employers >= 0.5 * n:
         score += 1
-        factors.append(f"many employers competing: {stats.distinct_employers} distinct employers (+1)")
+        factors.append(f"many employers competing: {stats.distinct_employers:,} distinct employers (+1)")
     else:
-        factors.append(f"demand concentrated: {stats.distinct_employers} distinct employers (+0)")
+        factors.append(f"demand concentrated: {stats.distinct_employers:,} distinct employers (+0)")
     fresh = stats.share_last_7_days
     if fresh >= 0.4:
         score += 1
@@ -308,7 +308,7 @@ def build_stats_and_facts(
     if counts and counts.skills:
         skills = counts.skills
         basis = (
-            f"full ad text of the {counts.base} postings titled '{counts.title}' "
+            f"full ad text of the {counts.base:,} postings titled '{counts.title}' "
             "(jobs API exact-phrase counts, a lower bound)"
         )
     else:
@@ -353,15 +353,15 @@ def build_stats_and_facts(
 
     if counts and counts.base > n:  # we fetched a sample: the API's own count is the market volume
         add(
-            f"The jobs API lists {counts.base} postings titled '{counts.title}' in {place} in the last "
-            f"{window_days} days; this brief analyses a sample of {n} relevant postings from {distinct} employers.",
+            f"The jobs API lists {counts.base:,} postings titled '{counts.title}' in {place} in the last "
+            f"{window_days} days; this brief analyses a sample of {n:,} relevant postings from {distinct:,} employers.",
             counts.base,
             confidence(counts.base),
             ids,
         )
     else:
         add(
-            f"{n} relevant postings in {place} in the last {window_days} days, from {distinct} distinct employers.",
+            f"{n:,} relevant postings in {place} in the last {window_days} days, from {distinct:,} distinct employers.",
             n,
             confidence(n),
             ids,
@@ -370,17 +370,17 @@ def build_stats_and_facts(
     dated = n - r["undated"]
     if use_api_recency:
         text = (
-            f"Of the {counts.base} postings titled '{counts.title}', {counts.last_7_days} "
+            f"Of the {counts.base:,} postings titled '{counts.title}', {counts.last_7_days:,} "
             f"({counts.last_7_days / counts.base:.0%}) were published in the last 7 days"
         )
         if counts.last_14_days is not None:
-            text += f" and {counts.last_14_days} ({counts.last_14_days / counts.base:.0%}) in the last 14 days"
+            text += f" and {counts.last_14_days:,} ({counts.last_14_days / counts.base:.0%}) in the last 14 days"
         add(text + ".", counts.base, confidence(counts.base), ids)
     elif dated:
         recent = [p.id for p in relevant if p.created and (today - p.created.date()).days <= 7]
         add(
-            f"{r['last_7_days']} of {dated} dated postings ({r['last_7_days'] / dated:.0%}) were published in the "
-            f"last 7 days and {r['last_14_days']} ({r['last_14_days'] / dated:.0%}) in the last 14 days.",
+            f"{r['last_7_days']:,} of {dated:,} dated postings ({r['last_7_days'] / dated:.0%}) were published in the "
+            f"last 7 days and {r['last_14_days']:,} ({r['last_14_days'] / dated:.0%}) in the last 14 days.",
             dated,
             confidence(dated),
             recent,
@@ -391,9 +391,9 @@ def build_stats_and_facts(
 
     s = stats.salary
     disclosing = [p.id for p in relevant if not p.salary_is_predicted and (p.salary_min or p.salary_max)]
-    text = f"{s.disclosed} of {n} postings ({s.share_disclosed:.0%}) disclose pay."
+    text = f"{s.disclosed:,} of {n:,} postings ({s.share_disclosed:.0%}) disclose pay."
     if s.predicted_excluded:
-        text += f" {s.predicted_excluded} more show only an Adzuna salary estimate, which is excluded."
+        text += f" {s.predicted_excluded:,} more show only an Adzuna salary estimate, which is excluded."
     add(text, n, confidence(n), disclosing)
     if s.n and s.median is not None:
         mixed = salary_is_mixed(s)
@@ -408,7 +408,7 @@ def build_stats_and_facts(
     if counts and counts.skills:
         for sk in skills[:6]:
             add(
-                f"{sk.name} appears in the full ad text of {sk.count} of {counts.base} postings titled "
+                f"{sk.name} appears in the full ad text of {sk.count:,} of {counts.base:,} postings titled "
                 f"'{counts.title}' ({sk.share:.0%}).",
                 counts.base,
                 confidence(counts.base),
@@ -420,7 +420,7 @@ def build_stats_and_facts(
             key = name_key(sk.name)
             with_skill = [pid for pid, sks in skills_by_posting.items() if key in skill_keys(sks)]
             add(
-                f"{sk.name} is requested in {sk.count} of {analysed} analysed postings ({sk.share:.0%}).",
+                f"{sk.name} is requested in {sk.count:,} of {analysed:,} analysed postings ({sk.share:.0%}).",
                 analysed,
                 confidence(analysed, thin),
                 with_skill,
