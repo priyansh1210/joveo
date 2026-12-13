@@ -10,10 +10,11 @@ RUN npm run build
 FROM python:3.11-slim
 WORKDIR /app
 ENV PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 PORT=7860
-COPY pyproject.toml ./
+COPY pyproject.toml constraints.txt ./
 COPY src/ src/
 # Editable install keeps the package under /app/src, so PROJECT_ROOT (and web/dist, .data) resolve to /app.
-RUN pip install -e .
+# -c constraints.txt: the exact versions CI tested, not whatever is newest on the day of a deploy.
+RUN pip install -c constraints.txt -e .
 COPY --from=web /web/dist web/dist
 # Hugging Face Spaces runs as uid 1000. It must be able to write .data (checkpoints, preferences) and .cache (LLM cache).
 RUN useradd -m -u 1000 scout && mkdir -p .data .cache && chown scout .data .cache

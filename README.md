@@ -142,7 +142,7 @@ You need Python 3.11+, a free [Gemini API key](https://aistudio.google.com) and 
 ```bash
 python -m venv .venv
 .venv/Scripts/activate            # Windows;  source .venv/bin/activate on macOS/Linux
-pip install -e ".[dev]"
+pip install -c constraints.txt -e ".[dev]"   # the exact versions the tests passed with
 cp .env.example .env               # then fill in GOOGLE_API_KEY, ADZUNA_APP_ID, ADZUNA_APP_KEY
 ```
 
@@ -334,7 +334,7 @@ sequenceDiagram
 
 - 📈 **Demand.** `measure_market` asks the jobs API how many postings carry the requested title, in total and for the last 7 and 14 days. The fetched postings are a sample (up to 300 are analysed). The brief says which figure is the market and which is the sample.
 - 💰 **Pay.** Adzuna's own estimates (`salary_is_predicted`) are **excluded**: only pay the employer published counts. The pay figure is the midpoint of each posting's range. The period is detected with currency-aware limits; hourly pay is multiplied by 2,080 and monthly by 12, and each conversion is recorded. A range whose minimum and maximum fall in different periods is excluded, not averaged. Values outside a quarter to four times the median are dropped as implausible. The brief reports the median and the middle 50% (P25–P75), in one currency and one period, with the n behind them. **A pay band needs at least 3 published salaries**; below that, the brief gives no band and says why.
-- 🛠️ **Skills.** Adzuna returns only the first 500 characters of each ad, which badly undercounts skills. So the model proposes candidate skills from those snippets, and the jobs API counts each one as an exact phrase across the **full** ad text of every posting with the requested title. That gives a lower bound (Adzuna's AND mode counts more; exact phrase is the conservative choice). Each skill is counted once per posting, and spelling variants are merged (Postgres = PostgreSQL). If fewer than 10 postings carry the exact title, the count falls back to the snippets and the brief says so.
+- 🛠️ **Skills.** Adzuna returns only the first 500 characters of each ad, which badly undercounts skills. So 12 candidate skills are chosen: half are the skills seen most often in the snippets, the rest are proposed by the model. The jobs API counts each one as an exact phrase across the **full** ad text of every posting with the requested title. That gives a lower bound (Adzuna's AND mode counts more; exact phrase is the conservative choice). Each skill is counted once per posting, and spelling variants are merged (Postgres = PostgreSQL). If fewer than 10 postings carry the exact title, the count falls back to the snippets and the brief says so.
 - 🏢 **Employers and titles** are counted on normalised names ("Acme Ltd" = "ACME").
 
 ### Confidence tags
@@ -408,7 +408,7 @@ All settings are read from `.env`; see [`.env.example`](.env.example).
 ## ⚠️ Known limitations
 
 - **No supply-side data.** The jobs API lists jobs, not candidates, so "Hard to fill" means high demand, not proven scarcity.
-- **Skill counts are a lower bound.** Exact-phrase matching misses wording variants ("Postgres" in an ad is counted under "PostgreSQL" only if the ad says PostgreSQL). Skills the model never proposes are never counted.
+- **Skill counts are a lower bound.** Exact-phrase matching misses wording variants ("Postgres" in an ad is counted under "PostgreSQL" only if the ad says PostgreSQL). Only the 12 candidates are counted: a skill that is rare in the snippets and not proposed by the model is never measured.
 - **Pay disclosure is low in some markets.** In India only about 1 in 10 postings publishes pay, so Bangalore bands rest on a handful of postings and carry Low or Medium tags.
 - **The relevance filter is keyword-based.** It can keep an odd title or drop a relevant one with unusual wording. The brief lists the most common titles so you can judge.
 - **No pay for Singapore.** Adzuna's Singapore salary figures (mostly 960 to 3,120, even for software engineers) match no pay period, while every other country returns annual pay. The brief reports no band there and says why, rather than guess a conversion.
