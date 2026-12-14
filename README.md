@@ -198,7 +198,7 @@ pytest                 # about 7 seconds
 ruff check . && ruff format --check .
 ```
 
-**Clarity eval** (live model, needs keys): labelled requests through the real "Request clear?" check. Latest run, on the first 23: [20/20 correct](docs/EVAL_CLARITY.md), with the question asked for each ambiguous one. Nine hostile requests (typos, Hinglish, a prompt injection, a script tag, two roles at once) were added on 13 Dec and also check what each request was read as; their first run is pending.
+**Clarity eval** (live model, needs keys): labelled requests through the real "Request clear?" check. Latest run (14 Dec, gemini-3.6-flash alone, no fallback model): [27/28 correct](docs/EVAL_CLARITY.md) on labelled cases, with four borderline ones shown but not scored. All 20 standard requests were right, with the question asked for each ambiguous one. Of the eight scored hostile requests (a prompt injection, Hinglish, a script tag, C++, shouting with emoji, two roles at once, gibberish, typos), seven were right, and these also check what each request was read as. The miss: "dta analist, bangalor" was judged clear and read literally, as "Dta Analist" in "Bangalor", instead of being corrected or questioned.
 
 ```bash
 python evals/clarity_eval.py
